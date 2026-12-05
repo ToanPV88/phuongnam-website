@@ -80,3 +80,70 @@ table.simple{border-collapse:collapse;width:100%;margin:12px 0}table.simple th,t
 .card .photo,.card .photo-slot{margin:-22px -22px 16px;border-radius:var(--radius) var(--radius) 0 0}
 .hero-photo{margin-top:20px}@media(max-width:959px){.hero-photo{display:none}}
 .media-top{margin-bottom:24px}
+/* ===== Giao diện kiểu báo điện tử (tham khảo VnExpress): nền trắng, tiêu đề serif, đỏ đô, đường kẻ mảnh, góc vuông ===== */
+:root{--navy:#222;--navy-2:#076db6;--ink:#222;--muted:#4f4f4f;--line:#e5e5e5;--bg:#f7f7f7;--orange:#9f224e;--orange-2:#7a1a3c;--radius:3px;--shadow:none;--max:1130px;--serif:"Merriweather",Georgia,"Times New Roman",serif}
+body{font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
+a{color:#222;text-decoration:none}a:hover{color:var(--navy-2)}
+.content a,.privacy-note a,.notice a,.warn a,.faq a,.breadcrumb a,.site-footer a{text-decoration:underline;text-underline-offset:2px}
+.content a{color:var(--navy-2)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;color:#222;letter-spacing:-.01em}
+h1{font-size:clamp(1.6rem,3.6vw,2.4rem);line-height:1.3}h2{font-size:clamp(1.25rem,2.4vw,1.6rem)}h3{font-size:1.1rem;line-height:1.4}
+.section{padding:36px 0}.section.alt{background:#fff;border-top:1px solid var(--line)}
+/* tiêu đề mục kiểu chuyên mục báo */
+.section>.wrap>h2,.section .content>h2:first-child{position:relative;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.section>.wrap>h2::after,.section .content>h2:first-child::after{content:"";position:absolute;left:0;bottom:-1px;width:56px;height:3px;background:var(--orange)}
+/* Nút */
+.btn{border-radius:var(--radius);min-height:46px;font-family:Arial,Helvetica,sans-serif}
+.btn-outline{border-color:#222;color:#222}.btn-outline:hover{background:#222;color:#fff}
+.btn-ghost{border-color:#bdbdbd;color:#222;background:#fff}.btn-ghost:hover{border-color:#222;background:#fff;color:#222}
+/* Header 2 tầng */
+.site-header{position:sticky;top:0;border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.site-header .top-row{min-height:60px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.35rem;color:var(--orange);margin-right:0;letter-spacing:-.02em}
+.brand:hover{color:var(--orange-2)}
+.tagline{display:none;color:#757575;font-size:.85rem;padding-left:14px;border-left:1px solid var(--line);margin-right:auto}
+.site-header .top-row>.btn,.site-header .top-row>.menu-btn{margin-left:auto}
+.menu-btn{border-radius:var(--radius)}
+.nav-bar{display:none;border-top:1px solid var(--line)}
+.nav{gap:0;align-items:stretch}.nav a{border-radius:0;padding:9px 14px;font-weight:700;font-size:.92rem;color:#222;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a:first-child{padding-left:0}.nav a:hover{background:none;color:var(--navy-2)}.nav a[aria-current=page]{background:none;color:var(--orange);border-bottom-color:var(--orange)}
+.nav a+a{position:relative}.nav a+a::before{content:"";position:absolute;left:0;top:50%;height:12px;margin-top:-6px;border-left:1px solid var(--line)}
+.mobile-nav a{font-weight:700}
+@media (min-width:960px){.nav-bar{display:block}.tagline{display:block}.site-header .top-row>.btn{margin-left:0}}
+/* Hero: nền trắng như trang nhất */
+.hero{background:#fff;color:#222;padding:28px 0 36px;border-bottom:1px solid var(--line)}
+.hero h1,.hero h2{color:#222}.hero .lead{font-size:1.06rem;color:var(--muted);opacity:1}
+.hero-points li::before{color:var(--orange)}
+.hero .photo-slot{background:repeating-linear-gradient(45deg,#f7f7f7,#f7f7f7 12px,#efefef 12px,#efefef 24px);border-color:#c9c9c9;color:var(--muted)}.hero .photo-slot .tag{color:var(--orange)}
+.cta-band{padding:32px 0;background:var(--bg);border-top:1px solid var(--line)}
+/* Thẻ: không viền bóng, ảnh trên, tiêu đề serif, mô tả xám, ngăn bằng đường kẻ */
+.card{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 18px;box-shadow:none;background:transparent}
+.card .photo,.card .photo-slot{margin:0 0 12px;border-radius:0}
+.card h3{font-size:1.15rem}.card h3 a{color:#222}.card h3 a:hover{color:var(--navy-2)}
+.card p{color:var(--muted);font-size:.95rem}.card a.more{color:var(--navy-2);font-size:.9rem}
+a.card{display:block;padding:12px 0;color:#222}a.card:hover{color:var(--navy-2)}
+.steps li{border-radius:0;border-color:var(--line)}.steps li::before{border-radius:0;background:var(--orange)}
+.pill{border-radius:var(--radius);background:#fff}
+.notice{background:#f4f8fb;border-left-color:var(--navy-2);border-radius:0}.warn{background:#fbf3f6;border-left-color:var(--orange);border-radius:0}
+.page-head{background:#fff;padding:4px 0 20px}
+.breadcrumb{color:#757575}.breadcrumb a{color:#757575;text-decoration:none}.breadcrumb a:hover{color:var(--navy-2)}
+.faq details{border-radius:0;border-width:0 0 1px;padding:0}.faq summary{font-family:var(--serif);font-size:1rem}
+/* Form: hộp viền mảnh thay vì nổi bóng */
+.qform{border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:0;box-shadow:none;background:#fff}
+.qform h2{font-size:1.2rem}
+.field input,.field select,.field textarea{border:1px solid #c9c9c9;border-radius:var(--radius)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy-2);box-shadow:0 0 0 2px #076db633}
+.more-fields summary{color:var(--navy-2)}.form-status{border-radius:0}.success-box .ref{color:var(--orange)}
+/* Ảnh */
+.photo,.photo-slot{border-radius:0}.photo-badge{border-radius:2px;background:rgba(0,0,0,.6)}
+/* Footer sáng như báo */
+.site-footer{background:var(--bg);color:var(--muted);border-top:3px solid var(--orange)}
+.site-footer a{color:#222;text-decoration:none}.site-footer a:hover{color:var(--navy-2)}
+.site-footer h2{color:#222;font-family:Arial,Helvetica,sans-serif;font-size:.95rem;text-transform:uppercase;letter-spacing:.03em}
+.foot-bottom{border-top-color:var(--line)}
+.mbar a{color:#222}.mbar a.primary{border-radius:var(--radius)}
+.consent{border-radius:0}
+.demo-banner{font-size:.82rem}
+.site-header .nav-bar .wrap{min-height:0;display:block}.nav a{min-height:40px}
+.card .photo figcaption{display:none}
+@media (max-width:959px){.brand{font-size:1.1rem;line-height:1.25}.site-header .top-row{min-height:54px}}
