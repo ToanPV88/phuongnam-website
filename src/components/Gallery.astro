@@ -1,11 +1,15 @@
 ---
 // Bộ sưu tập ảnh giao nhận thực tế. Không có ảnh: production ẩn cả section.
 import { Picture } from 'astro:assets';
-import { photosFor } from '../lib/photos';
+import { photosFor, ILLUSTRATIVE_LABEL } from '../lib/photos';
 import { IS_PROD } from '../lib/site';
-interface Props { slot?: string; title?: string; intro?: string; limit?: number }
-const { slot = 'gallery', title = 'Hình ảnh giao nhận thực tế', intro = 'Ảnh chụp từ các chuyến hàng đã thực hiện, đã được khách hàng đồng ý và che thông tin nhạy cảm.', limit = 9 } = Astro.props;
+interface Props { group?: string; title?: string; intro?: string; limit?: number }
+const { group: slot = 'gallery', title: t, intro: i, limit = 9 } = Astro.props;
 const items = photosFor(slot).slice(0, limit);
+// Có ảnh minh họa → không được gọi là "thực tế" hay "chụp từ chuyến hàng đã thực hiện".
+const anyIllustrative = items.some((p) => p.illustrative);
+const title = t ?? (anyIllustrative ? 'Quy trình xếp hàng và giao nhận' : 'Hình ảnh giao nhận thực tế');
+const intro = i ?? (anyIllustrative ? 'Ảnh minh họa các công đoạn chúng tôi kiểm soát trên mỗi chuyến: xếp hàng, chằng buộc, che chắn và bàn giao.' : 'Ảnh chụp từ các chuyến hàng đã thực hiện, đã được khách hàng đồng ý và che thông tin nhạy cảm.');
 const hints = ['Xếp hàng lên xe tại kho/xưởng khách', 'Hàng đã chằng buộc, phủ bạt trên xe', 'Bàn giao hàng tại điểm giao', 'Máy móc được cẩu/nâng lên xe', 'Kiện hàng đóng gói, dán nhãn', 'Nhân viên điều phối làm việc'];
 ---
 {(items.length > 0 || !IS_PROD) && (
@@ -18,6 +22,7 @@ const hints = ['Xếp hàng lên xe tại kho/xưởng khách', 'Hàng đã ch�
           ? items.map((p) => (
               <figure class="photo" style="aspect-ratio:4 / 3">
                 <Picture src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 960px) 360px, (min-width: 600px) 50vw, 100vw" formats={['avif', 'webp']} loading="lazy" />
+                {p.illustrative && <span class="photo-badge">{ILLUSTRATIVE_LABEL}</span>}
                 {p.caption && <figcaption>{p.caption}{p.taken_at && ` · ${p.taken_at}`}</figcaption>}
               </figure>
             ))

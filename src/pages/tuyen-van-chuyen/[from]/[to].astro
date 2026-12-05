@@ -37,7 +37,7 @@ const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: 
   </div></div>
   <section class="section"><div class="wrap two-col">
     <div class="content">
-      <PhotoSlot slot={`route:${d.origin_id}__${d.destination_id}`} hint={`Ảnh chuyến hàng thực tế tuyến ${from} – ${to}`} ratio="16 / 9" class="media-top" sizes="(min-width: 960px) 700px, 100vw" />
+      <PhotoSlot name={`route:${d.origin_id}__${d.destination_id}`} hint={`Ảnh chuyến hàng thực tế tuyến ${from} – ${to}`} ratio="16 / 9" class="media-top" sizes="(min-width: 960px) 700px, 100vw" />
       <h2>Phạm vi lấy và giao hàng</h2>
       <table class="simple"><tbody>
         <tr><th scope="row">Điểm đi</th><td>{locLabel(d.origin_id)}{d.pickup_areas.length > 0 && <><br />Khu vực lấy hàng: {d.pickup_areas.join('; ')}</>}</td></tr>

@@ -120,9 +120,15 @@ test('admin: đăng nhập, thấy lead, đổi trạng thái, xem thống kê n
   await expect(page.locator('#stats')).toContainText('paid_search');
 });
 
-test('ảnh thực tế: staging hiện khung vị trí ảnh, không có ảnh stock', async ({ page }) => {
+test('ảnh: ảnh minh họa có nhãn, slot trống vẫn hiện khung gợi ý trên staging', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('.photo-slot').count()).toBeGreaterThan(3);
-  await page.goto('/gioi-thieu/');
+  const photos = page.locator('figure.photo');
+  expect(await photos.count()).toBeGreaterThan(3);
+  // mọi ảnh minh họa phải có nhãn, và không gọi là "thực tế"
+  await expect(page.locator('figure.photo .photo-badge').first()).toHaveText('Ảnh minh họa');
+  await expect(page.getByRole('heading', { name: 'Hình ảnh giao nhận thực tế' })).toHaveCount(0);
+  const broken = await page.evaluate(() => [...document.querySelectorAll('figure.photo img')].filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0).length);
+  expect(broken).toBe(0);
+  await page.goto('/dich-vu/van-chuyen-may-moc/');
   await expect(page.locator('.photo-slot').first()).toContainText('Vị trí ảnh thực tế');
 });
