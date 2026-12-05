@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import QuoteForm from '../../components/QuoteForm.astro';
 import Faq from '../../components/Faq.astro';
+import PhotoSlot from '../../components/PhotoSlot.astro';
+import Gallery from '../../components/Gallery.astro';
 import { getVisibleServices, getVisibleRoutes, routePath, locName, abs, company } from '../../lib/site';
 export async function getStaticPaths() {
   const services = await getVisibleServices();
@@ -22,6 +24,7 @@ const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: 
   </div></div>
   <section class="section"><div class="wrap two-col">
     <div class="content">
+      <PhotoSlot slot={`service:${d.slug}`} hint={`Ảnh thực tế: ${d.title.toLowerCase()} (xếp hàng, chằng buộc, giao nhận)`} ratio="16 / 9" eager class="media-top" sizes="(min-width: 960px) 700px, 100vw" />
       <h2>Phù hợp với ai</h2><ul class="checklist">{d.forWho.map((x) => <li>{x}</li>)}</ul>
       <h2>Chúng tôi hỗ trợ</h2><ul class="checklist">{d.capabilities.map((x) => <li>{x}</li>)}</ul>
       {d.process.length > 0 && <><h2>Quy trình</h2><ol class="steps" style="grid-template-columns:1fr">{d.process.map((x) => <li>{x}</li>)}</ol></>}
@@ -33,4 +36,5 @@ const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: 
     </div>
     <aside class="sticky"><QuoteForm id="svc-form" compact title="Nhận báo giá" /></aside>
   </div></section>
+  <Gallery slot={`gallery:${d.slug}`} title={`Hình ảnh thực tế: ${d.title.toLowerCase()}`} limit={6} />
 </Base>

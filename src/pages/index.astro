@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import QuoteForm from '../components/QuoteForm.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import Gallery from '../components/Gallery.astro';
 import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
 const services = await getVisibleServices();
 const routes = await getVisibleRoutes();
@@ -30,6 +32,7 @@ const faq = [
           <li>Báo giá rõ điều kiện và phụ phí trước khi nhận hàng</li>
           <li>Chỉ nhận tuyến và loại hàng đã kiểm tra được năng lực</li>
         </ul>
+        <PhotoSlot slot="hero" hint="Ảnh ngang: hàng đang được xếp lên xe tại kho/xưởng, hoặc xe đang nhận hàng" ratio="16 / 9" eager class="hero-photo" />
       </div>
       <div id="bao-gia-nhanh"><QuoteForm id="hero-form" compact title="Báo giá nhanh" /></div>
     </div>
@@ -41,7 +44,7 @@ const faq = [
       <p>Chúng tôi tập trung vào hàng hóa doanh nghiệp đi liên tỉnh bằng đường bộ.</p>
       <div class="grid g3">
         {services.map((s) => (
-          <article class="card"><h3><a href={`/dich-vu/${s.data.slug}/`}>{s.data.title}</a></h3><p>{s.data.summary}</p><a class="more" href={`/dich-vu/${s.data.slug}/`}>Xem chi tiết →</a></article>
+          <article class="card"><PhotoSlot slot={`service:${s.data.slug}`} hint={`Ảnh minh họa thực tế cho: ${s.data.title}`} ratio="16 / 9" sizes="(min-width: 960px) 360px, 100vw" /><h3><a href={`/dich-vu/${s.data.slug}/`}>{s.data.title}</a></h3><p>{s.data.summary}</p><a class="more" href={`/dich-vu/${s.data.slug}/`}>Xem chi tiết →</a></article>
         ))}
       </div>
     </div>
@@ -84,6 +87,7 @@ const faq = [
     </div>
   </section>
 
+  <Gallery />
   <section class="section alt"><div class="wrap content"><Faq items={faq} /></div></section>
   <CtaBand />
 </Base>

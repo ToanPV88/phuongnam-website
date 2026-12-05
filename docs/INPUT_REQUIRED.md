@@ -29,6 +29,7 @@
 | B5 | Quy trình và thời gian phản hồi thực tế | `responseTimeClaim` (để trống = không hứa hẹn thời gian) |
 | B6 | 3–5 chuyến hàng thực tế được phép công bố (ảnh có quyền dùng, không lộ khách/giá) | Trang `/chuyen-hang-thuc-te/` (chưa build vì chưa có dữ liệu) |
 | B7 | Logo thật (SVG/PNG) | `logo` |
+| B10 | Ảnh thực tế (đã được phép, che thông tin nhạy cảm): 1 ảnh hero, 1 ảnh/dịch vụ, 6–9 ảnh giao nhận, 1 ảnh văn phòng/điều phối | Danh sách vị trí và cách thêm: `docs/PHOTOS.md` |
 | B8 | Ngân sách và quyết định chạy Google Ads (GĐ06) | Không tự chi |
 | B9 | Kênh nhận thông báo lead mới (Google Chat/Slack/Discord webhook…) | secret `NOTIFY_WEBHOOK_URL` (tùy chọn) |
 

@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import CtaBand from '../components/CtaBand.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import Gallery from '../components/Gallery.astro';
 import { company } from '../lib/site';
 const facts: [string, string][] = [
   ['Tên pháp nhân', company.demo ? '' : company.legalName], ['Mã số thuế', company.taxId], ['Địa chỉ', company.address],
@@ -12,6 +14,7 @@ const facts: [string, string][] = [
   <div class="page-head"><div class="wrap"><Breadcrumb items={[['/gioi-thieu/', 'Giới thiệu']]} /><h1>Về {company.brand}</h1>
   <p class="content">Chúng tôi đang phục vụ khách hàng doanh nghiệp có nhu cầu vận chuyển hàng hóa liên tỉnh: tiếp nhận yêu cầu, báo giá, điều phối nhà xe đối tác thực hiện chuyến hàng và theo dõi đến khi giao xong.</p></div></div>
   <section class="section"><div class="wrap content">
+    <PhotoSlot slot="about" hint="Ảnh văn phòng/bộ phận điều phối, hoặc nhân viên đang làm việc (được sự đồng ý của người trong ảnh)" ratio="16 / 9" eager class="media-top" sizes="(min-width: 960px) 760px, 100vw" />
     <h2>Mô hình hoạt động</h2>
     <p>Chúng tôi là <strong>đầu mối điều phối</strong>, không phải sàn vận tải và không định vị bằng số lượng xe. Với mỗi yêu cầu, chúng tôi chọn nhà xe đối tác phù hợp với tuyến, loại hàng và tải trọng, rồi chịu trách nhiệm làm đầu mối liên lạc với khách hàng trong suốt chuyến hàng. Hình thức vận chuyển và trách nhiệm của các bên được ghi rõ khi báo giá và trong hợp đồng (nếu có).</p>
     <h2>Cách chúng tôi chọn nhà xe đối tác</h2>
@@ -29,5 +32,6 @@ const facts: [string, string][] = [
     {company.contract === true && <p>✓ Ký hợp đồng vận chuyển với khách hàng doanh nghiệp.</p>}
     {company.cargoInsurance === true && <p>✓ Hỗ trợ mua bảo hiểm hàng hóa theo yêu cầu.</p>}
   </div></section>
+  <Gallery />
   <CtaBand />
 </Base>
