@@ -6,7 +6,7 @@ import CtaBand from '../components/CtaBand.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import Gallery from '../components/Gallery.astro';
 import { Picture } from 'astro:assets';
-import { photosFor, ILLUSTRATIVE_LABEL } from '../lib/photos';
+import { photosFor } from '../lib/photos';
 import TruckMark from '../components/TruckMark.astro';
 import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
 const services = await getVisibleServices();
@@ -46,7 +46,6 @@ const faq = [
           <li>Báo giá rõ điều kiện và phụ phí trước khi nhận hàng</li>
           <li>Chỉ nhận tuyến và loại hàng chúng tôi chắc chắn chở được</li>
         </ul>
-        {heroBg?.illustrative && <span class="hero-badge">{ILLUSTRATIVE_LABEL}</span>}
       </div>
       <div id="bao-gia-nhanh" class="hero-form"><QuoteForm id="hero-form" compact title="Báo giá nhanh" /></div>
     </div>

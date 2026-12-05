@@ -120,12 +120,11 @@ test('admin: đăng nhập, thấy lead, đổi trạng thái, xem thống kê n
   await expect(page.locator('#stats')).toContainText('paid_search');
 });
 
-test('ảnh: ảnh minh họa có nhãn, slot trống vẫn hiện khung gợi ý trên staging', async ({ page }) => {
+test('ảnh: không gọi ảnh minh họa là thực tế, slot trống vẫn hiện khung gợi ý trên staging', async ({ page }) => {
   await page.goto('/');
   const photos = page.locator('figure.photo');
   expect(await photos.count()).toBeGreaterThan(3);
-  // mọi ảnh minh họa phải có nhãn, và không gọi là "thực tế"
-  await expect(page.locator('figure.photo .photo-badge').first()).toHaveText('Ảnh minh họa');
+  // ảnh minh họa không được gọi là "thực tế"
   await expect(page.getByRole('heading', { name: 'Hình ảnh giao nhận thực tế' })).toHaveCount(0);
   const broken = await page.evaluate(() => [...document.querySelectorAll('figure.photo img')].filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0).length);
   expect(broken).toBe(0);

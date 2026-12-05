@@ -9,7 +9,7 @@ export interface PhotoEntry {
   alt: string; // mô tả ngắn cho người khiếm thị & SEO
   caption?: string; // chú thích hiển thị (không nêu tên khách nếu chưa được phép)
   taken_at?: string; // YYYY-MM hoặc YYYY-MM-DD
-  illustrative?: boolean; // ảnh minh họa (không phải ảnh chụp chuyến hàng thật) → hiện nhãn "Ảnh minh họa"
+  illustrative?: boolean; // ảnh minh họa (không phải ảnh chụp chuyến hàng thật): không hiện nhãn (chủ DN quyết định 05/12/2026) nhưng tiêu đề/mô tả không được gọi là "thực tế"
   permission_confirmed: boolean; // chủ doanh nghiệp xác nhận có quyền dùng & đã che thông tin nhạy cảm
 }
 
@@ -28,4 +28,3 @@ export function photosFor(slot: string): Photo[] {
   return list.filter((p) => p.permission_confirmed && p.slots.includes(slot)).map((p) => ({ ...p, src: byName.get(p.file)! }));
 }
 
-export const ILLUSTRATIVE_LABEL = 'Ảnh minh họa';
