@@ -42,7 +42,8 @@ export async function handleCreateQuote(req: Request, env: Env, ctx: ExecutionCo
 
   const ip = req.headers.get('cf-connecting-ip') || '0.0.0.0';
   try {
-    const allowed = await rateLimit(env.DB, 'quote', ip, env.RATE_LIMIT_SALT || 'pn', QUOTE_RATE_LIMIT.limit, QUOTE_RATE_LIMIT.windowSec);
+    const limit = Number(env.QUOTE_RATE_LIMIT) > 0 ? Number(env.QUOTE_RATE_LIMIT) : QUOTE_RATE_LIMIT.limit;
+    const allowed = await rateLimit(env.DB, 'quote', ip, env.RATE_LIMIT_SALT || 'pn', limit, QUOTE_RATE_LIMIT.windowSec);
     if (!allowed) return json({ error: 'rate_limited', message: 'Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau ít phút hoặc gọi hotline.' }, 429, { 'Retry-After': '600' });
   } catch {
     return json({ error: 'unavailable', message: 'Hệ thống tạm thời không lưu được yêu cầu. Vui lòng gọi hotline hoặc Zalo.' }, 503);

@@ -1,0 +1,40 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run check
+      - name: Unit + integration (Miniflare + D1)
+        run: npm test
+      - name: Build staging (có trang nháp, noindex)
+        run: SHOW_DRAFTS=true npm run build:staging
+      - name: Production gate phải chặn khi thiếu thông tin thật
+        run: |
+          if SITE_ENV=production SITE_URL=https://example.vn node scripts/check-production-gate.mjs; then
+            echo "Gate không chặn!"; exit 1; fi
+      - name: Local D1 + E2E
+        run: |
+          npx wrangler d1 migrations apply phuongnam-leads-local --local
+          npx playwright install --with-deps chromium
+          printf "ADMIN_USERS='%s'\nSESSION_SECRET=%s\nRATE_LIMIT_SALT=ci\n" "$(node scripts/ci-admin-users.mjs)" "$(openssl rand -hex 24)" > .dev.vars
+          npx playwright test
+        env:
+          CI_ADMIN_PASSWORD: local-admin-pass
+      - name: SEO crawl
+        run: |
+          (npx wrangler dev --port 8787 --ip 127.0.0.1 &) ; for i in $(seq 1 30); do curl -sf http://127.0.0.1:8787/api/health && break; sleep 2; done
+          node scripts/seo-crawl.mjs

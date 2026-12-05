@@ -34,8 +34,8 @@
    "a": "Có thể bố trí khi đã kiểm tra điều kiện tại hai đầu và năng lực của nhà xe đối tác; chi phí được ghi rõ trong báo giá."
   }
  ],
- "publish_status": "draft",
+ "publish_status": "published",
  "proof": [],
- "needsOwnerConfirmation": true,
- "reviewed_at": null
+ "needsOwnerConfirmation": false,
+ "reviewed_at": "2026-12-05"
 }

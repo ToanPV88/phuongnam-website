@@ -50,6 +50,6 @@
  ],
  "publish_status": "published",
  "proof": [],
- "needsOwnerConfirmation": true,
- "reviewed_at": null
+ "needsOwnerConfirmation": false,
+ "reviewed_at": "2026-12-05"
 }
