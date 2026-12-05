@@ -17,7 +17,8 @@ const org = {
   ...(company.logo ? { logo: abs(company.logo) } : {}),
   ...([company.social.facebook, company.social.zaloOA].filter(Boolean).length ? { sameAs: [company.social.facebook, company.social.zaloOA].filter(Boolean) } : {}),
 };
-const fullTitle = path === '/' ? title : `${title} | ${company.brand}`;
+const withBrand = `${title} | ${company.brand}`;
+const fullTitle = path === '/' || withBrand.length > 65 ? title : withBrand;
 ---
 <!doctype html>
 <html lang="vi">
@@ -38,7 +39,6 @@ const fullTitle = path === '/' ? title : `${title} | ${company.brand}`;
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#0f2a5c" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 <meta name="site-env" content={SITE_ENV} />
 {GA4_ID && <meta name="ga4-id" content={GA4_ID} />}

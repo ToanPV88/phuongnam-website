@@ -88,7 +88,7 @@ export async function login(req: Request, env: Env): Promise<{ ok: true; cookie:
   let users: { u: string; h: string; role: string }[] = [];
   try { users = JSON.parse(env.ADMIN_USERS!); } catch { return { ok: false, status: 503 }; }
   const found = users.find((x) => x.u === u);
-  const valid = found ? await pbkdf2Verify(p, found.h) : await pbkdf2Verify(p, 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAA'); // cân bằng thời gian
+  const valid = found ? await pbkdf2Verify(p, found.h) : await pbkdf2Verify(p, 'pbkdf2$25000$AAAAAAAAAAAAAAAAAAAAAA$AAAA'); // cân bằng thời gian
   if (!found || !valid) return { ok: false, status: 401 };
   const payload = { u: found.u, r: found.role === 'admin' ? 'admin' : 'staff', exp: Math.floor(Date.now() / 1000) + SESSION_TTL, n: b64url(crypto.getRandomValues(new Uint8Array(8))) };
   const data = b64url(new TextEncoder().encode(JSON.stringify(payload)));

@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test';
+
+const PAGES = ['/', '/dich-vu/', '/dich-vu/van-chuyen-hang-lien-tinh/', '/tuyen-van-chuyen/', '/tuyen-van-chuyen/ho-chi-minh/ha-noi/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/'];
+
+test.describe('T01 trang chính', () => {
+  for (const p of PAGES) {
+    test(`${p}: 200, 1 H1, không tràn ngang, không lỗi console`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const r = await page.goto(p);
+      expect(r?.status()).toBe(200);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(await page.locator('link[rel=canonical]').getAttribute('href')).toMatch(new RegExp(p.replace(/\//g, '\\/') + '$'));
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test('T10: URL không tồn tại → 404 thật', async ({ page }) => {
+  const r = await page.goto('/khong-co-trang-nay/');
+  expect(r?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Không tìm thấy trang');
+});
+
+test('T17: không ngụ ý sở hữu xe, không bịa số liệu', async ({ page }) => {
+  for (const p of ['/', '/gioi-thieu/']) {
+    await page.goto(p);
+    const text = (await page.locator('main').innerText()).toLowerCase();
+    for (const bad of ['đội xe', 'xe của chúng tôi', 'hơn 100', 'khách hàng tin dùng', '5 sao', 'giá rẻ nhất']) expect(text, `${p} chứa "${bad}"`).not.toContain(bad);
+  }
+});
+
+test('form: thiếu trường → báo lỗi, không gửi', async ({ page }) => {
+  await page.goto('/yeu-cau-bao-gia/');
+  let posted = false;
+  page.on('request', (r) => { if (r.url().includes('/api/quotes')) posted = true; });
+  await page.locator('#main-form button[type=submit]').click();
+  await expect(page.locator('#main-form-phone-err')).not.toBeEmpty();
+  await expect(page.locator('#main-form-pickup-err')).not.toBeEmpty();
+  expect(posted).toBe(false);
+});
+
+test('T02 + T04: gửi form thành công một lần, double click không tạo trùng, generate_lead 1 lần', async ({ page, request }, info) => {
+  await page.goto('/?utm_source=google&utm_medium=cpc&utm_campaign=e2e-' + info.project.name);
+  await page.evaluate(() => { (window as any).__ev = []; const orig = window.pnTrack; window.pnTrack = (e: string, p?: any) => { (window as any).__ev.push(e); orig?.(e, p); }; });
+  await page.goto('/yeu-cau-bao-gia/');
+  await page.evaluate(() => { (window as any).__ev = []; const orig = window.pnTrack; window.pnTrack = (e: string, p?: any) => { (window as any).__ev.push(e); orig?.(e, p); }; });
+  const f = page.locator('#main-form');
+  await f.locator('[name=pickup]').fill('Thủ Đức, TP.HCM');
+  await f.locator('[name=dropoff]').fill('Đà Nẵng');
+  await f.locator('[name=cargo_type]').selectOption('noi-that');
+  await f.locator('[name=phone]').fill('0912 345 6' + String(Math.floor(Math.random() * 90) + 10));
+  await f.locator('[name=company]').fill('E2E Test ' + info.project.name);
+  const responses: number[] = [];
+  page.on('response', (r) => { if (r.url().includes('/api/quotes')) responses.push(r.status()); });
+  await f.locator('button[type=submit]').dblclick();
+  await expect(page.locator('.success-box .ref')).toHaveText(/^PN-[A-Z2-9]{8}$/);
+  await page.waitForTimeout(500);
+  expect(responses.filter((s) => s === 201)).toHaveLength(1);
+  const ev = await page.evaluate(() => (window as any).__ev);
+  expect(ev.filter((e: string) => e === 'generate_lead')).toHaveLength(1);
+  expect(ev).toContain('quote_form_start');
+});
+
+test('trang tuyến điền sẵn điểm đi/đến; trang nháp noindex', async ({ page }) => {
+  await page.goto('/tuyen-van-chuyen/ho-chi-minh/ha-noi/');
+  await expect(page.locator('#route-form [name=pickup]')).toHaveValue('TP. Hồ Chí Minh');
+  await expect(page.locator('#route-form [name=dropoff]')).toHaveValue('Hà Nội');
+  expect(await page.locator('meta[name=robots]').getAttribute('content')).toContain('noindex');
+});
+
+test('mobile: thanh CTA không che nút gửi form', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('mobile'), 'chỉ mobile');
+  await page.goto('/yeu-cau-bao-gia/');
+  const btn = page.locator('#main-form button[type=submit]');
+  await btn.scrollIntoViewIfNeeded();
+  const b = await btn.boundingBox();
+  const bar = await page.locator('.mbar').boundingBox();
+  expect(b && bar && b.y + b.height <= bar.y + 1).toBeTruthy();
+  await page.goto('/');
+  await expect(page.locator('.mbar a.primary')).toBeVisible();
+  await page.locator('.menu-btn').click();
+  await expect(page.locator('#mnav')).toBeVisible();
+});
+
+test('bàn phím: skip link và focus form', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1440');
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip')).toBeFocused();
+});
+
+test('T08: admin chưa đăng nhập bị chuyển hướng; API 401', async ({ page, request }) => {
+  const r = await request.get('/api/admin/leads');
+  expect(r.status()).toBe(401);
+  await page.goto('/admin/');
+  await expect(page).toHaveURL(/\/admin\/login/);
+  expect(await page.locator('meta[name=robots]').getAttribute('content')).toContain('noindex');
+});
+
+test('admin: đăng nhập, thấy lead, đổi trạng thái, xem thống kê nguồn', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1440');
+  await page.goto('/admin/login');
+  await page.fill('[name=u]', 'admin');
+  await page.fill('[name=p]', 'local-admin-pass');
+  await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/\/admin\/$/);
+  const row = page.locator('#leads tbody tr').first();
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.locator('#detail h2')).toContainText('Lead PN-');
+  await page.locator('#detail select[name=status]').selectOption('CONTACTED');
+  await page.locator('#detail textarea').fill('Đã gọi (e2e)');
+  await page.locator('#detail button', { hasText: 'Lưu thay đổi' }).click();
+  await expect(page.locator('#detail p[role=status]')).toHaveText('Đã lưu');
+  await page.locator('[data-view=stats]').click();
+  await expect(page.locator('#stats')).toContainText('paid_search');
+});

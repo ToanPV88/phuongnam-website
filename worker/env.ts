@@ -9,6 +9,8 @@ export interface Env {
   ADMIN_USERS?: string;
   SESSION_SECRET?: string;
   RATE_LIMIT_SALT?: string;
+  /** Số yêu cầu báo giá tối đa / 10 phút / IP (mặc định 5) */
+  QUOTE_RATE_LIMIT?: string;
   /** Cloudflare Access (tùy chọn, ưu tiên nếu cấu hình) */
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;

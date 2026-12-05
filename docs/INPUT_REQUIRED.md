@@ -1,0 +1,47 @@
+# Thông tin cần chủ doanh nghiệp cung cấp / xác nhận
+
+> Cập nhật: 05/12/2026. Site chạy được ở local/staging với dữ liệu DEMO (có banner cảnh báo). **Build production tự động bị chặn** (`scripts/check-production-gate.mjs`) cho đến khi các mục "Bắt buộc" được điền vào `config/company.json` (sao chép từ `config/company.example.json`).
+
+## A. Bắt buộc trước khi chạy thật (production)
+
+| # | Thông tin | Điền vào | Trạng thái |
+|---|---|---|---|
+| A1 | Tên thương hiệu hiển thị (hiện tạm "Vận tải Phương Nam (DEMO)" theo tên dự án) | `company.json → brand` | ⏳ Chờ |
+| A2 | Tên pháp nhân, mã số thuế | `legalName`, `taxId` | ⏳ Chờ |
+| A3 | Tên miền (đã có hay cần mua? Không tự mua) | `domain`, biến `SITE_URL` | ⏳ Chờ |
+| A4 | Hotline (số thật, đã thử gọi trên điện thoại) | `phone`, `phoneDisplay` | ⏳ Chờ |
+| A5 | Số Zalo nhận tin khách | `zalo` | ⏳ Chờ |
+| A6 | Email nhận lead / liên hệ | `email` | ⏳ Chờ |
+| A7 | Địa chỉ trụ sở hoặc khu vực hoạt động, giờ làm việc | `address`, `hours` | ⏳ Chờ |
+| A8 | Duyệt chính sách bảo mật: người chịu trách nhiệm, thời hạn lưu dữ liệu (đề xuất 24 tháng), email nhận yêu cầu xóa dữ liệu | `privacy.*`, `approved: true` | ⏳ Chờ (bản nháp ở `/chinh-sach-bao-mat/`) |
+| A9 | Duyệt điều kiện dịch vụ (`/dieu-kien-dich-vu/`) | sửa trực tiếp trang | ⏳ Chờ |
+| A10 | Tài khoản Cloudflare (Workers, D1, Turnstile) để deploy staging | xem `docs/RUNBOOK.md` | ⏳ Chờ |
+| A11 | Danh sách người dùng trang quản trị (tên, vai trò admin/nhân viên) | secret `ADMIN_USERS` | ⏳ Chờ |
+
+## B. Nên có để chọn tuyến, từ khóa và nội dung (không chặn kỹ thuật)
+
+| # | Thông tin | Dùng cho |
+|---|---|---|
+| B1 | Dữ liệu đơn 30–90 ngày gần nhất (ẩn danh): điểm đi/đến, loại hàng, nguyên chuyến/ghép, giá bán, giá đối tác, nguồn khách, sự cố | `docs/BASELINE.md`, `docs/route-evidence.csv` → chọn 5–10 tuyến SEO và từ khóa nhóm C |
+| B2 | Dịch vụ thực sự cung cấp: nguyên chuyến? hàng ghép? máy móc (có cẩu)? định kỳ? | Bật/tắt `publish_status` trong `src/content/services/*.json`. Hiện chỉ bật **liên tỉnh** và **nguyên chuyến** |
+| B3 | Loại xe/tải trọng đối tác có thể bố trí đã kiểm tra | Nội dung trang tuyến/dịch vụ |
+| B4 | Có xuất hóa đơn VAT? Có ký hợp đồng? Hỗ trợ bảo hiểm hàng hóa? | `vatInvoice`, `contract`, `cargoInsurance` (chỉ hiển thị khi `true`) |
+| B5 | Quy trình và thời gian phản hồi thực tế | `responseTimeClaim` (để trống = không hứa hẹn thời gian) |
+| B6 | 3–5 chuyến hàng thực tế được phép công bố (ảnh có quyền dùng, không lộ khách/giá) | Trang `/chuyen-hang-thuc-te/` (chưa build vì chưa có dữ liệu) |
+| B7 | Logo thật (SVG/PNG) | `logo` |
+| B8 | Ngân sách và quyết định chạy Google Ads (GĐ06) | Không tự chi |
+| B9 | Kênh nhận thông báo lead mới (Google Chat/Slack/Discord webhook…) | secret `NOTIFY_WEBHOOK_URL` (tùy chọn) |
+
+## C. Quyền truy cập công cụ
+
+| Công cụ | Cần gì | Trạng thái |
+|---|---|---|
+| GitHub | Repo `ToanPV88/phuongnam-website` | ✅ Đã có |
+| Cloudflare | Tài khoản + API token (quyền Workers Scripts, D1, Turnstile) đặt trong GitHub Secrets | ⏳ Chờ |
+| Google Analytics 4 | Tạo property, gửi Measurement ID `G-XXXX` | ⏳ Chờ (xem `docs/ANALYTICS-GSC.md`) |
+| Google Search Console | Xác minh domain sau khi có tên miền | ⏳ Chờ |
+
+## D. Giả định đang dùng (cần xác nhận)
+
+- Thị trường: toàn quốc, chưa chọn miền. Trí nhớ dự án có ghi giả định "trụ sở phía Nam" nhưng **chưa xác nhận**, nên website chưa ưu tiên từ khóa địa phương.
+- Hai tuyến TP.HCM → Hà Nội và TP.HCM → Đà Nẵng chỉ là **bản mẫu DEMO** để minh họa template; không được xuất bản.
