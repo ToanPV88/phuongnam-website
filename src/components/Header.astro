@@ -1,5 +1,6 @@
 ---
 import { company } from '../lib/site';
+import Logo from './Logo.astro';
 const { path } = Astro.props as { path: string };
 const items = [
   ['/dich-vu/', 'Dịch vụ'], ['/tuyen-van-chuyen/', 'Tuyến vận chuyển'], ['/bang-gia/', 'Bảng giá'], ['/gioi-thieu/', 'Giới thiệu'], ['/lien-he/', 'Liên hệ'],
@@ -8,17 +9,13 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
 ---
 <header class="site-header">
   <div class="wrap top-row">
-    <a class="brand" href="/">{company.logo ? <img src={company.logo} alt={company.brand} height="36" /> : company.brand}</a>
-    <span class="tagline">Vận chuyển hàng hóa liên tỉnh</span>
+    <a class="brand" href="/" aria-label={`${company.brand} – Trang chủ`}><Logo /></a>
+    <nav class="nav" aria-label="Menu chính">
+      {items.map(([h, t]) => <a href={h} aria-current={cur(h)}>{t}</a>)}
+    </nav>
     <a class="btn btn-primary header-cta" href="/yeu-cau-bao-gia/" data-cta="header_quote">Nhận báo giá</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Mở menu">☰</button>
   </div>
-  <div class="nav-bar"><div class="wrap">
-    <nav class="nav" aria-label="Menu chính">
-      <a class="home" href="/" aria-label="Trang chủ" aria-current={path === '/' ? 'page' : undefined}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg></a>
-      {items.map(([h, t]) => <a href={h} aria-current={cur(h)}>{t}</a>)}
-    </nav>
-  </div></div>
   <nav id="mnav" class="mobile-nav" aria-label="Menu di động" hidden>
     {items.map(([h, t]) => <a href={h}>{t}</a>)}
     <a href="/yeu-cau-bao-gia/">Nhận báo giá</a>
