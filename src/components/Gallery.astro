@@ -10,7 +10,7 @@ const items = photosFor(slot).slice(0, limit);
 const anyIllustrative = items.some((p) => p.illustrative);
 const title = t ?? (anyIllustrative ? 'Quy trình xếp hàng và giao nhận' : 'Hình ảnh giao nhận thực tế');
 const intro = i ?? (anyIllustrative ? 'Ảnh minh họa các công đoạn chúng tôi kiểm soát trên mỗi chuyến: xếp hàng, chằng buộc, che chắn và bàn giao.' : 'Ảnh chụp từ các chuyến hàng đã thực hiện, đã được khách hàng đồng ý và che thông tin nhạy cảm.');
-const hints = ['Xếp hàng lên xe tại kho/xưởng khách', 'Hàng đã chằng buộc, phủ bạt trên xe', 'Bàn giao hàng tại điểm giao', 'Máy móc được cẩu/nâng lên xe', 'Kiện hàng đóng gói, dán nhãn', 'Nhân viên điều phối làm việc'];
+const hints = ['Xếp hàng lên xe tại kho/xưởng khách', 'Hàng đã chằng buộc, phủ bạt trên xe', 'Bàn giao hàng tại điểm giao', 'Máy móc được cẩu/nâng lên xe', 'Kiện hàng đóng gói, dán nhãn', 'Nhân viên văn phòng làm việc'];
 ---
 {(items.length > 0 || !IS_PROD) && (
   <section class="section" aria-labelledby={`g-${slot}`}>
