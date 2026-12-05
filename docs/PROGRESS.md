@@ -53,3 +53,8 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Chủ DN quyết định: với khách hàng, công ty là đơn vị vận chuyển (không phải điều phối/môi giới). Đã viết lại toàn bộ nội dung khách thấy: trang chủ, giới thiệu, 5 dịch vụ, tuyến, bảng giá, điều kiện dịch vụ, chính sách bảo mật, header/footer.
 - Định vị mới: "nhận tận nơi, báo giá rõ ràng, một người phụ trách, chịu trách nhiệm đến khi giao xong". Vẫn không nêu số lượng xe, không nói "toàn bộ xe của công ty".
 - Test chặn từ khóa: `tests/unit/brand-voice.test.ts`. Tài liệu nghiên cứu trong docs/research vẫn giữ mô hình nội bộ (không xuất bản).
+
+## 05/12/2026 – Giao diện theo logo
+- Thay giao diện kiểu báo bằng giao diện theo logo "Công ty vận tải Phương Nam": xanh dương (#1f6fd1/#3a8ad8, nền #0a2a57) + xanh lá (#1d8139, #a8dca0), font Be Vietnam Pro (tự host).
+- Logo vẽ lại dạng SVG (Logo.astro, TruckMark.astro); file gốc lưu ở src/assets/brand/logo-goc.jpg. Favicon và og-default.png làm lại (ảnh OG cũ còn chữ "điều phối qua nhà xe đối tác").
+- Trang chủ: hero ảnh nền + lớp phủ xanh + vệt tốc độ động, dải 4 cam kết, thẻ nổi khi rê chuột, hiện dần khi cuộn (tôn trọng prefers-reduced-motion).

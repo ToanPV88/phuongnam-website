@@ -5,9 +5,19 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import Gallery from '../components/Gallery.astro';
+import { Picture } from 'astro:assets';
+import { photosFor, ILLUSTRATIVE_LABEL } from '../lib/photos';
+import TruckMark from '../components/TruckMark.astro';
 import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
 const services = await getVisibleServices();
 const routes = await getVisibleRoutes();
+const heroBg = photosFor('hero')[0];
+const trust = [
+  ['M12 2 3 7v10l9 5 9-5V7z', 'Nhận hàng tận nơi', 'Tại kho, xưởng hoặc cửa hàng của bạn'],
+  ['M4 4h16v4H4zm0 6h16v10H4z', 'Báo giá rõ ràng', 'Ghi rõ đã gồm gì, phụ phí nào có thể phát sinh'],
+  ['M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10a9 9 0 0 1 18 0z', 'Một người phụ trách', 'Liên lạc một đầu số cho cả chuyến hàng'],
+  ['M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z', 'Theo dõi đến khi giao', 'Báo ngay cho bạn khi có thay đổi'],
+];
 const faq = [
   { q: 'Ai chịu trách nhiệm hàng của tôi trên đường đi?', a: 'Chúng tôi. Sau khi hai bên xác nhận chuyến, chúng tôi nhận hàng, vận chuyển và chịu trách nhiệm đến khi giao xong theo điều kiện đã thống nhất trong báo giá hoặc hợp đồng.' },
   { q: 'Tôi cần cung cấp gì để được báo giá?', a: 'Tối thiểu: điểm lấy, điểm giao, loại hàng và số điện thoại. Nếu có thêm khối lượng, kích thước, số kiện và ngày lấy, báo giá sẽ chính xác và nhanh hơn.' },
@@ -17,24 +27,36 @@ const faq = [
 ];
 ---
 <Base title="Vận chuyển hàng hóa liên tỉnh – nhận tận nơi, báo giá rõ" description="Vận chuyển hàng hóa liên tỉnh bằng xe tải cho doanh nghiệp: nhận hàng tận nơi, báo giá rõ điều kiện, theo dõi chuyến đến khi giao xong." path="/">
-  <section class="hero">
+  <section class="hero hero-home">
+    {heroBg && <Picture class="hero-bg" src={heroBg.src} alt="" widths={[800, 1400, 2000]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />}
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="speed-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap hero-grid">
-      <div>
-        <h1>Vận chuyển hàng hóa liên tỉnh — nhận tận nơi, báo giá rõ ràng</h1>
+      <div class="hero-copy">
+        <p class="eyebrow"><TruckMark size={28} /> Vận tải hàng hóa liên tỉnh cho doanh nghiệp</p>
+        <h1>Hàng đi tỉnh, <span class="hl">giao tận nơi</span> — báo giá rõ ràng ngay từ đầu</h1>
         <p class="lead">Gửi yêu cầu, chúng tôi báo giá rõ ràng, bố trí xe phù hợp với lô hàng và chịu trách nhiệm chuyến hàng từ lúc nhận đến khi giao xong.</p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="#bao-gia-nhanh" data-cta="hero_quote">Nhận báo giá</a>
-          {telHref && <a class="btn btn-ghost" href={telHref} data-cta="hero_call">Gọi {company.phoneDisplay || company.phone}</a>}
-          {zaloHref && <a class="btn btn-ghost" href={zaloHref} data-cta="hero_zalo" target="_blank" rel="noopener">Nhắn Zalo</a>}
+          <a class="btn btn-primary btn-lg" href="#bao-gia-nhanh" data-cta="hero_quote">Nhận báo giá ngay <span aria-hidden="true">→</span></a>
+          {telHref && <a class="btn btn-ghost btn-lg" href={telHref} data-cta="hero_call">Gọi {company.phoneDisplay || company.phone}</a>}
+          {zaloHref && <a class="btn btn-ghost btn-lg" href={zaloHref} data-cta="hero_zalo" target="_blank" rel="noopener">Nhắn Zalo</a>}
         </div>
         <ul class="hero-points">
           <li>Một người phụ trách chuyến hàng của bạn từ lúc nhận đến khi giao</li>
           <li>Báo giá rõ điều kiện và phụ phí trước khi nhận hàng</li>
           <li>Chỉ nhận tuyến và loại hàng chúng tôi chắc chắn chở được</li>
         </ul>
-        <PhotoSlot name="hero" hint="Ảnh ngang: hàng đang được xếp lên xe tại kho/xưởng, hoặc xe đang nhận hàng" ratio="16 / 9" eager class="hero-photo" />
+        {heroBg?.illustrative && <span class="hero-badge">{ILLUSTRATIVE_LABEL}</span>}
       </div>
-      <div id="bao-gia-nhanh"><QuoteForm id="hero-form" compact title="Báo giá nhanh" /></div>
+      <div id="bao-gia-nhanh" class="hero-form"><QuoteForm id="hero-form" compact title="Báo giá nhanh" /></div>
+    </div>
+  </section>
+
+  <section class="trust" aria-label="Cam kết dịch vụ">
+    <div class="wrap trust-grid">
+      {trust.map(([d, t, sub]) => (
+        <div class="trust-item"><span class="trust-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg></span><div><strong>{t}</strong><span>{sub}</span></div></div>
+      ))}
     </div>
   </section>
 

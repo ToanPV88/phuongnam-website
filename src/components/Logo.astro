@@ -1,0 +1,15 @@
+---
+import TruckMark from './TruckMark.astro';
+import { company } from '../lib/site';
+// Logo chính thức do chủ doanh nghiệp cung cấp (05/12/2026): "Công ty vận tải Phương Nam".
+interface Props { tone?: 'light' | 'dark' }
+const { tone = 'dark' } = Astro.props;
+---
+<span class={`logo logo-${tone}`}>
+  <TruckMark size={52} />
+  <span class="logo-text">
+    <span class="logo-kicker">Công ty vận tải</span>
+    <span class="logo-name">PHƯƠNG NAM</span>
+  </span>
+  {company.demo && <span class="logo-demo">DEMO</span>}
+</span>
