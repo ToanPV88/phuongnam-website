@@ -11,7 +11,7 @@ const services = await getVisibleServices();
   <section class="section"><div class="wrap grid g2">
     {services.map((s) => (
       <article class="card">
-        <PhotoSlot slot={`service:${s.data.slug}`} hint={`Ảnh thực tế cho: ${s.data.title}`} ratio="16 / 9" sizes="(min-width: 960px) 540px, 100vw" />
+        <PhotoSlot name={`service:${s.data.slug}`} hint={`Ảnh thực tế cho: ${s.data.title}`} ratio="16 / 9" sizes="(min-width: 960px) 540px, 100vw" />
         <h2><a href={`/dich-vu/${s.data.slug}/`}>{s.data.title}</a>{s.data.publish_status === 'draft' && <span class="pill">NHÁP</span>}</h2>
         <p>{s.data.summary}</p>
         <ul class="checklist">{s.data.forWho.slice(0, 3).map((x) => <li>{x}</li>)}</ul>
