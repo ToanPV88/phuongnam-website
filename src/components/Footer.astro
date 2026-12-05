@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
   <div class="wrap grid g4">
     <div>
       <h2>{company.brand}</h2>
-      <p>Một đầu mối tiếp nhận, báo giá và điều phối vận chuyển hàng hóa liên tỉnh qua mạng lưới nhà xe đối tác.</p>
+      <p>Vận chuyển hàng hóa liên tỉnh bằng đường bộ: nhận hàng tận nơi, báo giá rõ ràng, theo dõi đến khi giao xong.</p>
       {company.legalName && !company.demo && <p>{company.legalName}{company.taxId && <><br />MST: {company.taxId}</>}</p>}
       {company.address && <p>{company.address}</p>}
     </div>

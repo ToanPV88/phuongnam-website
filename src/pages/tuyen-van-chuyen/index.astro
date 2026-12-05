@@ -7,13 +7,13 @@ const routes = await getVisibleRoutes();
 const byOrigin = new Map<string, typeof routes>();
 for (const r of routes) byOrigin.set(r.data.origin_id, [...(byOrigin.get(r.data.origin_id) || []), r]);
 ---
-<Base title="Tuyến vận chuyển hàng hóa đã phục vụ" description="Danh sách tuyến vận chuyển hàng hóa liên tỉnh đã được kiểm tra năng lực qua nhà xe đối tác. Tuyến khác: gửi yêu cầu để được kiểm tra và trả lời rõ ràng." path="/tuyen-van-chuyen/">
+<Base title="Tuyến vận chuyển hàng hóa đã phục vụ" description="Danh sách tuyến vận chuyển hàng hóa liên tỉnh chúng tôi đã chạy. Tuyến khác: gửi yêu cầu để được kiểm tra và trả lời rõ có nhận được hay không." path="/tuyen-van-chuyen/">
   <div class="page-head"><div class="wrap"><Breadcrumb items={[['/tuyen-van-chuyen/', 'Tuyến vận chuyển']]} />
     <h1>Tuyến vận chuyển</h1>
-    <p class="content">Chúng tôi chỉ liệt kê tuyến đã từng thực hiện hoặc đã có nhà xe đối tác xác nhận năng lực. Tên tỉnh theo địa giới hành chính mới (từ 12/6/2025), kèm tên cũ để dễ tra cứu.</p>
+    <p class="content">Chúng tôi chỉ liệt kê tuyến đã thực hiện. Tên tỉnh theo địa giới hành chính mới (từ 12/6/2025), kèm tên cũ để dễ tra cứu.</p>
   </div></div>
   <section class="section"><div class="wrap">
-    {routes.length === 0 && <div class="notice"><p><strong>Danh sách tuyến đang được cập nhật.</strong> Bạn cần đi tuyến nào, hãy gửi yêu cầu; chúng tôi kiểm tra mạng lưới đối tác và trả lời rõ có nhận được hay không.</p><a class="btn btn-primary" href="/yeu-cau-bao-gia/">Gửi yêu cầu cho tuyến của bạn</a></div>}
+    {routes.length === 0 && <div class="notice"><p><strong>Danh sách tuyến đang được cập nhật.</strong> Bạn cần đi tuyến nào, hãy gửi yêu cầu; chúng tôi kiểm tra khả năng chạy tuyến và trả lời rõ có nhận được hay không.</p><a class="btn btn-primary" href="/yeu-cau-bao-gia/">Gửi yêu cầu cho tuyến của bạn</a></div>}
     {[...byOrigin.entries()].map(([o, list]) => (
       <section style="margin-bottom:32px">
         <h2>Từ {locName(o)}{locById.get(o)?.aliases.length ? <small style="font-weight:400;color:var(--muted)"> ({locById.get(o)!.aliases.slice(0, 3).join(', ')})</small> : ''}</h2>

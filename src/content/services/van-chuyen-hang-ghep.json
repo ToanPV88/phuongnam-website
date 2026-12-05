@@ -4,14 +4,14 @@
  "title": "Vận chuyển hàng ghép",
  "h1": "Gửi hàng ghép đi tỉnh",
  "metaTitle": "Gửi hàng ghép đi tỉnh – tiết kiệm cho lô hàng nhỏ",
- "metaDescription": "Lô hàng nhỏ chưa đủ nguyên xe? Gửi yêu cầu, chúng tôi kiểm tra tuyến ghép hàng phù hợp qua nhà xe đối tác và báo giá theo kg hoặc m³.",
+ "metaDescription": "Lô hàng nhỏ chưa đủ nguyên xe? Gửi yêu cầu, chúng tôi kiểm tra chuyến ghép phù hợp trên tuyến và báo giá theo kg hoặc m³.",
  "summary": "Khi lô hàng chưa đủ nguyên xe, đi ghép giúp giảm chi phí. Chúng tôi kiểm tra tuyến có chuyến ghép phù hợp và báo giá theo khối lượng hoặc thể tích.",
  "forWho": [
   "Lô hàng nhỏ, vài kiện đến vài khối",
   "Cửa hàng, đại lý nhận hàng định kỳ số lượng ít"
  ],
  "capabilities": [
-  "Kiểm tra tuyến ghép hàng của nhà xe đối tác",
+  "Kiểm tra chuyến ghép đang chạy trên tuyến của bạn",
   "Hướng dẫn đóng gói để đi ghép an toàn",
   "Báo giá theo kg hoặc m³ tùy loại hàng"
  ],
@@ -22,7 +22,7 @@
   "Gửi hàng và theo dõi"
  ],
  "notIncluded": [
-  "Không phải tuyến nào cũng có chuyến ghép; thời gian giao phụ thuộc lịch của nhà xe"
+  "Không phải tuyến nào cũng có chuyến ghép; thời gian giao phụ thuộc lịch chuyến ghép"
  ],
  "quoteNeeds": [
   "Số kiện và kích thước từng kiện (dài × rộng × cao)",

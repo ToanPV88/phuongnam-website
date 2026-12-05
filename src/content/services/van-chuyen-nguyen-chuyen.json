@@ -4,8 +4,8 @@
  "title": "Vận chuyển nguyên chuyến",
  "h1": "Thuê xe tải nguyên chuyến chở hàng đi tỉnh",
  "metaTitle": "Thuê xe tải nguyên chuyến chở hàng đi tỉnh – báo giá nhanh",
- "metaDescription": "Cần nguyên một xe cho lô hàng đi tỉnh? Gửi tuyến, loại hàng và khối lượng, chúng tôi tìm xe đối tác phù hợp và báo giá trước khi nhận hàng.",
- "summary": "Phù hợp khi lô hàng đủ lớn hoặc cần đi thẳng, không ghép với hàng khác. Chúng tôi tìm xe đối tác có tải trọng và kích thước thùng phù hợp với lô hàng của bạn.",
+ "metaDescription": "Cần nguyên một xe cho lô hàng đi tỉnh? Gửi tuyến, loại hàng và khối lượng, chúng tôi bố trí xe phù hợp và báo giá trước khi nhận hàng.",
+ "summary": "Phù hợp khi lô hàng đủ lớn hoặc cần đi thẳng, không ghép với hàng khác. Chúng tôi bố trí xe có tải trọng và kích thước thùng phù hợp với lô hàng của bạn.",
  "forWho": [
   "Lô hàng lớn, cồng kềnh hoặc cần giao thẳng một điểm",
   "Hàng cần hạn chế bốc dỡ trung gian",
@@ -13,7 +13,7 @@
  ],
  "capabilities": [
   "Tư vấn loại xe theo khối lượng và kích thước thực tế",
-  "Điều phối xe đối tác theo tuyến",
+  "Bố trí xe theo tuyến, hẹn giờ lấy hàng",
   "Hỗ trợ giao nhiều điểm trên cùng tuyến khi được thống nhất trước",
   "Báo giá trọn chuyến trước khi nhận hàng"
  ],
@@ -24,7 +24,7 @@
   "Xe đến lấy hàng, theo dõi đến khi giao"
  ],
  "notIncluded": [
-  "Loại xe và tải trọng cụ thể chỉ xác nhận khi đã kiểm tra năng lực đối tác cho tuyến đó"
+  "Loại xe và tải trọng cụ thể chỉ xác nhận khi đã kiểm tra lô hàng và tuyến đường"
  ],
  "quoteNeeds": [
   "Khối lượng (kg) và kích thước hàng hoặc số pallet",

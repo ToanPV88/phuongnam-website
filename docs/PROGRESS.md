@@ -48,3 +48,8 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 2. Có Cloudflare → deploy staging theo `docs/RUNBOOK.md` §3, test form thật trên điện thoại.
 3. Từ dữ liệu đơn hàng: chọn 5–10 tuyến, viết nội dung riêng từng tuyến, bật `publish_status`.
 4. Duyệt → production, GA4, GSC.
+
+## 05/12/2026 – Đổi giọng thương hiệu
+- Chủ DN quyết định: với khách hàng, công ty là đơn vị vận chuyển (không phải điều phối/môi giới). Đã viết lại toàn bộ nội dung khách thấy: trang chủ, giới thiệu, 5 dịch vụ, tuyến, bảng giá, điều kiện dịch vụ, chính sách bảo mật, header/footer.
+- Định vị mới: "nhận tận nơi, báo giá rõ ràng, một người phụ trách, chịu trách nhiệm đến khi giao xong". Vẫn không nêu số lượng xe, không nói "toàn bộ xe của công ty".
+- Test chặn từ khóa: `tests/unit/brand-voice.test.ts`. Tài liệu nghiên cứu trong docs/research vẫn giữ mô hình nội bộ (không xuất bản).

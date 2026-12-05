@@ -6,7 +6,7 @@ import PhotoSlot from '../../components/PhotoSlot.astro';
 import { getVisibleServices } from '../../lib/site';
 const services = await getVisibleServices();
 ---
-<Base title="Dịch vụ vận chuyển hàng hóa liên tỉnh" description="Các dịch vụ vận chuyển hàng hóa liên tỉnh bằng đường bộ: nguyên chuyến, hàng ghép, máy móc, định kỳ cho doanh nghiệp. Một đầu mối báo giá và điều phối." path="/dich-vu/">
+<Base title="Dịch vụ vận chuyển hàng hóa liên tỉnh" description="Các dịch vụ vận chuyển hàng hóa liên tỉnh bằng đường bộ: nguyên chuyến, hàng ghép, máy móc, định kỳ cho doanh nghiệp. Nhận hàng tận nơi, báo giá rõ ràng." path="/dich-vu/">
   <div class="page-head"><div class="wrap"><Breadcrumb items={[['/dich-vu/', 'Dịch vụ']]} /><h1>Dịch vụ vận chuyển hàng hóa</h1><p class="content">Chọn dịch vụ phù hợp với lô hàng của bạn. Nếu chưa chắc, cứ gửi yêu cầu, nhân viên sẽ tư vấn phương án.</p></div></div>
   <section class="section"><div class="wrap grid g2">
     {services.map((s) => (
