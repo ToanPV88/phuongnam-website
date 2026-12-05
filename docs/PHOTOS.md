@@ -48,6 +48,6 @@ Một ảnh có thể gắn nhiều slot.
 
 ## Trạng thái (05/12/2026)
 - Đã gắn 10 ảnh do chủ doanh nghiệp cung cấp: hero, 5 dịch vụ, giới thiệu, 8 ảnh trong bộ sưu tập chung.
-- Các ảnh này là **ảnh minh họa** (do AI tạo, còn dấu ✦ ở góc), nên khai báo `"illustrative": true`: mỗi ảnh hiện nhãn "Ảnh minh họa", bộ sưu tập đổi tiêu đề thành "Quy trình xếp hàng và giao nhận" và không dùng chữ "thực tế".
+- Các ảnh này là **ảnh minh họa** (do AI tạo), khai báo `"illustrative": true`. Chủ DN quyết định (05/12) không hiện nhãn "Ảnh minh họa"; bộ sưu tập đổi tiêu đề thành "Quy trình xếp hàng và giao nhận" và không dùng chữ "thực tế".
 - Khi có ảnh chụp chuyến hàng thật: thêm file, khai báo không có `illustrative`, đặt lên đầu danh sách slot (ảnh đầu tiên của slot được dùng).
 - Component: `<PhotoSlot name="...">`, `<Gallery group="...">` (không dùng prop `slot`, vì Astro coi đó là named slot của layout và bỏ mất phần tử).
