@@ -34,8 +34,8 @@
    "a": "Thường tính theo đơn vị có lợi cho việc xếp xe: hàng nặng tính theo kg, hàng nhẹ cồng kềnh tính theo m³. Chúng tôi báo rõ khi báo giá."
   }
  ],
- "publish_status": "draft",
+ "publish_status": "published",
  "proof": [],
- "needsOwnerConfirmation": true,
- "reviewed_at": null
+ "needsOwnerConfirmation": false,
+ "reviewed_at": "2026-12-05"
 }

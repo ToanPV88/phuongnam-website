@@ -11,7 +11,7 @@ Cập nhật: 05/12/2026 (phiên Claude Code). Phiên sau đọc file này trư�
 | W02 | Scaffold, config/env, CI | ✅ | Astro 5 + Worker + D1; `.github/workflows/ci.yml` (chưa chạy trên GitHub Actions tới khi PR mở) |
 | W03 | Content schemas, route/location model, fixtures | ✅ | `src/content.config.ts`: tuyến `published` thiếu bằng chứng/duyệt → build lỗi. 34 tỉnh mới + tên cũ `src/data/locations.json` |
 | W04 | Design system, header/footer/CTA responsive | ✅ | Navy/cam, thanh CTA mobile; test 360/390/768/1440 không tràn ngang |
-| W05 | Home, services, about, contact, policies | ✅ (nội dung demo) | Chính sách bảo mật và điều kiện dịch vụ là **bản nháp chờ duyệt** |
+| W05 | Home, services, about, contact, policies | ✅ (nội dung demo; 5 dịch vụ đã bật theo xác nhận 05/12) | Chính sách bảo mật và điều kiện dịch vụ là **bản nháp chờ duyệt** |
 | W06 | Route hub/template, bảng giá nguyên tắc, keyword map | ✅ | Chưa có tuyến thật; 2 tuyến DEMO chỉ hiện khi `SHOW_DRAFTS=true`, noindex, không vào sitemap. `/bang-gia/` không có giá bịa |
 | W07 | D1 migrations, API quote, validation/idempotency/Turnstile | ✅ | `migrations/0001_init.sql`, `worker/quotes.ts` |
 | W08 | Quote form, trạng thái gửi, prefill, CTA | ✅ | Prefill từ trang tuyến và `?from=&to=` |
@@ -19,7 +19,7 @@ Cập nhật: 05/12/2026 (phiên Claude Code). Phiên sau đọc file này trư�
 | W10 | SEO sitemap/canonical/meta/schema/404 | ✅ | Crawl 0 lỗi; Organization, BreadcrumbList, Service, FAQPage JSON-LD; không có review/rating |
 | W11 | GA events, UTM, hướng dẫn GSC | ✅ (chờ ID) | `docs/ANALYTICS-GSC.md`; GA chỉ tải khi có ID và khách đồng ý |
 | W12 | QA mobile, a11y, security, performance | ✅ | `docs/QA.md` |
-| W13 | Staging deploy | ⏳ Chặn | Cần tài khoản Cloudflare của chủ doanh nghiệp |
+| W13 | Staging deploy | ⏳ Chờ secrets | Workflow `.github/workflows/deploy-staging.yml` sẵn sàng; chờ chủ doanh nghiệp thêm `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `STAGING_ADMIN_PASSWORD` vào GitHub Secrets |
 | W14 | Handover, production | ⏳ Chặn | Cần input mục A trong `INPUT_REQUIRED.md` + phê duyệt |
 | W15 | CBM, email, tối ưu nội dung (P1) | ○ | Chỉ làm sau khi được duyệt phạm vi |
 

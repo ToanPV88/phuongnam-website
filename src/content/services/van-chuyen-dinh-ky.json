@@ -34,8 +34,8 @@
    "a": "Điều khoản hợp đồng được thống nhất riêng với từng doanh nghiệp sau khi chạy thử."
   }
  ],
- "publish_status": "draft",
+ "publish_status": "published",
  "proof": [],
- "needsOwnerConfirmation": true,
- "reviewed_at": null
+ "needsOwnerConfirmation": false,
+ "reviewed_at": "2026-12-05"
 }

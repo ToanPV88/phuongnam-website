@@ -15,7 +15,7 @@
 | A7 | Địa chỉ trụ sở hoặc khu vực hoạt động, giờ làm việc | `address`, `hours` | ⏳ Chờ |
 | A8 | Duyệt chính sách bảo mật: người chịu trách nhiệm, thời hạn lưu dữ liệu (đề xuất 24 tháng), email nhận yêu cầu xóa dữ liệu | `privacy.*`, `approved: true` | ⏳ Chờ (bản nháp ở `/chinh-sach-bao-mat/`) |
 | A9 | Duyệt điều kiện dịch vụ (`/dieu-kien-dich-vu/`) | sửa trực tiếp trang | ⏳ Chờ |
-| A10 | Tài khoản Cloudflare (Workers, D1, Turnstile) để deploy staging | xem `docs/RUNBOOK.md` | ⏳ Chờ |
+| A10 | Tài khoản Cloudflare: đã có (05/12/2026). Cần API token + GitHub Secrets để chạy workflow "Deploy staging" | xem `docs/RUNBOOK.md` §3 | ⏳ Đang làm |
 | A11 | Danh sách người dùng trang quản trị (tên, vai trò admin/nhân viên) | secret `ADMIN_USERS` | ⏳ Chờ |
 
 ## B. Nên có để chọn tuyến, từ khóa và nội dung (không chặn kỹ thuật)
@@ -23,7 +23,7 @@
 | # | Thông tin | Dùng cho |
 |---|---|---|
 | B1 | Dữ liệu đơn 30–90 ngày gần nhất (ẩn danh): điểm đi/đến, loại hàng, nguyên chuyến/ghép, giá bán, giá đối tác, nguồn khách, sự cố | `docs/BASELINE.md`, `docs/route-evidence.csv` → chọn 5–10 tuyến SEO và từ khóa nhóm C |
-| B2 | Dịch vụ thực sự cung cấp: nguyên chuyến? hàng ghép? máy móc (có cẩu)? định kỳ? | Bật/tắt `publish_status` trong `src/content/services/*.json`. Hiện chỉ bật **liên tỉnh** và **nguyên chuyến** |
+| B2 | ✅ 05/12/2026: chủ doanh nghiệp xác nhận có nhận hàng ghép, máy móc và vận chuyển định kỳ → đã bật cả 5 dịch vụ. Còn cần: máy móc có bố trí được xe cẩu không, giới hạn tải trọng | `src/content/services/*.json` |
 | B3 | Loại xe/tải trọng đối tác có thể bố trí đã kiểm tra | Nội dung trang tuyến/dịch vụ |
 | B4 | Có xuất hóa đơn VAT? Có ký hợp đồng? Hỗ trợ bảo hiểm hàng hóa? | `vatInvoice`, `contract`, `cargoInsurance` (chỉ hiển thị khi `true`) |
 | B5 | Quy trình và thời gian phản hồi thực tế | `responseTimeClaim` (để trống = không hứa hẹn thời gian) |

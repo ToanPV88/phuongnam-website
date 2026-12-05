@@ -23,6 +23,14 @@ Vai trò `admin`: xem, sửa, xuất CSV, xóa. Vai trò `staff`: xem, sửa, nh
 | `npm run check` | Typecheck Astro + Worker |
 
 ## 3. Triển khai staging (cần chủ doanh nghiệp cấp quyền Cloudflare)
+
+**Cách khuyến nghị: GitHub Actions** (secret không đi qua chat hay máy cá nhân).
+1. Cloudflare → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers** → thêm quyền **Account · D1 · Edit** → Account Resources: tài khoản công ty → tạo, copy token.
+2. GitHub repo → Settings → Secrets and variables → Actions → New repository secret: `CLOUDFLARE_API_TOKEN` (token trên), `CLOUDFLARE_ACCOUNT_ID` (chuỗi 32 ký tự trong URL dashboard), `STAGING_ADMIN_PASSWORD` (mật khẩu quản trị staging ≥ 12 ký tự).
+3. Actions → **Deploy staging** → Run workflow. Workflow tự tạo D1 `phuongnam-leads-staging`, chạy migration, build (noindex), deploy, đặt secrets và smoke test; URL hiện ở phần Summary.
+4. Staging dùng Turnstile **key thử nghiệm chính thức** của Cloudflare (luôn qua) cho tới khi có widget thật: thêm `STAGING_TURNSTILE_SITE_KEY`/`STAGING_TURNSTILE_SECRET_KEY` rồi chạy lại.
+
+**Cách thủ công (wrangler trên máy):**
 1. `npx wrangler login` (hoặc biến `CLOUDFLARE_API_TOKEN`).
 2. `npx wrangler d1 create phuongnam-leads-staging` → chép `database_id` vào `wrangler.jsonc` (env.staging).
 3. Turnstile: tạo widget cho domain staging → `PUBLIC_TURNSTILE_SITE_KEY` (lúc build) và `npx wrangler secret put TURNSTILE_SECRET_KEY --env staging`.
