@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { company, INDEXABLE, abs, GA4_ID, GSC_VERIFICATION, SITE_ENV } from '../lib/site';
+
+interface Props { title: string; description: string; path: string; noindex?: boolean; jsonld?: object[]; ogType?: string }
+const { title, description, path, noindex = false, jsonld = [], ogType = 'website' } = Astro.props;
+const robots = INDEXABLE && !noindex ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
+const canonical = abs(path);
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: company.brand, url: abs('/'),
+  ...(company.legalName && !company.demo ? { legalName: company.legalName } : {}),
+  ...(company.phone ? { telephone: company.phone } : {}),
+  ...(company.email ? { email: company.email } : {}),
+  ...(company.logo ? { logo: abs(company.logo) } : {}),
+  ...([company.social.facebook, company.social.zaloOA].filter(Boolean).length ? { sameAs: [company.social.facebook, company.social.zaloOA].filter(Boolean) } : {}),
+};
+const fullTitle = path === '/' ? title : `${title} | ${company.brand}`;
+---
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="vi_VN" />
+<meta property="og:site_name" content={company.brand} />
+<meta property="og:image" content={abs('/og-default.png')} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#0f2a5c" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+{GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
+<meta name="site-env" content={SITE_ENV} />
+{GA4_ID && <meta name="ga4-id" content={GA4_ID} />}
+<script type="application/ld+json" set:html={JSON.stringify(org)} />
+{jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua, tới nội dung chính</a>
+{company.demo && <div class="demo-banner" role="note">Bản thử nghiệm (staging): thông tin công ty, số liên hệ và tuyến đang chờ chủ doanh nghiệp xác nhận. Yêu cầu gửi ở đây được đánh dấu là dữ liệu test.</div>}
+<Header path={path} />
+<main id="main"><slot /></main>
+<Footer />
+<MobileBar />
+<script>
+  import '../scripts/analytics';
+</script>
+</body>
+</html>

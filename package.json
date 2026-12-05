@@ -1,0 +1,27 @@
+{
+  "name": "phuongnam-website",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/check-production-gate.mjs && astro build",
+    "build:staging": "SITE_ENV=staging astro build",
+    "preview": "wrangler dev",
+    "check": "astro check && tsc --noEmit -p tsconfig.worker.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:migrate:local": "wrangler d1 migrations apply phuongnam-leads --local",
+    "seo:crawl": "node scripts/seo-crawl.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@playwright/test": "^1.65.2",
+    "astro": "^5.18.2",
+    "miniflare": "^4.20260730.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

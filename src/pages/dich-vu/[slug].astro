@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Faq from '../../components/Faq.astro';
+import { getVisibleServices, getVisibleRoutes, routePath, locName, abs, company } from '../../lib/site';
+export async function getStaticPaths() {
+  const services = await getVisibleServices();
+  return services.map((s) => ({ params: { slug: s.data.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const d = s.data;
+const map: Record<string, string> = { 'van-chuyen-nguyen-chuyen': 'nguyen-chuyen', 'van-chuyen-hang-ghep': 'hang-ghep', 'van-chuyen-may-moc': 'may-moc', 'van-chuyen-dinh-ky': 'dinh-ky' };
+const routes = (await getVisibleRoutes()).filter((r) => !map[d.slug] || r.data.service_types.includes(map[d.slug] as never)).slice(0, 8);
+const others = (await getVisibleServices()).filter((x) => x.data.slug !== d.slug);
+const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: d.title, serviceType: d.title, description: d.metaDescription, areaServed: { '@type': 'Country', name: 'Việt Nam' }, provider: { '@type': 'Organization', name: company.brand, url: abs('/') }, url: abs(`/dich-vu/${d.slug}/`) };
+---
+<Base title={d.metaTitle} description={d.metaDescription} path={`/dich-vu/${d.slug}/`} noindex={d.publish_status === 'draft'} jsonld={[serviceLd]}>
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/dich-vu/', 'Dịch vụ'], [`/dich-vu/${d.slug}/`, d.title]]} />
+    <h1>{d.h1}</h1><p class="content">{d.summary}</p>
+    {d.publish_status === 'draft' && <p class="warn">Trang nháp: dịch vụ này chưa được chủ doanh nghiệp xác nhận, không xuất bản ở production.</p>}
+  </div></div>
+  <section class="section"><div class="wrap two-col">
+    <div class="content">
+      <h2>Phù hợp với ai</h2><ul class="checklist">{d.forWho.map((x) => <li>{x}</li>)}</ul>
+      <h2>Chúng tôi hỗ trợ</h2><ul class="checklist">{d.capabilities.map((x) => <li>{x}</li>)}</ul>
+      {d.process.length > 0 && <><h2>Quy trình</h2><ol class="steps" style="grid-template-columns:1fr">{d.process.map((x) => <li>{x}</li>)}</ol></>}
+      {d.quoteNeeds.length > 0 && <><h2>Thông tin cần để báo giá nhanh</h2><ul class="checklist">{d.quoteNeeds.map((x) => <li>{x}</li>)}</ul></>}
+      {d.notIncluded.length > 0 && <><h2>Lưu ý và giới hạn</h2><ul class="xlist">{d.notIncluded.map((x) => <li>{x}</li>)}</ul></>}
+      {routes.length > 0 && <><h2>Tuyến liên quan</h2><p>{routes.map((r) => <a class="pill" href={routePath(r.data.origin_id, r.data.destination_id)}>{locName(r.data.origin_id)} → {locName(r.data.destination_id)}</a>)}</p></>}
+      <Faq items={d.faq} />
+      <h2>Dịch vụ khác</h2><p>{others.map((o) => <a class="pill" href={`/dich-vu/${o.data.slug}/`}>{o.data.title}</a>)}</p>
+    </div>
+    <aside class="sticky"><QuoteForm id="svc-form" compact title="Nhận báo giá" /></aside>
+  </div></section>
+</Base>

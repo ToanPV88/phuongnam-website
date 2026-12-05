@@ -1,0 +1,28 @@
+{
+  "_comment": "DỮ LIỆU DEMO cho local/staging. Sao chép thành config/company.json và điền thông tin THẬT trước production. Không để giá trị demo trên site public.",
+  "demo": true,
+  "brand": "Vận tải Phương Nam (DEMO)",
+  "legalName": "[Chờ cung cấp tên pháp nhân]",
+  "taxId": "",
+  "domain": "",
+  "phone": "",
+  "phoneDisplay": "",
+  "zalo": "",
+  "email": "",
+  "address": "",
+  "serviceArea": "Toàn quốc qua mạng lưới nhà xe đối tác (chờ xác nhận tuyến)",
+  "hours": "",
+  "responseTimeClaim": "",
+  "vatInvoice": null,
+  "contract": null,
+  "cargoInsurance": null,
+  "privacy": {
+    "version": "draft-2026-12-05",
+    "approved": false,
+    "controller": "",
+    "retentionMonths": null,
+    "contactEmail": ""
+  },
+  "social": { "facebook": "", "zaloOA": "" },
+  "logo": ""
+}

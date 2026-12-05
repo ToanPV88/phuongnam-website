@@ -1,0 +1,39 @@
+{
+  // Cloudflare Workers Static Assets + D1. Mỗi môi trường có D1 riêng.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "phuongnam-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    "ENVIRONMENT": "local",
+    "ALLOW_NO_TURNSTILE": "true",
+    "PRIVACY_NOTICE_VERSION": "draft-2026-12-05"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "phuongnam-leads-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "env": {
+    "staging": {
+      "name": "phuongnam-website-staging",
+      "vars": { "ENVIRONMENT": "staging", "ALLOW_NO_TURNSTILE": "false", "PRIVACY_NOTICE_VERSION": "draft-2026-12-05" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "phuongnam-leads-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
+      ]
+    },
+    "production": {
+      "name": "phuongnam-website-production",
+      "vars": { "ENVIRONMENT": "production", "ALLOW_NO_TURNSTILE": "false", "PRIVACY_NOTICE_VERSION": "REPLACE_WHEN_APPROVED" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "phuongnam-leads-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }
+      ]
+    }
+  }
+}

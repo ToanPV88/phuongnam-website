@@ -1,0 +1,41 @@
+{
+ "slug": "van-chuyen-dinh-ky",
+ "order": 5,
+ "title": "Vận chuyển định kỳ cho doanh nghiệp",
+ "h1": "Vận chuyển hàng định kỳ cho doanh nghiệp",
+ "metaTitle": "Vận chuyển hàng định kỳ cho doanh nghiệp – một đầu mối",
+ "metaDescription": "Doanh nghiệp có hàng đi tỉnh hằng tuần, hằng tháng? Một đầu mối tiếp nhận, điều phối nhà xe đối tác và tổng hợp chứng từ theo kỳ.",
+ "summary": "Nếu bạn có hàng đi đều đặn, chúng tôi đề xuất lịch và phương án cố định, một người phụ trách, tổng hợp chuyến theo kỳ để bạn dễ đối soát.",
+ "forWho": [
+  "Nhà máy, nhà phân phối có tuyến giao hàng lặp lại",
+  "Doanh nghiệp muốn giảm thời gian tự điều phối xe"
+ ],
+ "capabilities": [
+  "Người phụ trách cố định cho tài khoản của bạn",
+  "Lập lịch chuyến theo nhu cầu",
+  "Tổng hợp danh sách chuyến theo kỳ để đối soát"
+ ],
+ "process": [
+  "Trao đổi nhu cầu và tuyến lặp lại",
+  "Đề xuất phương án và giá theo kỳ",
+  "Chạy thử",
+  "Vận hành định kỳ"
+ ],
+ "notIncluded": [
+  "Điều khoản thanh toán/công nợ do chủ doanh nghiệp duyệt theo từng khách hàng"
+ ],
+ "quoteNeeds": [
+  "Tuyến và tần suất dự kiến",
+  "Loại hàng và khối lượng mỗi chuyến"
+ ],
+ "faq": [
+  {
+   "q": "Có ký hợp đồng vận chuyển theo kỳ không?",
+   "a": "Điều khoản hợp đồng được thống nhất riêng với từng doanh nghiệp sau khi chạy thử."
+  }
+ ],
+ "publish_status": "draft",
+ "proof": [],
+ "needsOwnerConfirmation": true,
+ "reviewed_at": null
+}

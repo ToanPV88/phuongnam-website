@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { getVisibleRoutes, routePath, locName, locById } from '../../lib/site';
+const routes = await getVisibleRoutes();
+const byOrigin = new Map<string, typeof routes>();
+for (const r of routes) byOrigin.set(r.data.origin_id, [...(byOrigin.get(r.data.origin_id) || []), r]);
+---
+<Base title="Tuyến vận chuyển hàng hóa đã phục vụ" description="Danh sách tuyến vận chuyển hàng hóa liên tỉnh đã được kiểm tra năng lực qua nhà xe đối tác. Tuyến khác: gửi yêu cầu để được kiểm tra và trả lời rõ ràng." path="/tuyen-van-chuyen/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/tuyen-van-chuyen/', 'Tuyến vận chuyển']]} />
+    <h1>Tuyến vận chuyển</h1>
+    <p class="content">Chúng tôi chỉ liệt kê tuyến đã từng thực hiện hoặc đã có nhà xe đối tác xác nhận năng lực. Tên tỉnh theo địa giới hành chính mới (từ 12/6/2025), kèm tên cũ để dễ tra cứu.</p>
+  </div></div>
+  <section class="section"><div class="wrap">
+    {routes.length === 0 && <div class="notice"><p><strong>Danh sách tuyến đang được cập nhật.</strong> Bạn cần đi tuyến nào, hãy gửi yêu cầu; chúng tôi kiểm tra mạng lưới đối tác và trả lời rõ có nhận được hay không.</p><a class="btn btn-primary" href="/yeu-cau-bao-gia/">Gửi yêu cầu cho tuyến của bạn</a></div>}
+    {[...byOrigin.entries()].map(([o, list]) => (
+      <section style="margin-bottom:32px">
+        <h2>Từ {locName(o)}{locById.get(o)?.aliases.length ? <small style="font-weight:400;color:var(--muted)"> ({locById.get(o)!.aliases.slice(0, 3).join(', ')})</small> : ''}</h2>
+        <div class="grid g4">{list.map((r) => (
+          <a class="card" href={routePath(r.data.origin_id, r.data.destination_id)}><strong>{locName(o)} → {locName(r.data.destination_id)}</strong>{r.data.demo && <div><span class="pill">DEMO – không xuất bản</span></div>}</a>
+        ))}</div>
+      </section>
+    ))}
+  </div></section>
+  <CtaBand title="Không thấy tuyến bạn cần?" text="Gửi yêu cầu, chúng tôi kiểm tra và trả lời rõ ràng, không nhận tuyến chưa chắc chắn." />
+</Base>

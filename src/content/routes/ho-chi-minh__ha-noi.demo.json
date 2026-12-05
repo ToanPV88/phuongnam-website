@@ -1,0 +1,14 @@
+{
+ "origin_id": "ho-chi-minh",
+ "destination_id": "ha-noi",
+ "demo": true,
+ "service_types": ["nguyen-chuyen"],
+ "summary": "BẢN MẪU (DEMO) để minh họa template trang tuyến. Chưa có bằng chứng năng lực, chưa được duyệt, không xuất bản. Nội dung thật sẽ thay khi chủ doanh nghiệp xác nhận tuyến.",
+ "pickup_areas": ["[Chờ xác nhận khu vực lấy hàng]"],
+ "delivery_areas": ["[Chờ xác nhận khu vực giao hàng]"],
+ "constraints": ["[Chờ xác nhận giới hạn tải/kích thước]"],
+ "packing_notes": ["Hàng dễ vỡ cần đóng kiện gỗ hoặc thùng carton nhiều lớp, ghi ký hiệu chiều đặt hàng."],
+ "faq": [{"q": "Tuyến này có nhận hàng ghép không?", "a": "[Chờ xác nhận từ chủ doanh nghiệp]"}],
+ "evidence": [],
+ "publish_status": "draft"
+}

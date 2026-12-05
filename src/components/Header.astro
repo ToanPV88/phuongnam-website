@@ -1,0 +1,30 @@
+---
+import { company } from '../lib/site';
+const { path } = Astro.props as { path: string };
+const items = [
+  ['/dich-vu/', 'Dịch vụ'], ['/tuyen-van-chuyen/', 'Tuyến vận chuyển'], ['/bang-gia/', 'Bảng giá'], ['/gioi-thieu/', 'Giới thiệu'], ['/lien-he/', 'Liên hệ'],
+];
+const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">{company.logo ? <img src={company.logo} alt={company.brand} height="36" /> : company.brand}</a>
+    <nav class="nav" aria-label="Menu chính">{items.map(([h, t]) => <a href={h} aria-current={cur(h)}>{t}</a>)}</nav>
+    <a class="btn btn-primary header-cta" href="/yeu-cau-bao-gia/" data-cta="header_quote">Nhận báo giá</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Mở menu">☰</button>
+  </div>
+  <nav id="mnav" class="mobile-nav" aria-label="Menu di động" hidden>
+    {items.map(([h, t]) => <a href={h}>{t}</a>)}
+    <a href="/yeu-cau-bao-gia/">Nhận báo giá</a>
+  </nav>
+</header>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const n = document.getElementById('mnav');
+  b?.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!open));
+    b.setAttribute('aria-label', open ? 'Mở menu' : 'Đóng menu');
+    if (n) n.hidden = open;
+  });
+</script>

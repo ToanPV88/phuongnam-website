@@ -1,0 +1,27 @@
+keyword,intent,origin,destination,target_url,SERP_observation,demand_source,volume_vn_monthly,cpc_usd,verified_date,service_confirmed,priority
+vận chuyển hàng hóa,dịch vụ chung,,,/,SERP lẫn chuyển phát (GHN/GHTK) và nhà xe,Ubersuggest VN,1600,1.18,2026-12-05,chờ xác nhận,P1
+dịch vụ vận chuyển hàng hóa,dịch vụ chung,,,/dich-vu/,Nhà xe + danh bạ,Ubersuggest VN,720,0.75,2026-12-05,chờ xác nhận,P1
+vận chuyển hàng hóa bắc nam,tuyến dài,Bắc,Nam,/tuyen-van-chuyen/ (hub) + trang tuyến HN↔HCM khi duyệt,Nhiều nhà xe Bắc Nam; Á Châu/Phượng Hoàng mạnh,Ubersuggest VN,1900,1.65,2026-12-05,chờ xác nhận,P0 nếu có tuyến
+vận chuyển hàng bắc nam,tuyến dài,Bắc,Nam,/tuyen-van-chuyen/,như trên,Ubersuggest VN,590,1.94,2026-12-05,chờ xác nhận,P0 nếu có tuyến
+chành xe bắc nam,hàng ghép tuyến dài,Bắc,Nam,/dich-vu/van-chuyen-hang-ghep/,Chành xe truyền thống,Ubersuggest VN,1000,1.60,2026-12-05,chờ xác nhận,P1
+chành xe hà nội sài gòn,hàng ghép tuyến,ha-noi,ho-chi-minh,/tuyen-van-chuyen/ha-noi/ho-chi-minh/,Chành xe,Ubersuggest VN,880,1.65,2026-12-05,chờ xác nhận,P0 nếu có tuyến
+vận chuyển hàng ghép bắc nam,hàng ghép,Bắc,Nam,/dich-vu/van-chuyen-hang-ghep/,,Ubersuggest VN,210,0.95,2026-12-05,chờ xác nhận,P1
+thuê xe tải chở hàng đi tỉnh,nguyên chuyến,,,/dich-vu/van-chuyen-nguyen-chuyen/,Nhiều site cho thuê xe nhỏ,Ubersuggest VN,,,2026-12-05,chờ xác nhận,P0
+giá thuê xe tải chở hàng đi tỉnh,nguyên chuyến + giá,,,/bang-gia/,Không ai công khai giá thật,Ubersuggest VN,880,,2026-12-05,chờ xác nhận,P0
+xe tải chở hàng đi tỉnh,nguyên chuyến,,,/dich-vu/van-chuyen-nguyen-chuyen/,,Ubersuggest VN,880,1.23,2026-12-05,chờ xác nhận,P0
+thuê xe tải chở hàng,nguyên chuyến,,,/dich-vu/van-chuyen-nguyen-chuyen/,Lẫn nội thành/chuyển nhà,Ubersuggest VN,720,0.82,2026-12-05,chờ xác nhận,P1
+thuê xe tải 10 tấn,nguyên chuyến theo tải,,,/dich-vu/van-chuyen-nguyen-chuyen/,,Ubersuggest VN,720,1.50,2026-12-05,chờ xác nhận năng lực đối tác,P2
+thuê xe tải 20 tấn,nguyên chuyến theo tải,,,/dich-vu/van-chuyen-nguyen-chuyen/,,Ubersuggest VN,390,,2026-12-05,chờ xác nhận năng lực đối tác,P2
+thuê xe tải chở hàng bình dương,nguyên chuyến địa phương,ho-chi-minh (Bình Dương cũ),,trang tuyến từ TP.HCM khi duyệt,,Ubersuggest VN,1000,1.46,2026-12-05,chờ xác nhận địa bàn,P0 nếu ở phía Nam
+thuê xe tải chở hàng đà nẵng,nguyên chuyến địa phương,da-nang,,trang tuyến khi duyệt,,Ubersuggest VN,720,2.50,2026-12-05,chờ xác nhận,P2
+chành xe bình dương,hàng ghép địa phương,ho-chi-minh (Bình Dương cũ),,/dich-vu/van-chuyen-hang-ghep/,,Ubersuggest VN,1000,0.56,2026-12-05,chờ xác nhận,P1
+chành xe miền tây,hàng ghép vùng,,Miền Tây,/tuyen-van-chuyen/ khi có tuyến,,Ubersuggest VN,880,0.36,2026-12-05,chờ xác nhận,P2
+chành xe sài gòn đồng nai,hàng ghép tuyến ngắn,ho-chi-minh,dong-nai,/tuyen-van-chuyen/ho-chi-minh/dong-nai/,,Ubersuggest VN,,,2026-12-05,chờ xác nhận,P2
+gửi hàng đi đà nẵng,hàng ghép,,da-nang,/tuyen-van-chuyen/{di}/da-nang/,,Ubersuggest VN,110,0.51,2026-12-05,chờ xác nhận,P2
+vận chuyển hàng hóa nội địa,dịch vụ chung,,,/dich-vu/van-chuyen-hang-lien-tinh/,,Ubersuggest VN,390,0.80,2026-12-05,chờ xác nhận,P1
+dịch vụ vận chuyển hàng hóa liên tỉnh,dịch vụ chung,,,/dich-vu/van-chuyen-hang-lien-tinh/,,Ubersuggest VN (gợi ý),,,2026-12-05,chờ xác nhận,P0
+dịch vụ vận chuyển hàng hóa bằng xe tải,dịch vụ chung,,,/dich-vu/van-chuyen-nguyen-chuyen/,,Ubersuggest VN (gợi ý),,,2026-12-05,chờ xác nhận,P1
+vận chuyển máy móc công nghiệp,loại hàng,,,/dich-vu/van-chuyen-may-moc/,Ít đối thủ chuyên sâu,Ubersuggest VN,0,,2026-12-05,chờ xác nhận năng lực,P1 (giá trị cao dù volume thấp)
+hợp đồng vận chuyển hàng hóa,thông tin,,,/cam-nang/ (P1),Ý định thông tin B2B,Ubersuggest VN,390,0.66,2026-12-05,,P2
+cước vận chuyển hàng hóa,giá,,,/bang-gia/,,Ubersuggest VN (gợi ý),,,2026-12-05,,P1
+chành xe là gì,thông tin,,,/cam-nang/ (P1),Ý định thông tin,Ubersuggest VN,1600,0.01,2026-12-05,,P2

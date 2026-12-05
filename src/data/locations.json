@@ -1,0 +1,453 @@
+[
+ {
+  "stable_id": "ha-noi",
+  "current_name": "Hà Nội",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [
+   "HN",
+   "Hà Nội"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "hue",
+  "current_name": "Huế",
+  "region": "Trung",
+  "merged_from": [],
+  "aliases": [
+   "Thừa Thiên Huế"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "cao-bang",
+  "current_name": "Cao Bằng",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "dien-bien",
+  "current_name": "Điện Biên",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "ha-tinh",
+  "current_name": "Hà Tĩnh",
+  "region": "Trung",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "lai-chau",
+  "current_name": "Lai Châu",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "lang-son",
+  "current_name": "Lạng Sơn",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "nghe-an",
+  "current_name": "Nghệ An",
+  "region": "Trung",
+  "merged_from": [],
+  "aliases": [
+   "Vinh"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "quang-ninh",
+  "current_name": "Quảng Ninh",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "son-la",
+  "current_name": "Sơn La",
+  "region": "Bắc",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "thanh-hoa",
+  "current_name": "Thanh Hóa",
+  "region": "Trung",
+  "merged_from": [],
+  "aliases": [],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "lao-cai",
+  "current_name": "Lào Cai",
+  "region": "Bắc",
+  "merged_from": [
+   "Yên Bái",
+   "Lào Cai"
+  ],
+  "aliases": [
+   "Yên Bái"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "thai-nguyen",
+  "current_name": "Thái Nguyên",
+  "region": "Bắc",
+  "merged_from": [
+   "Bắc Kạn",
+   "Thái Nguyên"
+  ],
+  "aliases": [
+   "Bắc Kạn"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "phu-tho",
+  "current_name": "Phú Thọ",
+  "region": "Bắc",
+  "merged_from": [
+   "Vĩnh Phúc",
+   "Hòa Bình",
+   "Phú Thọ"
+  ],
+  "aliases": [
+   "Hòa Bình",
+   "Vĩnh Phúc"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "bac-ninh",
+  "current_name": "Bắc Ninh",
+  "region": "Bắc",
+  "merged_from": [
+   "Bắc Giang",
+   "Bắc Ninh"
+  ],
+  "aliases": [
+   "Bắc Giang"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "hung-yen",
+  "current_name": "Hưng Yên",
+  "region": "Bắc",
+  "merged_from": [
+   "Thái Bình",
+   "Hưng Yên"
+  ],
+  "aliases": [
+   "Thái Bình"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "hai-phong",
+  "current_name": "Hải Phòng",
+  "region": "Bắc",
+  "merged_from": [
+   "Hải Phòng",
+   "Hải Dương"
+  ],
+  "aliases": [
+   "Hải Dương"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "ninh-binh",
+  "current_name": "Ninh Bình",
+  "region": "Bắc",
+  "merged_from": [
+   "Hà Nam",
+   "Nam Định",
+   "Ninh Bình"
+  ],
+  "aliases": [
+   "Hà Nam",
+   "Nam Định"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "quang-tri",
+  "current_name": "Quảng Trị",
+  "region": "Trung",
+  "merged_from": [
+   "Quảng Bình",
+   "Quảng Trị"
+  ],
+  "aliases": [
+   "Quảng Bình"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "da-nang",
+  "current_name": "Đà Nẵng",
+  "region": "Trung",
+  "merged_from": [
+   "Đà Nẵng",
+   "Quảng Nam"
+  ],
+  "aliases": [
+   "Quảng Nam"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "quang-ngai",
+  "current_name": "Quảng Ngãi",
+  "region": "Trung",
+  "merged_from": [
+   "Kon Tum",
+   "Quảng Ngãi"
+  ],
+  "aliases": [
+   "Kon Tum"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "gia-lai",
+  "current_name": "Gia Lai",
+  "region": "Trung",
+  "merged_from": [
+   "Bình Định",
+   "Gia Lai"
+  ],
+  "aliases": [
+   "Bình Định",
+   "Pleiku",
+   "Quy Nhơn"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "khanh-hoa",
+  "current_name": "Khánh Hòa",
+  "region": "Trung",
+  "merged_from": [
+   "Ninh Thuận",
+   "Khánh Hòa"
+  ],
+  "aliases": [
+   "Nha Trang",
+   "Ninh Thuận"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "lam-dong",
+  "current_name": "Lâm Đồng",
+  "region": "Trung",
+  "merged_from": [
+   "Đắk Nông",
+   "Bình Thuận",
+   "Lâm Đồng"
+  ],
+  "aliases": [
+   "Bình Thuận",
+   "Đà Lạt",
+   "Đắk Nông"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "dak-lak",
+  "current_name": "Đắk Lắk",
+  "region": "Trung",
+  "merged_from": [
+   "Phú Yên",
+   "Đắk Lắk"
+  ],
+  "aliases": [
+   "Buôn Ma Thuột",
+   "Phú Yên"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "ho-chi-minh",
+  "current_name": "TP. Hồ Chí Minh",
+  "region": "Nam",
+  "merged_from": [
+   "TP. Hồ Chí Minh",
+   "Bình Dương",
+   "Bà Rịa – Vũng Tàu"
+  ],
+  "aliases": [
+   "Bà Rịa – Vũng Tàu",
+   "Bình Dương",
+   "HCM",
+   "Sài Gòn",
+   "TP HCM"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "dong-nai",
+  "current_name": "Đồng Nai",
+  "region": "Nam",
+  "merged_from": [
+   "Bình Phước",
+   "Đồng Nai"
+  ],
+  "aliases": [
+   "Biên Hòa",
+   "Bình Phước"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "tay-ninh",
+  "current_name": "Tây Ninh",
+  "region": "Nam",
+  "merged_from": [
+   "Long An",
+   "Tây Ninh"
+  ],
+  "aliases": [
+   "Long An"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "can-tho",
+  "current_name": "Cần Thơ",
+  "region": "Nam",
+  "merged_from": [
+   "Cần Thơ",
+   "Sóc Trăng",
+   "Hậu Giang"
+  ],
+  "aliases": [
+   "Hậu Giang",
+   "Sóc Trăng"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "vinh-long",
+  "current_name": "Vĩnh Long",
+  "region": "Nam",
+  "merged_from": [
+   "Bến Tre",
+   "Trà Vinh",
+   "Vĩnh Long"
+  ],
+  "aliases": [
+   "Bến Tre",
+   "Trà Vinh"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "dong-thap",
+  "current_name": "Đồng Tháp",
+  "region": "Nam",
+  "merged_from": [
+   "Tiền Giang",
+   "Đồng Tháp"
+  ],
+  "aliases": [
+   "Tiền Giang"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "ca-mau",
+  "current_name": "Cà Mau",
+  "region": "Nam",
+  "merged_from": [
+   "Bạc Liêu",
+   "Cà Mau"
+  ],
+  "aliases": [
+   "Bạc Liêu"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "an-giang",
+  "current_name": "An Giang",
+  "region": "Nam",
+  "merged_from": [
+   "Kiên Giang",
+   "An Giang"
+  ],
+  "aliases": [
+   "Kiên Giang",
+   "Phú Quốc",
+   "Rạch Giá"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ },
+ {
+  "stable_id": "tuyen-quang",
+  "current_name": "Tuyên Quang",
+  "region": "Bắc",
+  "merged_from": [
+   "Hà Giang",
+   "Tuyên Quang"
+  ],
+  "aliases": [
+   "Hà Giang"
+  ],
+  "source": "Nghị quyết 202/2025/QH15 (hiệu lực 12/06/2025); đối chiếu vietnam.travel/vi/node/1741 ngày 05/12/2026",
+  "updated_at": "2026-12-05"
+ }
+]

@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Faq from '../components/Faq.astro';
+const faq = [
+  { q: 'Sao không có bảng giá cố định theo tuyến?', a: 'Cùng một tuyến nhưng giá khác nhau đáng kể theo khối lượng, kích thước, hình thức và thời điểm. Một bảng giá chung dễ gây hiểu nhầm, nên chúng tôi báo giá theo lô hàng thực tế. Khi có dữ liệu giá đã kiểm chứng cho từng tuyến, giá tham khảo sẽ được ghi kèm ngày cập nhật trên trang tuyến.' },
+  { q: 'Hàng nặng và hàng cồng kềnh tính giá thế nào?', a: 'Hàng nặng thường tính theo kg hoặc theo chuyến; hàng nhẹ nhưng chiếm chỗ tính theo thể tích (m³). Nguyên chuyến tính theo chuyến xe.' },
+  { q: 'Giá đã gồm VAT chưa?', a: 'Báo giá sẽ ghi rõ giá trước hay sau VAT. Nếu bạn cần hóa đơn VAT, hãy chọn "Có" ở mục VAT trong form.' },
+];
+---
+<Base title="Bảng giá vận chuyển: cách tính cước và điều kiện báo giá" description="Cước vận chuyển hàng hóa liên tỉnh được tính thế nào: khối lượng, thể tích, nguyên chuyến hay ghép, bốc xếp, VAT. Minh bạch phương pháp, báo giá theo lô hàng thực tế." path="/bang-gia/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/bang-gia/', 'Bảng giá']]} />
+    <h1>Cách tính giá vận chuyển</h1>
+    <p class="content">Chúng tôi không đăng bảng giá chung chung. Thay vào đó, đây là các yếu tố quyết định giá để bạn hiểu và so sánh đúng. Mỗi lô hàng được báo giá riêng, ghi rõ điều kiện.</p>
+  </div></div>
+  <section class="section"><div class="wrap two-col">
+    <div class="content">
+      <h2>Các yếu tố ảnh hưởng đến giá</h2>
+      <table class="simple">
+        <thead><tr><th>Yếu tố</th><th>Ảnh hưởng thế nào</th></tr></thead>
+        <tbody>
+          <tr><td>Tuyến và quãng đường</td><td>Tuyến dài, tuyến ít chiều hàng về thường cao hơn.</td></tr>
+          <tr><td>Khối lượng / thể tích</td><td>Tính theo kg, theo m³ hoặc theo chuyến, tùy đơn vị nào phản ánh đúng chỗ hàng chiếm trên xe.</td></tr>
+          <tr><td>Hình thức</td><td>Nguyên chuyến: cả xe cho bạn. Hàng ghép: chia sẻ xe, rẻ hơn cho lô nhỏ nhưng phụ thuộc lịch chạy.</td></tr>
+          <tr><td>Loại xe</td><td>Thùng kín, mui bạt, xe cẩu, xe sàn... tùy hàng.</td></tr>
+          <tr><td>Thời điểm</td><td>Mùa cao điểm, lễ Tết, cần gấp có thể làm giá thay đổi.</td></tr>
+          <tr><td>Bốc xếp, giao nhiều điểm</td><td>Tính thêm nếu có, được ghi rõ trong báo giá.</td></tr>
+          <tr><td>Hóa đơn VAT</td><td>Báo giá ghi rõ giá trước/sau VAT.</td></tr>
+        </tbody>
+      </table>
+      <h2>Ví dụ quy đổi thể tích</h2>
+      <p>Thể tích (m³) = dài × rộng × cao (mét) × số kiện. Ví dụ 10 kiện, mỗi kiện 1,2 m × 1,0 m × 1,5 m = 1,8 m³/kiện → tổng 18 m³. Đây chỉ là cách tính thể tích, không phải giá.</p>
+      <h2>Báo giá của chúng tôi gồm gì</h2>
+      <ul class="checklist">
+        <li>Giá cước và đơn vị tính (chuyến, kg hoặc m³)</li>
+        <li>Hình thức vận chuyển và đơn vị thực hiện (nhà xe đối tác)</li>
+        <li>Các khoản phụ phí có thể phát sinh và điều kiện áp dụng</li>
+        <li>Giá trước/sau VAT, thời hạn hiệu lực của báo giá</li>
+      </ul>
+      <Faq items={faq} />
+    </div>
+    <aside class="sticky"><QuoteForm id="price-form" compact title="Nhận báo giá cho lô hàng của bạn" /></aside>
+  </div></section>
+</Base>

@@ -1,0 +1,66 @@
+---
+import { CARGO_TYPES, LOAD_TYPES, SELF_SOURCES } from '../lib/quote-validation';
+import { TURNSTILE_SITE_KEY, company, telHref } from '../lib/site';
+import locations from '../data/locations.json';
+interface Props { id: string; compact?: boolean; title?: string; pickup?: string; dropoff?: string; headingLevel?: 'h2' | 'h3' }
+const { id, compact = false, title = 'Nhận báo giá vận chuyển', pickup = '', dropoff = '', headingLevel = 'h2' } = Astro.props;
+const H = headingLevel;
+const f = (n: string) => `${id}-${n}`;
+const names = [...new Set(locations.flatMap((l) => [l.current_name, ...l.aliases]))].sort((a, b) => a.localeCompare(b, 'vi'));
+---
+<form class="qform" data-quote-form id={id} novalidate>
+  <H>{title}</H>
+  <p class="sub">Chỉ cần 4 thông tin. Chưa biết khối lượng chính xác cũng được, nhân viên sẽ hỏi thêm khi gọi lại.</p>
+  <div class="row2">
+    <div class="field"><label for={f('pickup')}>Điểm lấy hàng <span class="req" aria-hidden="true">*</span></label>
+      <input id={f('pickup')} name="pickup" required maxlength="200" autocomplete="off" list={f('locs')} placeholder="VD: KCN Tân Tạo, TP.HCM" value={pickup} aria-describedby={f('pickup-err')} />
+      <span class="err" id={f('pickup-err')} aria-live="polite"></span></div>
+    <div class="field"><label for={f('dropoff')}>Điểm giao hàng <span class="req" aria-hidden="true">*</span></label>
+      <input id={f('dropoff')} name="dropoff" required maxlength="200" autocomplete="off" list={f('locs')} placeholder="VD: Long Biên, Hà Nội" value={dropoff} aria-describedby={f('dropoff-err')} />
+      <span class="err" id={f('dropoff-err')} aria-live="polite"></span></div>
+  </div>
+  <datalist id={f('locs')}>{names.map((n) => <option value={n} />)}</datalist>
+  <div class="field" style="margin-top:12px"><label for={f('cargo_type')}>Loại hàng <span class="req" aria-hidden="true">*</span></label>
+    <select id={f('cargo_type')} name="cargo_type" required aria-describedby={f('cargo_type-err')}>
+      <option value="">Chọn loại hàng</option>
+      {Object.entries(CARGO_TYPES).map(([v, t]) => <option value={v}>{t}</option>)}
+    </select><span class="err" id={f('cargo_type-err')} aria-live="polite"></span></div>
+  <div class="field"><label for={f('phone')}>Số điện thoại <span class="req" aria-hidden="true">*</span></label>
+    <input id={f('phone')} name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="09xx xxx xxx" aria-describedby={f('phone-err')} />
+    <span class="err" id={f('phone-err')} aria-live="polite"></span></div>
+
+  <details class="more-fields" open={!compact}>
+    <summary>Thêm chi tiết để báo giá chính xác hơn (không bắt buộc)</summary>
+    <div class="row2">
+      <div class="field"><label for={f('contact_name')}>Họ tên</label><input id={f('contact_name')} name="contact_name" maxlength="100" autocomplete="name" /><span class="err"></span></div>
+      <div class="field"><label for={f('company')}>Công ty</label><input id={f('company')} name="company" maxlength="150" autocomplete="organization" /><span class="err"></span></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label for={f('weight_kg')}>Khối lượng (kg)</label><input id={f('weight_kg')} name="weight_kg" inputmode="decimal" placeholder="VD: 2500" /><span class="err" id={f('weight_kg-err')}></span></div>
+      <div class="field"><label for={f('pieces')}>Số kiện</label><input id={f('pieces')} name="pieces" inputmode="numeric" placeholder="VD: 20" /><span class="err" id={f('pieces-err')}></span></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label for={f('dimensions')}>Kích thước (dài × rộng × cao)</label><input id={f('dimensions')} name="dimensions" maxlength="120" placeholder="VD: 120×100×150 cm mỗi kiện" /><span class="err"></span></div>
+    <div class="row2">
+      <div class="field"><label for={f('load_type')}>Hình thức</label><select id={f('load_type')} name="load_type">{Object.entries(LOAD_TYPES).map(([v, t]) => <option value={v} selected={v === 'chua-ro'}>{t}</option>)}</select><span class="err"></span></div>
+      <div class="field"><label for={f('pickup_date')}>Ngày lấy dự kiến</label><input id={f('pickup_date')} name="pickup_date" type="date" /><span class="err" id={f('pickup_date-err')}></span></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label for={f('vat')}>Cần hóa đơn VAT?</label><select id={f('vat')} name="vat"><option value="unknown">Chưa rõ</option><option value="yes">Có</option><option value="no">Không</option></select></div>
+      <div class="field"><label for={f('loading_help')}>Cần bốc xếp?</label><select id={f('loading_help')} name="loading_help"><option value="unknown">Chưa rõ</option><option value="yes">Có</option><option value="no">Không</option></select></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label for={f('multi_drop')}>Giao nhiều điểm?</label><select id={f('multi_drop')} name="multi_drop"><option value="unknown">Chưa rõ</option><option value="yes">Có</option><option value="no">Không</option></select></div>
+      <div class="field"><label for={f('self_reported_source')}>Anh/chị biết đến chúng tôi qua đâu?</label><select id={f('self_reported_source')} name="self_reported_source"><option value="">Chọn (không bắt buộc)</option>{Object.entries(SELF_SOURCES).map(([v, t]) => <option value={v}>{t}</option>)}</select></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label for={f('notes')}>Ghi chú</label><textarea id={f('notes')} name="notes" maxlength="1000" placeholder="Yêu cầu đặc biệt: hàng dễ vỡ, cần xe cẩu, giờ giao..."></textarea><span class="err" id={f('notes-err')}></span></div>
+  </details>
+
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  {TURNSTILE_SITE_KEY && <div class="cf-turnstile-slot" data-sitekey={TURNSTILE_SITE_KEY}></div>}
+  <p class="privacy-note">Thông tin chỉ dùng để liên hệ và báo giá cho yêu cầu này, không dùng để quảng cáo. Xem <a href="/chinh-sach-bao-mat/">chính sách bảo mật</a>.</p>
+  <button class="btn btn-primary" type="submit" style="width:100%">Gửi yêu cầu báo giá</button>
+  <div class="form-status" role="status" aria-live="polite" data-hotline={telHref ? (company.phoneDisplay || company.phone) : ''}></div>
+</form>
+<script>
+  import '../scripts/quote-form';
+</script>

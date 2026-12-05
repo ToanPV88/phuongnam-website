@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { company, telHref, zaloHref } from '../lib/site';
+---
+<Base title="Liên hệ" description={`Liên hệ ${company.brand} để nhận báo giá vận chuyển hàng hóa liên tỉnh qua hotline, Zalo hoặc form yêu cầu báo giá.`} path="/lien-he/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/lien-he/', 'Liên hệ']]} /><h1>Liên hệ</h1></div></div>
+  <section class="section"><div class="wrap two-col">
+    <div class="content">
+      <table class="simple"><tbody>
+        <tr><th scope="row">Hotline</th><td>{telHref ? <a href={telHref} data-cta="contact_call">{company.phoneDisplay || company.phone}</a> : <em>Đang cập nhật</em>}</td></tr>
+        <tr><th scope="row">Zalo</th><td>{zaloHref ? <a href={zaloHref} data-cta="contact_zalo" target="_blank" rel="noopener">{company.zalo}</a> : <em>Đang cập nhật</em>}</td></tr>
+        <tr><th scope="row">Email</th><td>{company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : <em>Đang cập nhật</em>}</td></tr>
+        <tr><th scope="row">Địa chỉ</th><td>{company.address || <em>Đang cập nhật</em>}</td></tr>
+        <tr><th scope="row">Giờ làm việc</th><td>{company.hours || <em>Đang cập nhật</em>}</td></tr>
+      </tbody></table>
+      <p>Cách nhanh nhất để được báo giá là gửi form bên cạnh hoặc nhắn Zalo kèm ảnh hàng hóa.</p>
+    </div>
+    <aside><QuoteForm id="contact-form" compact /></aside>
+  </div></section>
+</Base>

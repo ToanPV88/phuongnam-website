@@ -1,0 +1,41 @@
+{
+ "slug": "van-chuyen-may-moc",
+ "order": 4,
+ "title": "Vận chuyển máy móc, thiết bị",
+ "h1": "Vận chuyển máy móc, thiết bị công nghiệp liên tỉnh",
+ "metaTitle": "Vận chuyển máy móc, thiết bị công nghiệp liên tỉnh",
+ "metaDescription": "Máy móc cần xe phù hợp tải trọng, kích thước và phương án bốc xếp. Gửi thông số, chúng tôi kiểm tra phương án với nhà xe đối tác trước khi báo giá.",
+ "summary": "Máy móc và thiết bị cần đúng loại xe, đúng phương án cố định và bốc xếp. Chúng tôi xem thông số trước, kiểm tra phương án với nhà xe đối tác rồi mới báo giá.",
+ "forWho": [
+  "Xưởng cơ khí, nhà máy chuyển máy giữa các địa điểm",
+  "Đơn vị bán thiết bị giao máy cho khách ở tỉnh"
+ ],
+ "capabilities": [
+  "Tiếp nhận thông số: kích thước, trọng lượng, điểm móc cẩu",
+  "Tìm xe đối tác phù hợp (thùng, sàn, cẩu tự hành nếu cần)",
+  "Thống nhất phương án bốc xếp ở hai đầu"
+ ],
+ "process": [
+  "Gửi thông số máy và ảnh (qua Zalo)",
+  "Khảo sát/xác nhận phương án",
+  "Báo giá",
+  "Thực hiện và bàn giao"
+ ],
+ "notIncluded": [
+  "Hàng siêu trường, siêu trọng cần giấy phép riêng: chỉ nhận sau khi kiểm tra điều kiện"
+ ],
+ "quoteNeeds": [
+  "Kích thước và trọng lượng máy",
+  "Điều kiện bốc xếp ở điểm lấy và điểm giao (có xe nâng/cẩu chưa)"
+ ],
+ "faq": [
+  {
+   "q": "Có hỗ trợ cẩu hạ hàng không?",
+   "a": "Có thể bố trí khi đã kiểm tra điều kiện tại hai đầu và năng lực của nhà xe đối tác; chi phí được ghi rõ trong báo giá."
+  }
+ ],
+ "publish_status": "draft",
+ "proof": [],
+ "needsOwnerConfirmation": true,
+ "reviewed_at": null
+}

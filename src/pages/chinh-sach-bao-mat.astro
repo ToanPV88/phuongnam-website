@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { company } from '../lib/site';
+const p = company.privacy;
+---
+<Base title="Chính sách bảo mật và xử lý dữ liệu cá nhân" description="Cách chúng tôi thu thập, sử dụng, lưu trữ và xóa dữ liệu cá nhân khi bạn gửi yêu cầu báo giá vận chuyển." path="/chinh-sach-bao-mat/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/chinh-sach-bao-mat/', 'Chính sách bảo mật']]} /><h1>Chính sách bảo mật</h1>
+  <p>Phiên bản: {p.version}{!p.approved && ' (bản nháp, chờ chủ doanh nghiệp và tư vấn pháp lý duyệt)'}</p></div></div>
+  <section class="section"><div class="wrap content">
+    <h2>1. Dữ liệu chúng tôi thu thập</h2>
+    <p>Khi bạn gửi yêu cầu báo giá: điểm lấy và giao hàng, loại hàng, khối lượng, kích thước, ngày lấy dự kiến, số điện thoại, và (nếu bạn cung cấp) họ tên, tên công ty, ghi chú. Chúng tôi <strong>không</strong> thu thập CCCD, thông tin thanh toán hay vị trí GPS của bạn.</p>
+    <p>Hệ thống cũng ghi nhận nguồn truy cập ở mức tổng quát (ví dụ: đến từ Google, Facebook, chiến dịch quảng cáo) để đánh giá kênh tiếp thị, không gắn với danh tính trên công cụ thống kê.</p>
+    <h2>2. Mục đích sử dụng</h2>
+    <p>Liên hệ lại, tư vấn và báo giá cho chính yêu cầu bạn gửi; thực hiện và chăm sóc chuyến hàng nếu bạn đồng ý sử dụng dịch vụ. Chúng tôi không dùng dữ liệu này để gửi quảng cáo nếu bạn chưa đồng ý riêng.</p>
+    <h2>3. Chia sẻ dữ liệu</h2>
+    <p>Khi bạn đồng ý sử dụng dịch vụ, thông tin cần thiết cho việc giao nhận (địa điểm, loại hàng, người liên hệ nhận hàng) được chia sẻ với nhà xe đối tác thực hiện chuyến hàng. Chúng tôi không bán dữ liệu cá nhân.</p>
+    <h2>4. Thống kê truy cập</h2>
+    <p>Website có thể dùng Google Analytics sau khi bạn đồng ý. Chúng tôi không gửi số điện thoại, họ tên, ghi chú hay địa chỉ chi tiết lên Google Analytics.</p>
+    <h2>5. Lưu trữ và bảo mật</h2>
+    <p>Dữ liệu lưu trên hạ tầng Cloudflare, chỉ nhân viên được cấp quyền mới truy cập. Thời hạn lưu: {p.retentionMonths ? `${p.retentionMonths} tháng kể từ lần liên hệ cuối` : 'đang chờ chủ doanh nghiệp quyết định'}, sau đó dữ liệu được xóa hoặc ẩn danh.</p>
+    <h2>6. Quyền của bạn</h2>
+    <p>Bạn có quyền yêu cầu xem, sửa hoặc xóa dữ liệu của mình, hoặc rút lại đồng ý. Liên hệ: {p.contactEmail || company.email || 'đang cập nhật'}. Chúng tôi xử lý theo quy định pháp luật về bảo vệ dữ liệu cá nhân hiện hành.</p>
+    <h2>7. Đơn vị chịu trách nhiệm</h2>
+    <p>{p.controller || (company.demo ? 'Đang cập nhật' : company.legalName)}</p>
+  </div></section>
+</Base>

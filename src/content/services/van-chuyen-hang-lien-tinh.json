@@ -1,0 +1,55 @@
+{
+ "slug": "van-chuyen-hang-lien-tinh",
+ "order": 1,
+ "title": "Vận chuyển hàng liên tỉnh",
+ "h1": "Vận chuyển hàng hóa liên tỉnh cho doanh nghiệp",
+ "metaTitle": "Vận chuyển hàng hóa liên tỉnh – một đầu mối báo giá",
+ "metaDescription": "Gửi một yêu cầu, chúng tôi tìm phương án xe phù hợp qua mạng lưới nhà xe đối tác, báo giá rõ ràng và theo dõi chuyến đến khi giao xong.",
+ "summary": "Bạn có hàng cần đi tỉnh nhưng không muốn tự gọi từng nhà xe. Chúng tôi tiếp nhận yêu cầu, chọn phương án vận chuyển phù hợp với loại hàng, khối lượng và thời gian, rồi theo dõi chuyến đến khi giao xong.",
+ "forWho": [
+  "Xưởng, nhà máy giao hàng cho đại lý và khách ở tỉnh khác",
+  "Nhà phân phối cần chuyển hàng giữa các kho",
+  "Doanh nghiệp có chuyến hàng phát sinh, chưa có nhà xe quen"
+ ],
+ "capabilities": [
+  "Tiếp nhận yêu cầu qua điện thoại, Zalo hoặc form trên website",
+  "Tư vấn hình thức phù hợp: nguyên chuyến hoặc ghép hàng (nếu tuyến có)",
+  "Lựa chọn nhà xe đối tác theo tuyến, loại hàng và tải trọng",
+  "Báo giá trước khi nhận hàng, ghi rõ điều kiện và phụ phí (nếu có)",
+  "Theo dõi chuyến và thông báo cho bạn khi có phát sinh"
+ ],
+ "process": [
+  "Bạn gửi điểm lấy, điểm giao, loại hàng và số điện thoại",
+  "Chúng tôi gọi lại xác nhận chi tiết hàng và thời gian",
+  "Báo giá và thống nhất điều kiện",
+  "Điều phối xe, theo dõi và giao nhận"
+ ],
+ "notIncluded": [
+  "Không nhận hàng cấm, hàng không rõ nguồn gốc",
+  "Hàng nguy hiểm, hàng cần điều kiện đặc biệt: chỉ nhận khi đã kiểm tra và xác nhận riêng"
+ ],
+ "quoteNeeds": [
+  "Điểm lấy và điểm giao (càng chi tiết càng tốt)",
+  "Loại hàng, khối lượng (kg) hoặc kích thước, số kiện",
+  "Ngày cần lấy hàng",
+  "Có cần hóa đơn VAT, bốc xếp hoặc giao nhiều điểm không"
+ ],
+ "faq": [
+  {
+   "q": "Tôi chưa biết chính xác khối lượng thì có gửi yêu cầu được không?",
+   "a": "Được. Bạn chỉ cần ghi loại hàng và ước lượng; nhân viên sẽ gọi lại hỏi thêm để báo giá sát nhất."
+  },
+  {
+   "q": "Công ty có tự vận chuyển không?",
+   "a": "Chúng tôi là đầu mối tiếp nhận và điều phối. Chuyến hàng được thực hiện bởi nhà xe đối tác phù hợp với tuyến và loại hàng; chúng tôi báo rõ hình thức vận chuyển khi báo giá."
+  },
+  {
+   "q": "Bao lâu thì nhận được báo giá?",
+   "a": "Thời gian phụ thuộc tuyến và loại hàng. Nhân viên sẽ liên hệ lại sau khi nhận yêu cầu trong giờ làm việc."
+  }
+ ],
+ "publish_status": "published",
+ "proof": [],
+ "needsOwnerConfirmation": true,
+ "reviewed_at": null
+}

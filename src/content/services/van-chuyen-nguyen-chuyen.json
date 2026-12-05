@@ -1,0 +1,48 @@
+{
+ "slug": "van-chuyen-nguyen-chuyen",
+ "order": 2,
+ "title": "Vận chuyển nguyên chuyến",
+ "h1": "Thuê xe tải nguyên chuyến chở hàng đi tỉnh",
+ "metaTitle": "Thuê xe tải nguyên chuyến chở hàng đi tỉnh – báo giá nhanh",
+ "metaDescription": "Cần nguyên một xe cho lô hàng đi tỉnh? Gửi tuyến, loại hàng và khối lượng, chúng tôi tìm xe đối tác phù hợp và báo giá trước khi nhận hàng.",
+ "summary": "Phù hợp khi lô hàng đủ lớn hoặc cần đi thẳng, không ghép với hàng khác. Chúng tôi tìm xe đối tác có tải trọng và kích thước thùng phù hợp với lô hàng của bạn.",
+ "forWho": [
+  "Lô hàng lớn, cồng kềnh hoặc cần giao thẳng một điểm",
+  "Hàng cần hạn chế bốc dỡ trung gian",
+  "Doanh nghiệp cần chủ động giờ lấy hàng"
+ ],
+ "capabilities": [
+  "Tư vấn loại xe theo khối lượng và kích thước thực tế",
+  "Điều phối xe đối tác theo tuyến",
+  "Hỗ trợ giao nhiều điểm trên cùng tuyến khi được thống nhất trước",
+  "Báo giá trọn chuyến trước khi nhận hàng"
+ ],
+ "process": [
+  "Gửi tuyến, loại hàng, khối lượng/kích thước",
+  "Xác nhận loại xe phù hợp và thời gian",
+  "Báo giá trọn chuyến",
+  "Xe đến lấy hàng, theo dõi đến khi giao"
+ ],
+ "notIncluded": [
+  "Loại xe và tải trọng cụ thể chỉ xác nhận khi đã kiểm tra năng lực đối tác cho tuyến đó"
+ ],
+ "quoteNeeds": [
+  "Khối lượng (kg) và kích thước hàng hoặc số pallet",
+  "Có cần xe cẩu, xe thùng kín hay mui bạt",
+  "Ngày giờ lấy hàng mong muốn"
+ ],
+ "faq": [
+  {
+   "q": "Nguyên chuyến và ghép hàng khác nhau thế nào?",
+   "a": "Nguyên chuyến là bạn dùng cả xe cho lô hàng của mình. Ghép hàng là đi chung xe với hàng khác, phù hợp lô nhỏ. Chúng tôi sẽ tư vấn phương án phù hợp khi báo giá."
+  },
+  {
+   "q": "Có giao nhiều điểm trên một chuyến được không?",
+   "a": "Có thể, nếu các điểm nằm trên cùng tuyến và được thống nhất khi báo giá."
+  }
+ ],
+ "publish_status": "published",
+ "proof": [],
+ "needsOwnerConfirmation": true,
+ "reviewed_at": null
+}

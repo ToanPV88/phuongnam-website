@@ -1,0 +1,15 @@
+---
+import { telHref, zaloHref } from '../lib/site';
+const { title = 'Có lô hàng cần đi tỉnh?', text = 'Gửi yêu cầu trong 1 phút. Nhân viên sẽ liên hệ lại để xác nhận và báo giá.' } = Astro.props as { title?: string; text?: string };
+---
+<section class="hero" style="padding:44px 0">
+  <div class="wrap">
+    <h2 style="color:#fff">{title}</h2>
+    <p class="lead">{text}</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="/yeu-cau-bao-gia/" data-cta="band_quote">Nhận báo giá</a>
+      {telHref && <a class="btn btn-ghost" href={telHref} data-cta="band_call">Gọi ngay</a>}
+      {zaloHref && <a class="btn btn-ghost" href={zaloHref} data-cta="band_zalo" target="_blank" rel="noopener">Nhắn Zalo</a>}
+    </div>
+  </div>
+</section>

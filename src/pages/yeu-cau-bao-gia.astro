@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { company, telHref, zaloHref } from '../lib/site';
+---
+<Base title="Yêu cầu báo giá vận chuyển hàng hóa" description="Gửi yêu cầu báo giá vận chuyển hàng hóa liên tỉnh: điểm lấy, điểm giao, loại hàng và số điện thoại. Nhân viên liên hệ lại để xác nhận và báo giá." path="/yeu-cau-bao-gia/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/yeu-cau-bao-gia/', 'Yêu cầu báo giá']]} /><h1>Yêu cầu báo giá</h1>
+  <p class="content">Điền 4 ô bắt buộc là đủ. Thêm khối lượng, kích thước và ngày lấy hàng giúp báo giá nhanh và sát hơn.</p></div></div>
+  <section class="section"><div class="wrap two-col">
+    <div><QuoteForm id="main-form" title="Thông tin lô hàng" /></div>
+    <aside class="content">
+      <h2>Sau khi gửi</h2>
+      <ol class="steps" style="grid-template-columns:1fr">
+        <li>Bạn nhận mã yêu cầu ngay trên màn hình.</li>
+        <li>Nhân viên gọi lại xác nhận chi tiết{company.hours && ` (giờ làm việc: ${company.hours})`}.</li>
+        <li>Bạn nhận báo giá kèm điều kiện. Chuyến hàng chỉ được xác nhận khi bạn đồng ý.</li>
+      </ol>
+      {(telHref || zaloHref) && <><h2>Cần nhanh hơn?</h2><p>{telHref && <a class="btn btn-outline" href={telHref} data-cta="quotepage_call">Gọi {company.phoneDisplay || company.phone}</a>} {zaloHref && <a class="btn btn-outline" href={zaloHref} data-cta="quotepage_zalo" target="_blank" rel="noopener">Nhắn Zalo</a>}</p><p>Có thể gửi ảnh hàng hóa qua Zalo để báo giá chính xác hơn.</p></>}
+    </aside>
+  </div></section>
+</Base>

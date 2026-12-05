@@ -1,0 +1,40 @@
+---
+import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
+const services = await getVisibleServices();
+const routes = (await getVisibleRoutes()).slice(0, 8);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap grid g4">
+    <div>
+      <h2>{company.brand}</h2>
+      <p>Một đầu mối tiếp nhận, báo giá và điều phối vận chuyển hàng hóa liên tỉnh qua mạng lưới nhà xe đối tác.</p>
+      {company.legalName && !company.demo && <p>{company.legalName}{company.taxId && <><br />MST: {company.taxId}</>}</p>}
+      {company.address && <p>{company.address}</p>}
+    </div>
+    <div>
+      <h2>Dịch vụ</h2>
+      <ul>{services.map((s) => <li><a href={`/dich-vu/${s.data.slug}/`}>{s.data.title}</a></li>)}</ul>
+    </div>
+    <div>
+      <h2>Tuyến vận chuyển</h2>
+      <ul>
+        {routes.map((r) => <li><a href={routePath(r.data.origin_id, r.data.destination_id)}>{locName(r.data.origin_id)} – {locName(r.data.destination_id)}</a></li>)}
+        <li><a href="/tuyen-van-chuyen/">Xem tất cả tuyến</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Liên hệ</h2>
+      <ul>
+        {telHref && <li>Hotline: <a href={telHref} data-cta="footer_call">{company.phoneDisplay || company.phone}</a></li>}
+        {zaloHref && <li>Zalo: <a href={zaloHref} data-cta="footer_zalo" rel="noopener" target="_blank">{company.zalo}</a></li>}
+        {company.email && <li>Email: <a href={`mailto:${company.email}`}>{company.email}</a></li>}
+        {company.hours && <li>Giờ làm việc: {company.hours}</li>}
+        {!telHref && !zaloHref && <li>Thông tin liên hệ đang chờ cập nhật. Vui lòng gửi <a href="/yeu-cau-bao-gia/">yêu cầu báo giá</a>.</li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    © {year} {company.brand} · <a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a> · <a href="/dieu-kien-dich-vu/">Điều kiện dịch vụ</a>
+  </div>
+</footer>

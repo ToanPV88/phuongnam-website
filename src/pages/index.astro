@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
+const services = await getVisibleServices();
+const routes = await getVisibleRoutes();
+const faq = [
+  { q: 'Công ty có xe riêng không, ai sẽ chở hàng của tôi?', a: 'Chúng tôi là đầu mối tiếp nhận và điều phối. Mỗi chuyến được giao cho nhà xe đối tác phù hợp với tuyến, loại hàng và tải trọng; hình thức vận chuyển được nói rõ khi báo giá để bạn biết ai thực hiện và ai chịu trách nhiệm.' },
+  { q: 'Tôi cần cung cấp gì để được báo giá?', a: 'Tối thiểu: điểm lấy, điểm giao, loại hàng và số điện thoại. Nếu có thêm khối lượng, kích thước, số kiện và ngày lấy, báo giá sẽ chính xác và nhanh hơn.' },
+  { q: 'Website có báo giá tự động không?', a: 'Không. Giá vận chuyển phụ thuộc tuyến, loại hàng, khối lượng, thời điểm và điều kiện bốc xếp, nên nhân viên sẽ kiểm tra rồi báo giá cụ thể. Xem các yếu tố ảnh hưởng ở trang Bảng giá.' },
+  { q: 'Tuyến tôi cần không có trong danh sách thì sao?', a: 'Bạn vẫn gửi yêu cầu bình thường. Chúng tôi kiểm tra khả năng của mạng lưới đối tác và trả lời rõ có nhận được hay không, không nhận tuyến chưa chắc chắn.' },
+  { q: 'Gửi yêu cầu xong đã là đặt xe chưa?', a: 'Chưa. Gửi yêu cầu chỉ để nhận báo giá. Chuyến hàng chỉ được xác nhận sau khi hai bên thống nhất giá và điều kiện.' },
+];
+---
+<Base title="Vận chuyển hàng hóa liên tỉnh – một đầu mối, nhiều tuyến" description="Gửi một yêu cầu, chúng tôi tìm phương án vận chuyển phù hợp qua mạng lưới nhà xe đối tác và hỗ trợ từ báo giá đến giao nhận. Nhận báo giá nhanh qua form, hotline, Zalo." path="/">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Vận chuyển hàng hóa liên tỉnh — một đầu mối, nhiều tuyến</h1>
+        <p class="lead">Gửi yêu cầu, chúng tôi tìm phương án vận chuyển phù hợp qua mạng lưới nhà xe đối tác và hỗ trợ bạn từ báo giá đến giao nhận.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#bao-gia-nhanh" data-cta="hero_quote">Nhận báo giá</a>
+          {telHref && <a class="btn btn-ghost" href={telHref} data-cta="hero_call">Gọi {company.phoneDisplay || company.phone}</a>}
+          {zaloHref && <a class="btn btn-ghost" href={zaloHref} data-cta="hero_zalo" target="_blank" rel="noopener">Nhắn Zalo</a>}
+        </div>
+        <ul class="hero-points">
+          <li>Không phải tự gọi từng nhà xe: một người phụ trách chuyến hàng của bạn</li>
+          <li>Báo giá rõ điều kiện và phụ phí trước khi nhận hàng</li>
+          <li>Chỉ nhận tuyến và loại hàng đã kiểm tra được năng lực</li>
+        </ul>
+      </div>
+      <div id="bao-gia-nhanh"><QuoteForm id="hero-form" compact title="Báo giá nhanh" /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Dịch vụ</h2>
+      <p>Chúng tôi tập trung vào hàng hóa doanh nghiệp đi liên tỉnh bằng đường bộ.</p>
+      <div class="grid g3">
+        {services.map((s) => (
+          <article class="card"><h3><a href={`/dich-vu/${s.data.slug}/`}>{s.data.title}</a></h3><p>{s.data.summary}</p><a class="more" href={`/dich-vu/${s.data.slug}/`}>Xem chi tiết →</a></article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>Tuyến vận chuyển</h2>
+      {routes.length > 0 ? (
+        <div class="grid g4">{routes.map((r) => <a class="card" href={routePath(r.data.origin_id, r.data.destination_id)}><strong>{locName(r.data.origin_id)} → {locName(r.data.destination_id)}</strong>{r.data.demo && <div class="pill">DEMO</div>}</a>)}</div>
+      ) : (
+        <p>Danh sách tuyến đang được cập nhật theo các chuyến đã thực hiện. Bạn cần tuyến nào, hãy gửi yêu cầu, chúng tôi sẽ kiểm tra và trả lời rõ có nhận được hay không.</p>
+      )}
+      <p style="margin-top:16px"><a class="btn btn-outline" href="/tuyen-van-chuyen/">Tra cứu tuyến</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two-col">
+      <div class="content">
+        <h2>Cách chúng tôi làm việc</h2>
+        <p>Thay vì bạn phải tự tìm, so sánh và theo dõi nhiều nhà xe, chúng tôi làm đầu mối cho cả chuyến hàng:</p>
+        <ul class="checklist">
+          <li><strong>Chọn đối tác theo tuyến và loại hàng:</strong> ưu tiên nhà xe đã từng chạy tuyến đó và phù hợp tải trọng, kích thước hàng.</li>
+          <li><strong>Báo giá có điều kiện rõ ràng:</strong> ghi rõ những gì đã gồm và những phụ phí có thể phát sinh.</li>
+          <li><strong>Theo dõi chuyến:</strong> liên lạc với nhà xe trong suốt hành trình và báo cho bạn khi có thay đổi.</li>
+          <li><strong>Xử lý phát sinh:</strong> một đầu mối để bạn liên hệ khi có vấn đề, không phải tự đi tìm tài xế.</li>
+        </ul>
+        <p class="notice">Chúng tôi không dùng số lượng xe làm thước đo uy tín. Uy tín được đo bằng chuyến hàng giao đúng như đã thống nhất.</p>
+      </div>
+      <div>
+        <h2>4 bước</h2>
+        <ol class="steps" style="grid-template-columns:1fr">
+          <li><strong>Gửi yêu cầu</strong><br />Điểm lấy, điểm giao, loại hàng, số điện thoại.</li>
+          <li><strong>Xác nhận và báo giá</strong><br />Nhân viên gọi lại hỏi chi tiết và gửi báo giá.</li>
+          <li><strong>Điều phối</strong><br />Bố trí nhà xe đối tác phù hợp, hẹn giờ lấy hàng.</li>
+          <li><strong>Giao nhận</strong><br />Theo dõi đến khi hàng giao xong.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt"><div class="wrap content"><Faq items={faq} /></div></section>
+  <CtaBand />
+</Base>
