@@ -1,0 +1,30 @@
+---
+// Bộ sưu tập ảnh giao nhận thực tế. Không có ảnh: production ẩn cả section.
+import { Picture } from 'astro:assets';
+import { photosFor } from '../lib/photos';
+import { IS_PROD } from '../lib/site';
+interface Props { slot?: string; title?: string; intro?: string; limit?: number }
+const { slot = 'gallery', title = 'Hình ảnh giao nhận thực tế', intro = 'Ảnh chụp từ các chuyến hàng đã thực hiện, đã được khách hàng đồng ý và che thông tin nhạy cảm.', limit = 9 } = Astro.props;
+const items = photosFor(slot).slice(0, limit);
+const hints = ['Xếp hàng lên xe tại kho/xưởng khách', 'Hàng đã chằng buộc, phủ bạt trên xe', 'Bàn giao hàng tại điểm giao', 'Máy móc được cẩu/nâng lên xe', 'Kiện hàng đóng gói, dán nhãn', 'Nhân viên điều phối làm việc'];
+---
+{(items.length > 0 || !IS_PROD) && (
+  <section class="section" aria-labelledby={`g-${slot}`}>
+    <div class="wrap">
+      <h2 id={`g-${slot}`}>{title}</h2>
+      <p>{intro}</p>
+      <div class="gallery">
+        {items.length > 0
+          ? items.map((p) => (
+              <figure class="photo" style="aspect-ratio:4 / 3">
+                <Picture src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 960px) 360px, (min-width: 600px) 50vw, 100vw" formats={['avif', 'webp']} loading="lazy" />
+                {p.caption && <figcaption>{p.caption}{p.taken_at && ` · ${p.taken_at}`}</figcaption>}
+              </figure>
+            ))
+          : hints.map((h) => (
+              <div class="photo-slot" style="aspect-ratio:4 / 3" role="note"><span class="tag">Vị trí ảnh thực tế</span><span>{h}</span><small>slot: {slot}</small></div>
+            ))}
+      </div>
+    </div>
+  </section>
+)}

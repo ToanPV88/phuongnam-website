@@ -1,0 +1,21 @@
+---
+// Hiển thị ảnh thực tế cho một vị trí. Chưa có ảnh: local/staging hiện khung gợi ý; production không hiện gì (không dùng ảnh giả).
+import { Picture } from 'astro:assets';
+import { photosFor } from '../lib/photos';
+import { IS_PROD } from '../lib/site';
+interface Props { slot: string; hint: string; ratio?: string; eager?: boolean; sizes?: string; class?: string }
+const { slot, hint, ratio = '4 / 3', eager = false, sizes = '(min-width: 960px) 560px, 100vw', class: cls = '' } = Astro.props;
+const photo = photosFor(slot)[0];
+---
+{photo ? (
+  <figure class={`photo ${cls}`} style={`aspect-ratio:${ratio}`}>
+    <Picture src={photo.src} alt={photo.alt} widths={[480, 800, 1200]} sizes={sizes} formats={['avif', 'webp']} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+  </figure>
+) : !IS_PROD && (
+  <div class={`photo-slot ${cls}`} style={`aspect-ratio:${ratio}`} role="note">
+    <span class="tag">Vị trí ảnh thực tế</span>
+    <span>{hint}</span>
+    <small>slot: {slot}</small>
+  </div>
+)}

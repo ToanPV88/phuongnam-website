@@ -119,3 +119,10 @@ test('admin: đăng nhập, thấy lead, đổi trạng thái, xem thống kê n
   await page.locator('[data-view=stats]').click();
   await expect(page.locator('#stats')).toContainText('paid_search');
 });
+
+test('ảnh thực tế: staging hiện khung vị trí ảnh, không có ảnh stock', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('.photo-slot').count()).toBeGreaterThan(3);
+  await page.goto('/gioi-thieu/');
+  await expect(page.locator('.photo-slot').first()).toContainText('Vị trí ảnh thực tế');
+});
