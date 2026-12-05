@@ -19,7 +19,7 @@ Cập nhật: 05/12/2026 (phiên Claude Code). Phiên sau đọc file này trư�
 | W10 | SEO sitemap/canonical/meta/schema/404 | ✅ | Crawl 0 lỗi; Organization, BreadcrumbList, Service, FAQPage JSON-LD; không có review/rating |
 | W11 | GA events, UTM, hướng dẫn GSC | ✅ (chờ ID) | `docs/ANALYTICS-GSC.md`; GA chỉ tải khi có ID và khách đồng ý |
 | W12 | QA mobile, a11y, security, performance | ✅ | `docs/QA.md` |
-| W13 | Staging deploy | ⏳ Chờ secrets | Workflow `.github/workflows/deploy-staging.yml` sẵn sàng; chờ chủ doanh nghiệp thêm `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `STAGING_ADMIN_PASSWORD` vào GitHub Secrets |
+| W13 | Staging deploy | ✅ 05/12/2026 | https://phuongnam-website-staging.toankhmt.workers.dev — workflow Deploy staging pass (D1 tạo, migration, deploy, smoke test: health 200, 404 thật, admin API 401, robots Disallow, POST /api/quotes 201). Tự deploy sau mỗi lần CI pass trên main. Turnstile đang dùng key thử nghiệm |
 | W14 | Handover, production | ⏳ Chặn | Cần input mục A trong `INPUT_REQUIRED.md` + phê duyệt |
 | W15 | CBM, email, tối ưu nội dung (P1) | ○ | Chỉ làm sau khi được duyệt phạm vi |
 
@@ -32,7 +32,7 @@ Cập nhật: 05/12/2026 (phiên Claude Code). Phiên sau đọc file này trư�
 - Production gate: `SITE_ENV=production npm run build` dừng khi thiếu `config/company.json` hoặc còn chuỗi DEMO (đã thử).
 
 ## URL đã kiểm tra
-Chỉ local (`http://127.0.0.1:8787`). Chưa có staging/production.
+Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhmt.workers.dev (kiểm qua smoke test trong GitHub Actions; máy làm việc của Claude không truy cập trực tiếp được workers.dev). Chưa có production.
 
 ## Chi phí phát sinh
 0đ. Không mua hay bật dịch vụ trả phí nào.

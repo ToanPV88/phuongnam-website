@@ -1,9 +1,13 @@
 name: Deploy staging
-# Chạy thủ công (tab Actions → Deploy staging → Run workflow). Không deploy production.
+# Tự chạy khi có commit mới trên main (sau khi CI pass), hoặc chạy thủ công. Không bao giờ deploy production.
 # Cần GitHub Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, STAGING_ADMIN_PASSWORD (≥ 12 ký tự).
 # Tùy chọn: STAGING_TURNSTILE_SITE_KEY + STAGING_TURNSTILE_SECRET_KEY (nếu không có, dùng key thử nghiệm chính thức của Cloudflare — luôn qua, chỉ dành cho staging).
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 concurrency:
   group: deploy-staging
   cancel-in-progress: false
@@ -11,6 +15,7 @@ permissions:
   contents: read
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: staging
@@ -21,6 +26,8 @@ jobs:
       WORKER_NAME: phuongnam-website-staging
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
