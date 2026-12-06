@@ -1,6 +1,6 @@
 # Tìm khách tự động (nội bộ)
 
-Ba phần, đều nằm trong trang quản trị `/admin/`. **Hệ thống không bao giờ tự gửi tin cho khách.** Chủ doanh nghiệp đọc, sửa tin soạn sẵn rồi tự gửi.
+Ba phần, đều nằm trong trang quản trị production https://vantaiphuongnam.com/admin/ (staging không quét để tránh báo trùng). **Hệ thống không bao giờ tự gửi tin cho khách.** Chủ doanh nghiệp đọc, sửa tin soạn sẵn rồi tự gửi.
 
 | Phần | Lấy dữ liệu từ đâu | Khi nào chạy | Xem ở đâu |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Ba phần, đều nằm trong trang quản trị `/admin/`. **Hệ thống khôn
 - **Tin cần xe**: Cloudflare tự gọi Worker theo lịch `0 1,3,5,7,9,11,13,15,23 * * *` (giờ UTC) = 6:00 đến 22:00 giờ Việt Nam, 2 tiếng một lần, 9 lần/ngày. Ban đêm không quét nên không có tin báo lúc ngủ. Gói Workers miễn phí cho 5 lịch mỗi tài khoản, lịch này dùng 1. Nút **Quét ngay** trong tab Tin cần xe chạy cùng logic bất cứ lúc nào.
 - **Khách tiềm năng**: GitHub Actions chạy lúc 23:00 UTC Chủ nhật = 6:00 sáng thứ Hai giờ VN (GitHub có thể trễ 5–30 phút). Mỗi lần ~5 phút, trong hạn mức miễn phí 2.000 phút/tháng của repo riêng tư. Chạy tay: GitHub → Actions → "Khách tiềm năng hàng tuần" → Run workflow.
 - Đổi giờ: sửa `triggers.crons` trong `wrangler.jsonc` (tin) hoặc `cron` trong `.github/workflows/prospects-weekly.yml` (danh sách). Nhớ đổi giờ VN sang UTC (trừ 7 tiếng).
+- Lịch và bảng dữ liệu mới chỉ có hiệu lực trên production sau khi chạy workflow **Deploy production** (chạy tay, chủ DN duyệt). Trước đó, job tuần tự bỏ qua và ghi cảnh báo.
 - Chi phí: 0đ. Cả hai đều nằm trong gói miễn phí.
 
 ## Chấm điểm

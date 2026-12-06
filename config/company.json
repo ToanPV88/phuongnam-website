@@ -4,7 +4,7 @@
   "brand": "Công ty Vận tải Phương Nam",
   "legalName": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ĐẦU TƯ VẬN TẢI PHƯƠNG NAM",
   "taxId": "0316003575",
-  "domain": "",
+  "domain": "vantaiphuongnam.com",
   "phone": "+84963347227",
   "phoneDisplay": "096.334.7227",
   "phone2": "+84964749227",
@@ -19,12 +19,15 @@
   "contract": true,
   "cargoInsurance": null,
   "privacy": {
-    "version": "draft-2026-12-06",
-    "approved": false,
+    "version": "v1-2026-12-06",
+    "approved": true,
     "controller": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ĐẦU TƯ VẬN TẢI PHƯƠNG NAM",
-    "retentionMonths": null,
+    "retentionMonths": 24,
     "contactEmail": "Vantaiphuongnam227@gmail.com"
   },
-  "social": { "facebook": "", "zaloOA": "" },
+  "social": {
+    "facebook": "",
+    "zaloOA": ""
+  },
   "logo": ""
 }

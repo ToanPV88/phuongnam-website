@@ -49,8 +49,9 @@ test('T02 + T04: gửi form thành công một lần, double click không tạo 
   await page.goto('/yeu-cau-bao-gia/');
   await page.evaluate(() => { (window as any).__ev = []; const orig = window.pnTrack; window.pnTrack = (e: string, p?: any) => { (window as any).__ev.push(e); orig?.(e, p); }; });
   const f = page.locator('#main-form');
-  await f.locator('[name=pickup]').fill('Thủ Đức, TP.HCM');
-  await f.locator('[name=dropoff]').fill('Đà Nẵng');
+  await f.locator('[name=pickup]').selectOption('TP. Hồ Chí Minh');
+  await f.locator('[name=pickup_detail]').fill('Thủ Đức');
+  await f.locator('[name=dropoff]').selectOption('Đà Nẵng');
   await f.locator('[name=cargo_type]').selectOption('noi-that');
   await f.locator('[name=phone]').fill('0912 345 6' + String(Math.floor(Math.random() * 90) + 10));
   await f.locator('[name=company]').fill('E2E Test ' + info.project.name);

@@ -1,7 +1,8 @@
 name: Khách tiềm năng hàng tuần
 # Mỗi sáng thứ Hai ~6:00 giờ VN (GitHub có thể chạy trễ 5–30 phút). Chạy tay: Actions → chọn workflow này → Run workflow.
 # Nguồn: dữ liệu mở OpenStreetMap qua bản trích Việt Nam của Geofabrik (miễn phí, giấy phép ODbL).
-# Ghi vào D1 staging (nơi đang có trang quản trị). Báo tóm tắt qua Telegram nếu đã có TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID.
+# Ghi vào D1 production (trang quản trị thật https://vantaiphuongnam.com/admin/). Không tự chạy migration:
+# bảng mới chỉ có sau khi chủ DN chạy "Deploy production"; chưa có thì bỏ qua và báo. Báo tóm tắt qua Telegram nếu đã có TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID.
 on:
   schedule:
     - cron: '0 23 * * 0' # 23:00 UTC Chủ nhật = 6:00 sáng thứ Hai giờ VN
@@ -15,12 +16,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: staging
+    environment: production
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      D1_NAME: phuongnam-leads-staging
-      WORKER_NAME: phuongnam-website-staging
+      D1_NAME: phuongnam-leads-production
+      ADMIN: https://vantaiphuongnam.com/admin/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,23 +57,28 @@ jobs:
           node /tmp/osm/build.mjs /tmp/osm/pois.geojsonseq /tmp/osm/bounds.geojsonseq /tmp/osm/prospects.sql /tmp/osm/summary.json
           cat /tmp/osm/summary.json
 
-      - name: Nạp vào D1 staging
+      - name: Nạp vào D1 production
+        id: load
         run: |
           id=$(npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=l.find(x=>x.name===process.env.D1_NAME);process.stdout.write(d?d.uuid:'')")
-          if [ -z "$id" ]; then echo "::error::Chưa có D1 staging. Chạy workflow Deploy staging trước."; exit 1; fi
-          sed -i "s/REPLACE_WITH_STAGING_D1_ID/$id/" wrangler.jsonc
-          npx wrangler d1 migrations apply "$D1_NAME" --remote --env staging
-          npx wrangler d1 execute "$D1_NAME" --remote --env staging --file /tmp/osm/prospects.sql --yes
+          if [ -z "$id" ]; then echo "::error::Chưa có D1 production. Chạy workflow Deploy production trước."; exit 1; fi
+          sed -i "s/REPLACE_WITH_PRODUCTION_D1_ID/$id/" wrangler.jsonc
+          has=$(npx wrangler d1 execute "$D1_NAME" --remote --env production --json --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE name='prospects'" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(String(r[0]?.results?.[0]?.n ?? 0))")
+          if [ "$has" != "1" ]; then
+            echo "::warning::Production chưa có bảng prospects (chưa chạy Deploy production sau PR tìm khách). Bỏ qua lần này."
+            echo "skipped=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          npx wrangler d1 execute "$D1_NAME" --remote --env production --file /tmp/osm/prospects.sql --yes
 
       - name: Báo Telegram
+        if: steps.load.outputs.skipped != '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Chưa có secrets Telegram, bỏ qua."; exit 0; fi
-          found=$(npx wrangler d1 execute "$D1_NAME" --remote --env staging --json --command "SELECT found FROM scan_runs WHERE kind='prospects' ORDER BY id DESC LIMIT 1" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(String(r[0]?.results?.[0]?.found ?? 0))")
-          sub=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).result?.subdomain||'')" || true)
-          FOUND="$found" ADMIN="${sub:+https://$WORKER_NAME.$sub.workers.dev/admin/}" node -e "
+          found=$(npx wrangler d1 execute "$D1_NAME" --remote --env production --json --command "SELECT found FROM scan_runs WHERE kind='prospects' ORDER BY id DESC LIMIT 1" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(String(r[0]?.results?.[0]?.found ?? 0))")
+          FOUND="$found" node -e "
             const s = JSON.parse(require('fs').readFileSync('/tmp/osm/summary.json', 'utf8'));
             const top = s.top.map((t, i) => (i + 1) + '. ' + t.name + ' (' + t.score + ' điểm)').join('\n');
             const text = '📋 Khách tiềm năng tuần này: ' + process.env.FOUND + ' doanh nghiệp mới (tổng ' + s.total + ' đạt điểm).\n\nĐiểm cao nhất:\n' + top + '\n\nXem và lấy tin chào hàng soạn sẵn: ' + (process.env.ADMIN || 'trang quản trị') + ' → Khách tiềm năng';

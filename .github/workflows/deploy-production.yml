@@ -1,0 +1,143 @@
+name: Deploy production
+# CHỈ chạy tay (Actions → Deploy production → Run workflow) và chỉ khi chủ doanh nghiệp đã duyệt.
+# Build sẽ dừng nếu chưa đủ điều kiện (scripts/check-production-gate.mjs: privacy.approved, domain, giờ làm việc…).
+# Cần GitHub Secrets: CLOUDFLARE_API_TOKEN (thêm quyền Zone cho vantaiphuongnam.com + Account · Turnstile · Edit), CLOUDFLARE_ACCOUNT_ID,
+#   PROD_ADMIN_PASSWORD (≥ 12 ký tự, khác mật khẩu staging).
+# Tùy chọn: RESEND_API_KEY, NOTIFY_EMAIL_TO, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (dùng chung với staging).
+# Tên miền: vantaiphuongnam.com và www (Custom Domains trong wrangler.jsonc). www → chuyển về tên miền chính bằng Redirect Rule (RUNBOOK §4).
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Gõ PRODUCTION để xác nhận'
+        required: true
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.event.inputs.confirm == 'PRODUCTION' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_NAME: phuongnam-leads-production
+      SITE: https://vantaiphuongnam.com
+      DOMAINS: vantaiphuongnam.com,www.vantaiphuongnam.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Kiểm tra secrets và điều kiện production
+        env:
+          PW: ${{ secrets.PROD_ADMIN_PASSWORD }}
+          SITE_ENV: production
+          SITE_URL: https://vantaiphuongnam.com
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ ${#PW} -ge 12 ] || missing="$missing PROD_ADMIN_PASSWORD(>=12 ký tự)"
+          if [ -n "$missing" ]; then echo "::error::Thiếu GitHub Secrets:$missing"; exit 1; fi
+          node scripts/check-production-gate.mjs
+          npx wrangler whoami
+
+      - name: Tạo hoặc lấy D1 production
+        run: |
+          id=$(npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=l.find(x=>x.name===process.env.D1_NAME);process.stdout.write(d?d.uuid:'')")
+          if [ -z "$id" ]; then
+            npx wrangler d1 create "$D1_NAME" --location apac
+            id=$(npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(l.find(x=>x.name===process.env.D1_NAME).uuid)")
+          fi
+          sed -i "s/REPLACE_WITH_PRODUCTION_D1_ID/$id/" wrangler.jsonc
+          grep -q "$id" wrangler.jsonc
+          # Phiên bản chính sách bảo mật lưu kèm mỗi lead = privacy.version trong company.json
+          v=$(node -e "process.stdout.write(require('./config/company.json').privacy.version)")
+          sed -i "s/REPLACE_WHEN_APPROVED/$v/" wrangler.jsonc
+
+      - name: Turnstile (tạo hoặc lấy widget cho tên miền)
+        id: ts
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/challenges/widgets"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          list=$(curl -s -H "$auth" "$api?per_page=50")
+          if ! echo "$list" | grep -q '"success":true'; then
+            echo "::error::Token chưa có quyền Account · Turnstile · Edit (xem docs/RUNBOOK.md §4)."; exit 1
+          fi
+          key=$(echo "$list" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8')).result||[];const w=r.find(x=>x.name==='phuongnam-production');process.stdout.write(w?w.sitekey:'')")
+          if [ -z "$key" ]; then
+            key=$(curl -s -X POST -H "$auth" -H 'Content-Type: application/json' "$api" \
+              -d '{"name":"phuongnam-production","domains":["vantaiphuongnam.com","www.vantaiphuongnam.com"],"mode":"managed"}' \
+              | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).result?.sitekey||'')")
+          fi
+          [ -n "$key" ] || { echo "::error::Không tạo được widget Turnstile"; exit 1; }
+          secret=$(curl -s -H "$auth" "$api/$key" | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).result?.secret||'')")
+          [ -n "$secret" ] || { echo "::error::Không đọc được secret Turnstile"; exit 1; }
+          echo "::add-mask::$secret"
+          echo "sitekey=$key" >> "$GITHUB_OUTPUT"
+          echo "secret=$secret" >> "$GITHUB_OUTPUT"
+
+      - name: Áp dụng migration D1 (remote, production)
+        run: npx wrangler d1 migrations apply "$D1_NAME" --remote --env production
+
+      - name: Build (production, cho phép index)
+        env:
+          SITE_ENV: production
+          SITE_URL: https://vantaiphuongnam.com
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ steps.ts.outputs.sitekey }}
+          PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
+          PUBLIC_FB_PIXEL_ID: ${{ vars.PUBLIC_FB_PIXEL_ID }}
+          PUBLIC_ZALO_OA_ID: ${{ vars.PUBLIC_ZALO_OA_ID }}
+          PUBLIC_GSC_VERIFICATION: ${{ vars.PUBLIC_GSC_VERIFICATION }}
+        run: npm run build
+
+      - name: Deploy Worker production (kèm tên miền)
+        run: npx wrangler deploy --env production
+
+      - name: Cập nhật secrets của Worker
+        env:
+          CI_ADMIN_PASSWORD: ${{ secrets.PROD_ADMIN_PASSWORD }}
+          TS_SECRET: ${{ steps.ts.outputs.secret }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          existing=$(npx wrangler secret list --env production --format json 2>/dev/null || echo '[]')
+          ADMIN_USERS="$(node scripts/ci-admin-users.mjs)" EXISTING="$existing" node -e "
+            const ex = JSON.parse(process.env.EXISTING || '[]').map(s => s.name);
+            const rnd = () => require('crypto').randomBytes(32).toString('base64url');
+            const out = { ADMIN_USERS: process.env.ADMIN_USERS, TURNSTILE_SECRET_KEY: process.env.TS_SECRET, ADMIN_URL: process.env.SITE + '/admin/' };
+            if (!ex.includes('SESSION_SECRET')) out.SESSION_SECRET = rnd();
+            if (!ex.includes('RATE_LIMIT_SALT')) out.RATE_LIMIT_SALT = rnd();
+            for (const k of ['RESEND_API_KEY', 'NOTIFY_EMAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']) if (process.env[k]) out[k] = process.env[k];
+            require('fs').writeFileSync('/tmp/secrets.json', JSON.stringify(out));
+          "
+          npx wrangler secret bulk /tmp/secrets.json --env production
+          shred -u /tmp/secrets.json 2>/dev/null || unlink /tmp/secrets.json
+
+      - name: Smoke test (không gửi lead thật)
+        run: |
+          for i in $(seq 1 40); do curl -sf "$SITE/api/health" && break; sleep 6; done
+          echo
+          fail=0
+          chk() { got=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$1"); echo "$1 → $got (cần $2)"; [ "$got" = "$2" ] || fail=1; }
+          chk / 200
+          chk /khong-ton-tai/ 404
+          chk /api/admin/leads 401
+          chk /robots.txt 200
+          chk /sitemap.xml 200
+          curl -s "$SITE/robots.txt" | grep -q "^Allow: /" || { echo "robots.txt chưa cho index"; fail=1; }
+          curl -s "$SITE/sitemap.xml" | grep -q "https://vantaiphuongnam.com/" || { echo "sitemap sai tên miền"; fail=1; }
+          echo "www → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://www.vantaiphuongnam.com/dich-vu/)"
+          [ "$fail" = 0 ] || exit 1
+          echo "### Production: $SITE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Quản trị: $SITE/admin/ (tài khoản admin, mật khẩu = PROD_ADMIN_PASSWORD)" >> "$GITHUB_STEP_SUMMARY"

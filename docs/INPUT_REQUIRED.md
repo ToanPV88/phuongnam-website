@@ -1,6 +1,6 @@
 # Thông tin cần chủ doanh nghiệp cung cấp / xác nhận
 
-> Cập nhật: 06/12/2026 (theo phiếu khảo sát chủ DN gửi ngày 06/12/2026). Thông tin thật đã nằm trong `config/company.json` (`demo: false`). **Build production vẫn bị chặn** (`scripts/check-production-gate.mjs`) cho đến khi có tên miền và chính sách bảo mật được duyệt.
+> Cập nhật: 06/12/2026 (theo phiếu khảo sát chủ DN gửi ngày 06/12/2026). Thông tin thật đã nằm trong `config/company.json` (`demo: false`). Gate production đã qua (06/12/2026). Còn chờ quyền token Cloudflare và `PROD_ADMIN_PASSWORD` để deploy.
 
 ## A. Bắt buộc trước khi chạy thật (production)
 
@@ -8,15 +8,16 @@
 |---|---|---|---|
 | A1 | Tên thương hiệu | `brand` | ✅ "Công ty Vận tải Phương Nam" |
 | A2 | Tên pháp nhân, mã số thuế | `legalName`, `taxId` | ✅ CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ĐẦU TƯ VẬN TẢI PHƯƠNG NAM · MST 0316003575 |
-| A3 | Tên miền (chưa có; không tự mua) | `domain`, biến `SITE_URL` | ⏳ Chờ quyết định mua (gợi ý: vantaiphuongnam.vn / .com.vn) |
+| A3 | Tên miền | `domain`, `SITE_URL` | ✅ vantaiphuongnam.com (mua trên Cloudflare 06/12/2026). Cần thêm quyền Zone cho token (RUNBOOK §4) |
 | A4 | Hotline | `phone`, `phone2` | ✅ 096.334.7227 và 096.474.9227 (nên gọi thử từ trang staging) |
 | A5 | Số Zalo nhận tin khách | `zalo` | ✅ 0963347227 |
 | A6 | Email liên hệ | `email` | ✅ Vantaiphuongnam227@gmail.com |
 | A7a | Địa chỉ | `address` | ✅ 03 Đường Huỳnh Thị Hai, P. Trung Mỹ Tây, TP. Hồ Chí Minh |
 | A7b | Giờ làm việc | `hours` | ✅ 6:00 – 22:00 (06/12/2026; chưa rõ có làm Chủ nhật/lễ không) |
-| A8 | Duyệt chính sách bảo mật: thời hạn lưu dữ liệu (đề xuất 24 tháng), xác nhận người chịu trách nhiệm (đang để tên công ty) và email nhận yêu cầu xóa dữ liệu (đang để email công ty) | `privacy.*`, `approved: true` | ⏳ Chờ duyệt bản nháp `/chinh-sach-bao-mat/` |
+| A8 | Chính sách bảo mật | `privacy.*` | ✅ Chủ DN duyệt 06/12/2026, lưu dữ liệu 24 tháng (phiên bản v1-2026-12-06) |
 | A9 | Duyệt điều kiện dịch vụ (`/dieu-kien-dich-vu/`) | sửa trực tiếp trang | ⏳ Chờ |
 | A10 | Cloudflare + GitHub Secrets cho "Deploy staging" | `docs/RUNBOOK.md` §3 | ✅ Staging chạy từ 05/12/2026 |
+| A12 | Mật khẩu quản trị production | GitHub Secret `PROD_ADMIN_PASSWORD` | ⏳ Chờ |
 | A11 | Danh sách người dùng trang quản trị (tên, vai trò admin/nhân viên) | secret `ADMIN_USERS` | ⏳ Chờ (hiện chỉ có `admin`) |
 
 ## B. Thông báo lead mới và đo lường (miễn phí, chủ DN tự đặt, **không gửi trong chat**)
