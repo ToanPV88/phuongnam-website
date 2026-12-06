@@ -24,8 +24,12 @@ describe('validateQuote', () => {
     expect(r.ok).toBe(false);
     expect(Object.keys(r.errors).sort()).toEqual(['cargo_type', 'dropoff', 'phone', 'pickup']);
   });
-  it('điểm đi trùng điểm đến', () => {
-    expect(validateQuote({ ...base, dropoff: base.pickup }, NOW).errors.dropoff).toBeTruthy();
+  it('cho phép chở trong cùng một tỉnh; ghép địa chỉ chi tiết với tỉnh', () => {
+    const r = validateQuote({ ...base, pickup: 'TP. Hồ Chí Minh', pickup_detail: 'KCN Tân Tạo, Q. Bình Tân', dropoff: 'TP. Hồ Chí Minh', dropoff_detail: 'Thủ Đức' }, NOW);
+    expect(r.ok).toBe(true);
+    expect(r.value?.pickup).toBe('KCN Tân Tạo, Q. Bình Tân, TP. Hồ Chí Minh');
+    expect(r.value?.dropoff).toBe('Thủ Đức, TP. Hồ Chí Minh');
+    expect(validateQuote({ ...base, pickup: '', pickup_detail: 'Thủ Đức' }, NOW).errors.pickup).toBeTruthy();
   });
   it('số âm/không hữu hạn bị từ chối', () => {
     const r = validateQuote({ ...base, weight_kg: -5, pieces: 'Infinity' }, NOW);
