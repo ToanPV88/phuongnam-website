@@ -120,7 +120,7 @@ test('admin: đăng nhập, thấy lead, đổi trạng thái, xem thống kê n
   await expect(page.locator('#stats')).toContainText('paid_search');
 });
 
-test('ảnh: không gọi ảnh minh họa là thực tế, slot trống vẫn hiện khung gợi ý trên staging', async ({ page }) => {
+test('ảnh: không gọi ảnh minh họa là thực tế, kể cả tiêu đề bộ ảnh theo dịch vụ', async ({ page }) => {
   await page.goto('/');
   const photos = page.locator('figure.photo');
   expect(await photos.count()).toBeGreaterThan(3);
@@ -128,8 +128,11 @@ test('ảnh: không gọi ảnh minh họa là thực tế, slot trống vẫn h
   await expect(page.getByRole('heading', { name: 'Hình ảnh giao nhận thực tế' })).toHaveCount(0);
   const broken = await page.evaluate(() => [...document.querySelectorAll('figure.photo img')].filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0).length);
   expect(broken).toBe(0);
+  // bộ ảnh theo dịch vụ đang là ảnh minh họa → tiêu đề không được có "thực tế"
   await page.goto('/dich-vu/van-chuyen-may-moc/');
-  await expect(page.locator('.photo-slot').first()).toContainText('Vị trí ảnh thực tế');
+  const gh = page.locator('h2[id^="g-gallery:"]');
+  await expect(gh).toHaveText(/^Hình ảnh: /);
+  await expect(gh).not.toContainText('thực tế');
 });
 
 test('bấm nút Gọi được đếm vào /api/events; trang tuyến vùng và bài viết hiển thị', async ({ page }) => {
