@@ -14,7 +14,7 @@ async function bundle() {
 export const ADMIN_PW = 'admin-test-password-123';
 export const STAFF_PW = 'staff-test-password-456';
 
-export async function makeWorker(opts: { vars?: Record<string, string>; turnstile?: 'pass' | 'fail' | 'down'; webhook?: 'ok' | 'fail'; dbFail?: boolean } = {}) {
+export async function makeWorker(opts: { vars?: Record<string, string>; turnstile?: 'pass' | 'fail' | 'down'; webhook?: 'ok' | 'fail'; dbFail?: boolean; feeds?: Record<string, string> } = {}) {
   const users = JSON.stringify([
     { u: 'admin', h: await pbkdf2Hash(ADMIN_PW, 1000), role: 'admin' },
     { u: 'staff', h: await pbkdf2Hash(STAFF_PW, 1000), role: 'staff' },
@@ -45,6 +45,7 @@ export async function makeWorker(opts: { vars?: Record<string, string>; turnstil
         return Response.json({ success: (opts.turnstile ?? 'pass') === 'pass' });
       }
       if (req.url.includes('api.resend.com') || req.url.includes('api.telegram.org')) return Response.json({ id: 'x', ok: true });
+      if (opts.feeds && req.url in opts.feeds) return new Response(opts.feeds[req.url], { headers: { 'Content-Type': 'application/atom+xml' } });
       if (req.url.includes('hooks.example.test')) return new Response('', { status: opts.webhook === 'fail' ? 500 : 200 });
       return new Response('blocked', { status: 599 });
     },

@@ -24,6 +24,8 @@
   "env": {
     "staging": {
       "name": "phuongnam-website-staging",
+      // Quét tin cần xe: 6, 8, 10, 12, 14, 16, 18, 20, 22 giờ VN (= 23, 1, 3, ..., 15 giờ UTC). Miễn phí (gói Free cho 5 lịch/tài khoản).
+      "triggers": { "crons": ["0 1,3,5,7,9,11,13,15,23 * * *"] },
       "vars": { "ENVIRONMENT": "staging", "ALLOW_NO_TURNSTILE": "false", "PRIVACY_NOTICE_VERSION": "draft-2026-12-06" },
       "d1_databases": [
         { "binding": "DB", "database_name": "phuongnam-leads-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
@@ -31,6 +33,8 @@
     },
     "production": {
       "name": "phuongnam-website-production",
+      // Quét tin cần xe: 6, 8, 10, 12, 14, 16, 18, 20, 22 giờ VN (= 23, 1, 3, ..., 15 giờ UTC). Miễn phí (gói Free cho 5 lịch/tài khoản).
+      "triggers": { "crons": ["0 1,3,5,7,9,11,13,15,23 * * *"] },
       "vars": { "ENVIRONMENT": "production", "ALLOW_NO_TURNSTILE": "false", "PRIVACY_NOTICE_VERSION": "REPLACE_WHEN_APPROVED" },
       "d1_databases": [
         { "binding": "DB", "database_name": "phuongnam-leads-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }

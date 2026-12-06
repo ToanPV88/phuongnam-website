@@ -90,12 +90,13 @@ jobs:
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ADMIN_URL: ${{ steps.url.outputs.site }}/admin/
         run: |
           existing=$(npx wrangler secret list --env staging --format json 2>/dev/null || echo '[]')
           ADMIN_USERS="$(node scripts/ci-admin-users.mjs)" EXISTING="$existing" node -e "
             const ex = JSON.parse(process.env.EXISTING || '[]').map(s => s.name);
             const rnd = () => require('crypto').randomBytes(32).toString('base64url');
-            const out = { ADMIN_USERS: process.env.ADMIN_USERS, TURNSTILE_SECRET_KEY: process.env.TS_SECRET };
+            const out = { ADMIN_USERS: process.env.ADMIN_USERS, TURNSTILE_SECRET_KEY: process.env.TS_SECRET, ADMIN_URL: process.env.ADMIN_URL };
             if (!ex.includes('SESSION_SECRET')) out.SESSION_SECRET = rnd();
             if (!ex.includes('RATE_LIMIT_SALT')) out.RATE_LIMIT_SALT = rnd();
             // Kênh báo lead mới (tùy chọn): chỉ đẩy khi đã có secret trên GitHub

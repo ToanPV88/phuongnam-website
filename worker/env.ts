@@ -24,4 +24,6 @@ export interface Env {
   /** Telegram bot (miễn phí, báo tức thì trên điện thoại) */
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  /** URL trang quản trị, để gắn link trong tin Telegram từ lịch quét (không có request nên không biết origin) */
+  ADMIN_URL?: string;
 }

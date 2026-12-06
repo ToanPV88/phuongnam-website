@@ -1,0 +1,81 @@
+name: Khách tiềm năng hàng tuần
+# Mỗi sáng thứ Hai ~6:00 giờ VN (GitHub có thể chạy trễ 5–30 phút). Chạy tay: Actions → chọn workflow này → Run workflow.
+# Nguồn: dữ liệu mở OpenStreetMap qua bản trích Việt Nam của Geofabrik (miễn phí, giấy phép ODbL).
+# Ghi vào D1 staging (nơi đang có trang quản trị). Báo tóm tắt qua Telegram nếu đã có TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID.
+on:
+  schedule:
+    - cron: '0 23 * * 0' # 23:00 UTC Chủ nhật = 6:00 sáng thứ Hai giờ VN
+  workflow_dispatch:
+concurrency:
+  group: prospects-weekly
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_NAME: phuongnam-leads-staging
+      WORKER_NAME: phuongnam-website-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cài osmium
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+
+      - name: Tải dữ liệu OpenStreetMap Việt Nam (Geofabrik)
+        run: |
+          mkdir -p /tmp/osm && cd /tmp/osm
+          curl -fsSL --retry 3 -A "PhuongNamProspects/1.0 (weekly; GitHub Actions)" -o vn.pbf https://download.geofabrik.de/asia/vietnam-latest.osm.pbf
+          ls -lh vn.pbf
+
+      - name: Lọc doanh nghiệp và ranh giới tỉnh
+        run: |
+          cd /tmp/osm
+          osmium tags-filter vn.pbf \
+            nwr/office=company nwr/man_made=works nwr/industrial nwr/building=warehouse,industrial \
+            nwr/shop=wholesale,furniture,kitchen,bed,interior_decoration,appliance,houseware,machinery,agrarian,trade,hardware,doityourself \
+            nwr/craft=carpenter,cabinet_maker,metal_construction,machinist \
+            -o pois.pbf --overwrite
+          osmium export pois.pbf -f geojsonseq --geometry-types=point,polygon -a type,id -o pois.geojsonseq --overwrite
+          osmium tags-filter vn.pbf r/admin_level=4 -o adm.pbf --overwrite
+          osmium export adm.pbf -f geojsonseq --geometry-types=polygon -o bounds.geojsonseq --overwrite
+          wc -l pois.geojsonseq bounds.geojsonseq
+
+      - name: Chấm điểm, tạo SQL
+        run: |
+          npx esbuild scripts/prospects/build.ts --bundle --platform=node --format=esm --outfile=/tmp/osm/build.mjs --log-level=warning
+          node /tmp/osm/build.mjs /tmp/osm/pois.geojsonseq /tmp/osm/bounds.geojsonseq /tmp/osm/prospects.sql /tmp/osm/summary.json
+          cat /tmp/osm/summary.json
+
+      - name: Nạp vào D1 staging
+        run: |
+          id=$(npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=l.find(x=>x.name===process.env.D1_NAME);process.stdout.write(d?d.uuid:'')")
+          if [ -z "$id" ]; then echo "::error::Chưa có D1 staging. Chạy workflow Deploy staging trước."; exit 1; fi
+          sed -i "s/REPLACE_WITH_STAGING_D1_ID/$id/" wrangler.jsonc
+          npx wrangler d1 migrations apply "$D1_NAME" --remote --env staging
+          npx wrangler d1 execute "$D1_NAME" --remote --env staging --file /tmp/osm/prospects.sql --yes
+
+      - name: Báo Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Chưa có secrets Telegram, bỏ qua."; exit 0; fi
+          found=$(npx wrangler d1 execute "$D1_NAME" --remote --env staging --json --command "SELECT found FROM scan_runs WHERE kind='prospects' ORDER BY id DESC LIMIT 1" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(String(r[0]?.results?.[0]?.found ?? 0))")
+          sub=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).result?.subdomain||'')" || true)
+          FOUND="$found" ADMIN="${sub:+https://$WORKER_NAME.$sub.workers.dev/admin/}" node -e "
+            const s = JSON.parse(require('fs').readFileSync('/tmp/osm/summary.json', 'utf8'));
+            const top = s.top.map((t, i) => (i + 1) + '. ' + t.name + ' (' + t.score + ' điểm)').join('\n');
+            const text = '📋 Khách tiềm năng tuần này: ' + process.env.FOUND + ' doanh nghiệp mới (tổng ' + s.total + ' đạt điểm).\n\nĐiểm cao nhất:\n' + top + '\n\nXem và lấy tin chào hàng soạn sẵn: ' + (process.env.ADMIN || 'trang quản trị') + ' → Khách tiềm năng';
+            require('fs').writeFileSync('/tmp/osm/msg.json', JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }));
+          "
+          curl -sf -X POST -H 'Content-Type: application/json' --data @/tmp/osm/msg.json "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" > /dev/null && echo "Đã gửi Telegram"

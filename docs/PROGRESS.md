@@ -71,3 +71,10 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Còn chờ: giờ làm việc, tên miền, duyệt chính sách bảo mật, secrets Resend/Telegram, ID GA4/Pixel/Zalo (xem INPUT_REQUIRED).
 - 06/12/2026: giờ làm việc 6:00 – 22:00 lên site. Báo lead qua Zalo cần OA xác thực + gói Tăng trưởng (2,5 triệu/năm) → chờ chủ DN quyết định.
 - 06/12/2026: lấp ảnh trống bằng 10 ảnh có sẵn (2 dịch vụ mới, 10 trang tuyến, bộ ảnh 7 dịch vụ); tiêu đề bộ ảnh minh họa bỏ chữ 'thực tế'. Prompt Gemini cho ảnh riêng: docs/PROMPTS-ANH-GEMINI.md.
+
+## 06/12/2026 – Tìm khách tự động (xem docs/TIM-KHACH.md)
+- (1) **Khách tiềm năng**: GitHub Actions `prospects-weekly.yml` sáng thứ Hai ~6:00 VN tải bản trích OpenStreetMap Việt Nam (Geofabrik), lọc doanh nghiệp có liên hệ công khai, gán tỉnh theo ranh giới, chấm điểm (`src/lib/prospecting.ts`), nạp D1 staging, tóm tắt Telegram. Bỏ công ty vận tải. Nhập CSV danh sách riêng trong quản trị.
+- (2) **Tin cần xe**: Cron Trigger Worker 6–22h VN, 2 tiếng/lần, đọc RSS (Google Alerts), chấm điểm ý cần xe + tuyến, báo Telegram tin đúng tuyến, giữ 60 ngày. Ô "Dán tin" cho tin từ nhóm Facebook/Zalo (không quét tự động được: API nhóm đã bị Meta tắt, cào vi phạm điều khoản).
+- (3) **Tin soạn sẵn** (`src/lib/outreach.ts`): gọi/Zalo/email cho doanh nghiệp, bình luận/nhắn riêng cho tin cần xe; có câu từ chối, nhắc khung giờ Nghị định 91/2020. Không có nút gửi. "Không liên hệ nữa" xóa SĐT/email, không nạp lại.
+- Migration `0003_prospecting.sql`. Test: unit + integration (quét RSS giả, cron, dán tin, CSV, không liên hệ) pass.
+- Chưa chạy thật lần quét tuần (máy Claude không tải được Geofabrik) → chạy tay workflow sau khi merge để kiểm.
