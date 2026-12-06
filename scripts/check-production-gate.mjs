@@ -4,10 +4,11 @@ import { existsSync, readFileSync } from 'node:fs';
 const env = process.env.SITE_ENV || 'local';
 if (env !== 'production') process.exit(0);
 
+const cfg = process.env.COMPANY_CONFIG || 'config/company.json';
 const problems = [];
-if (!existsSync('config/company.json')) problems.push('Thiếu config/company.json (đang dùng dữ liệu demo).');
+if (!existsSync(cfg)) problems.push(`Thiếu ${cfg} (đang dùng dữ liệu demo).`);
 else {
-  const c = JSON.parse(readFileSync('config/company.json', 'utf8'));
+  const c = JSON.parse(readFileSync(cfg, 'utf8'));
   if (c.demo !== false) problems.push('company.json vẫn đánh dấu demo.');
   for (const k of ['brand', 'legalName', 'domain', 'address', 'hours']) if (!c[k]) problems.push(`Thiếu ${k}.`);
   if (!c.phone && !c.zalo) problems.push('Cần ít nhất một kênh liên hệ thật (phone hoặc zalo).');
