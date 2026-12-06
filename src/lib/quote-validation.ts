@@ -62,14 +62,18 @@ function oneOf(v: unknown, allowed: readonly string[] | Record<string, string>, 
 
 export function validateQuote(body: Record<string, unknown>, now = new Date()) {
   const errors: FieldErrors = {};
-  const pickup = clean(body.pickup, 200);
-  const dropoff = clean(body.dropoff, 200);
-  if (pickup.length < 2) errors.pickup = 'Vui lòng nhập điểm lấy hàng';
-  else if (pickup.length > 200) errors.pickup = 'Tối đa 200 ký tự';
-  if (dropoff.length < 2) errors.dropoff = 'Vui lòng nhập điểm giao hàng';
-  else if (dropoff.length > 200) errors.dropoff = 'Tối đa 200 ký tự';
-  if (!errors.pickup && !errors.dropoff && pickup.toLowerCase() === dropoff.toLowerCase())
-    errors.dropoff = 'Điểm giao trùng điểm lấy, vui lòng kiểm tra lại';
+  // Form chọn tỉnh/thành + địa chỉ chi tiết (không bắt buộc); ghép thành "chi tiết, tỉnh". Cho phép chở trong cùng một tỉnh.
+  const place = (main: unknown, detail: unknown) => {
+    const m = clean(main, 200);
+    const d = clean(detail, 150);
+    if (!d) return m;
+    if (!m || d.toLowerCase().includes(m.toLowerCase())) return d;
+    return `${d}, ${m}`;
+  };
+  const pickup = place(body.pickup, body.pickup_detail);
+  const dropoff = place(body.dropoff, body.dropoff_detail);
+  if (clean(body.pickup, 200).length < 2) errors.pickup = 'Vui lòng chọn tỉnh/thành lấy hàng';
+  if (clean(body.dropoff, 200).length < 2) errors.dropoff = 'Vui lòng chọn tỉnh/thành giao hàng';
 
   const cargo_type = oneOf(body.cargo_type, CARGO_TYPES, '');
   if (!cargo_type || cargo_type === 'invalid') errors.cargo_type = 'Vui lòng chọn loại hàng';

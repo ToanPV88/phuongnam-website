@@ -29,10 +29,16 @@ function setup(form: HTMLFormElement) {
   form.querySelector<HTMLInputElement>('input[name=pickup_date]')?.setAttribute('min', today);
   // Điền sẵn từ ?from=&to= (link từ quảng cáo/trang khác), chỉ khi ô đang trống.
   const qp = new URLSearchParams(location.search);
+  // Khớp tên tỉnh (kể cả tên cũ ghi trong ngoặc); không khớp thì đưa vào ô địa chỉ chi tiết.
+  const norm = (x: string) => x.normalize('NFC').toLowerCase().replace(/^(tp\.?|thành phố|tỉnh)\s*/, '').trim();
   for (const [param, name] of [['from', 'pickup'], ['to', 'dropoff']] as const) {
-    const v = qp.get(param);
-    const input = form.querySelector<HTMLInputElement>(`input[name=${name}]`);
-    if (v && input && !input.value) input.value = v.slice(0, 200);
+    const v = qp.get(param)?.slice(0, 150);
+    const sel = form.querySelector<HTMLSelectElement>(`select[name=${name}]`);
+    const detail = form.querySelector<HTMLInputElement>(`input[name=${name}_detail]`);
+    if (!v || !sel || sel.value) continue;
+    const opt = [...sel.options].find((o) => o.value && (norm(o.value) === norm(v) || norm(o.text).includes(norm(v))));
+    if (opt) sel.value = opt.value;
+    else if (detail && !detail.value) detail.value = v;
   }
 
   const start = async () => {

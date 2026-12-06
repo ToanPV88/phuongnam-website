@@ -212,3 +212,4 @@ a.card{display:block;text-decoration:none;color:var(--blue-ink)}
 .prose table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}.prose th,.prose td{border:1px solid var(--line);padding:9px 10px;text-align:left}.prose th{background:var(--bg)}
 .prose hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 .simple td{overflow-wrap:anywhere}.simple tbody th{white-space:nowrap;width:1%}
+.field input.detail{margin-top:6px;min-height:42px;font-size:15px}

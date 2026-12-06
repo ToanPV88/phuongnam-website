@@ -6,20 +6,36 @@ interface Props { id: string; compact?: boolean; title?: string; pickup?: string
 const { id, compact = false, title = 'Nhận báo giá vận chuyển', pickup = '', dropoff = '', headingLevel = 'h2' } = Astro.props;
 const H = headingLevel;
 const f = (n: string) => `${id}-${n}`;
-const names = [...new Set(locations.flatMap((l) => [l.current_name, ...l.aliases]))].sort((a, b) => a.localeCompare(b, 'vi'));
+// Chọn tỉnh/thành (34 tỉnh mới) theo miền, kèm tên tỉnh cũ đã sáp nhập để khách dễ tìm; địa chỉ chi tiết nhập riêng.
+const groups = [['Nam', 'Miền Nam'], ['Trung', 'Miền Trung'], ['Bắc', 'Miền Bắc']].map(([r, label]) => ({
+  label,
+  items: locations.filter((l) => l.region === r)
+    .sort((a, b) => (a.stable_id === 'ho-chi-minh' ? -1 : b.stable_id === 'ho-chi-minh' ? 1 : a.current_name.localeCompare(b.current_name, 'vi')))
+    .map((l) => {
+      const old = l.merged_from.filter((m) => m !== l.current_name && !l.current_name.includes(m));
+      return { value: l.current_name, text: old.length ? `${l.current_name} (gồm ${old.join(', ')} cũ)` : l.current_name };
+    }),
+}));
 ---
 <form class="qform" data-quote-form id={id} novalidate>
   <H>{title}</H>
   <p class="sub">Chỉ cần 4 thông tin. Chưa biết khối lượng chính xác cũng được, nhân viên sẽ hỏi thêm khi gọi lại.</p>
   <div class="row2">
-    <div class="field"><label for={f('pickup')}>Điểm lấy hàng <span class="req" aria-hidden="true">*</span></label>
-      <input id={f('pickup')} name="pickup" required maxlength="200" autocomplete="off" list={f('locs')} placeholder="VD: KCN Tân Tạo, TP.HCM" value={pickup} aria-describedby={f('pickup-err')} />
+    <div class="field"><label for={f('pickup')}>Lấy hàng tại <span class="req" aria-hidden="true">*</span></label>
+      <select id={f('pickup')} name="pickup" required aria-describedby={f('pickup-err')}>
+        <option value="">Chọn tỉnh/thành</option>
+        {groups.map((g) => <optgroup label={g.label}>{g.items.map((o) => <option value={o.value} selected={o.value === pickup}>{o.text}</option>)}</optgroup>)}
+      </select>
+      <input class="detail" id={f('pickup_detail')} name="pickup_detail" maxlength="150" autocomplete="off" placeholder="Quận/phường, số nhà (nếu có)" aria-label="Địa chỉ chi tiết lấy hàng tại: quận/huyện, phường/xã, số nhà" />
       <span class="err" id={f('pickup-err')} aria-live="polite"></span></div>
-    <div class="field"><label for={f('dropoff')}>Điểm giao hàng <span class="req" aria-hidden="true">*</span></label>
-      <input id={f('dropoff')} name="dropoff" required maxlength="200" autocomplete="off" list={f('locs')} placeholder="VD: Long Biên, Hà Nội" value={dropoff} aria-describedby={f('dropoff-err')} />
+    <div class="field"><label for={f('dropoff')}>Giao hàng đến <span class="req" aria-hidden="true">*</span></label>
+      <select id={f('dropoff')} name="dropoff" required aria-describedby={f('dropoff-err')}>
+        <option value="">Chọn tỉnh/thành</option>
+        {groups.map((g) => <optgroup label={g.label}>{g.items.map((o) => <option value={o.value} selected={o.value === dropoff}>{o.text}</option>)}</optgroup>)}
+      </select>
+      <input class="detail" id={f('dropoff_detail')} name="dropoff_detail" maxlength="150" autocomplete="off" placeholder="Quận/phường, số nhà (nếu có)" aria-label="Địa chỉ chi tiết giao hàng đến: quận/huyện, phường/xã, số nhà" />
       <span class="err" id={f('dropoff-err')} aria-live="polite"></span></div>
   </div>
-  <datalist id={f('locs')}>{names.map((n) => <option value={n} />)}</datalist>
   <div class="field" style="margin-top:12px"><label for={f('cargo_type')}>Loại hàng <span class="req" aria-hidden="true">*</span></label>
     <select id={f('cargo_type')} name="cargo_type" required aria-describedby={f('cargo_type-err')}>
       <option value="">Chọn loại hàng</option>
