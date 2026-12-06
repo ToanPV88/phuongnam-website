@@ -31,7 +31,12 @@
     },
     "production": {
       "name": "phuongnam-website-production",
-      "vars": { "ENVIRONMENT": "production", "ALLOW_NO_TURNSTILE": "false", "PRIVACY_NOTICE_VERSION": "REPLACE_WHEN_APPROVED" },
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "vantaiphuongnam.com", "custom_domain": true },
+        { "pattern": "www.vantaiphuongnam.com", "custom_domain": true }
+      ],
+      "vars": { "ENVIRONMENT": "production", "ALLOW_NO_TURNSTILE": "false", "QUOTE_RATE_LIMIT": "5", "PRIVACY_NOTICE_VERSION": "REPLACE_WHEN_APPROVED" },
       "d1_databases": [
         { "binding": "DB", "database_name": "phuongnam-leads-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }
       ]

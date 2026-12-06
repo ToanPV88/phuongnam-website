@@ -40,11 +40,24 @@ Vai trò `admin`: xem, sửa, xuất CSV, xóa. Vai trò `staff`: xem, sửa, nh
 7. Khuyến nghị bật **Cloudflare Access** cho toàn bộ staging và cho `/admin/*` ở production; khi đó đặt `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ACCESS_ADMIN_EMAILS` (Worker tự kiểm JWT: chữ ký, issuer, audience, hạn).
 8. Kiểm tra: `/api/health`, gửi form thử, xem lead trong `/admin/`, `node scripts/seo-crawl.mjs https://<staging-url>`.
 
-## 4. Production (chỉ khi chủ doanh nghiệp duyệt)
-- Điều kiện: `config/company.json` đầy đủ, `privacy.approved=true`, domain, Turnstile, secrets, D1 production riêng. `npm run build` với `SITE_ENV=production` sẽ **dừng** nếu còn thiếu (script `scripts/check-production-gate.mjs`).
-- Trước migration: `npx wrangler d1 export phuongnam-leads-production --remote --output backup-YYYYMMDD.sql --env production` (lưu nơi an toàn, không commit).
-- Deploy: `SITE_ENV=production SITE_URL=https://<domain> PUBLIC_TURNSTILE_SITE_KEY=... PUBLIC_GA4_ID=... npm run build && npx wrangler deploy --env production`.
-- Sau deploy: HTTPS, canonical, `robots.txt` cho phép index, `sitemap.xml` đúng domain, form + admin, GA4 Realtime. Gửi 1 lead có ghi chú "TEST" rồi xóa trong admin.
+## 4. Production: vantaiphuongnam.com (chỉ khi chủ doanh nghiệp duyệt)
+Tên miền mua trên Cloudflare (cùng tài khoản) ngày 06/12/2026. Deploy bằng workflow **Deploy production** (chạy tay, gõ `PRODUCTION`).
+
+**Chuẩn bị một lần:**
+1. Thêm quyền cho token hiện có (Cloudflare → My Profile → API Tokens → token đang dùng → Edit). Giá trị token không đổi:
+   - Account · Turnstile · Edit
+   - Zone · Workers Routes · Edit
+   - Zone · DNS · Edit
+   - Zone · Zone · Read
+   - Zone Resources: Include → Specific zone → vantaiphuongnam.com
+2. GitHub Secret `PROD_ADMIN_PASSWORD` (≥ 12 ký tự, khác mật khẩu staging).
+3. `config/company.json`: `privacy.approved=true`, `retentionMonths`, `version` (chủ DN duyệt). Gate chặn build nếu thiếu.
+4. Chuyển www về tên miền chính: Cloudflare → vantaiphuongnam.com → Rules → Redirect Rules → Create from template "Redirect from WWW to Root" → 301 → Deploy.
+
+**Workflow tự làm:** kiểm tra gate → tạo/lấy D1 `phuongnam-leads-production` → tạo/lấy Turnstile widget `phuongnam-production` → migration → build (index được, canonical/sitemap theo https://vantaiphuongnam.com) → deploy kèm Custom Domain cho `vantaiphuongnam.com` và `www` (Cloudflare tự tạo DNS + SSL) → đặt secrets → smoke test (không gửi lead).
+
+**Sau deploy:** gửi 1 yêu cầu báo giá ghi "TEST" từ điện thoại, xem trong `/admin/` và Telegram, rồi xóa. Thêm site vào Google Search Console (Variable `PUBLIC_GSC_VERIFICATION` hoặc xác minh DNS) và gửi sitemap.
+- Sao lưu: D1 Time Travel (khôi phục theo thời điểm, gói miễn phí giữ 7 ngày): `npx wrangler d1 time-travel restore phuongnam-leads-production --timestamp=<ISO> --env production`. Không commit file export (chứa dữ liệu khách).
 - Rollback code: `npx wrangler rollback --env production`. Không rollback migration làm mất dữ liệu.
 
 ## 5. Vận hành hằng ngày

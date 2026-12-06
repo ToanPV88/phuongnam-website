@@ -12,7 +12,7 @@ else {
   for (const k of ['brand', 'legalName', 'domain', 'address', 'hours']) if (!c[k]) problems.push(`Thiếu ${k}.`);
   if (!c.phone && !c.zalo) problems.push('Cần ít nhất một kênh liên hệ thật (phone hoặc zalo).');
   if (!c.privacy?.approved) problems.push('Chính sách dữ liệu chưa được chủ doanh nghiệp duyệt (privacy.approved).');
-  if (/DEMO|\[Chờ/i.test(JSON.stringify(c))) problems.push('Còn chuỗi DEMO/[Chờ ...] trong company.json.');
+  if (/DEMO|\[Chờ/i.test(JSON.stringify({ ...c, demo: undefined }))) problems.push('Còn chuỗi DEMO/[Chờ ...] trong company.json.');
 }
 if (!process.env.SITE_URL?.startsWith('https://')) problems.push('Thiếu SITE_URL https cho production.');
 if (process.env.SHOW_DRAFTS === 'true') problems.push('SHOW_DRAFTS không được bật ở production.');
