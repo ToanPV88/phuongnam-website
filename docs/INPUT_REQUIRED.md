@@ -1,6 +1,6 @@
 # Thông tin cần chủ doanh nghiệp cung cấp / xác nhận
 
-> Cập nhật: 06/12/2026 (theo phiếu khảo sát chủ DN gửi ngày 06/12/2026). Thông tin thật đã nằm trong `config/company.json` (`demo: false`). **Build production vẫn bị chặn** (`scripts/check-production-gate.mjs`) cho đến khi điền đủ giờ làm việc, tên miền và duyệt chính sách bảo mật.
+> Cập nhật: 06/12/2026 (theo phiếu khảo sát chủ DN gửi ngày 06/12/2026). Thông tin thật đã nằm trong `config/company.json` (`demo: false`). **Build production vẫn bị chặn** (`scripts/check-production-gate.mjs`) cho đến khi có tên miền và chính sách bảo mật được duyệt.
 
 ## A. Bắt buộc trước khi chạy thật (production)
 
@@ -13,7 +13,7 @@
 | A5 | Số Zalo nhận tin khách | `zalo` | ✅ 0963347227 |
 | A6 | Email liên hệ | `email` | ✅ Vantaiphuongnam227@gmail.com |
 | A7a | Địa chỉ | `address` | ✅ 03 Đường Huỳnh Thị Hai, P. Trung Mỹ Tây, TP. Hồ Chí Minh |
-| A7b | **Giờ làm việc / giờ nhận điện thoại** | `hours` | ⏳ Chờ |
+| A7b | Giờ làm việc | `hours` | ✅ 6:00 – 22:00 (06/12/2026; chưa rõ có làm Chủ nhật/lễ không) |
 | A8 | Duyệt chính sách bảo mật: thời hạn lưu dữ liệu (đề xuất 24 tháng), xác nhận người chịu trách nhiệm (đang để tên công ty) và email nhận yêu cầu xóa dữ liệu (đang để email công ty) | `privacy.*`, `approved: true` | ⏳ Chờ duyệt bản nháp `/chinh-sach-bao-mat/` |
 | A9 | Duyệt điều kiện dịch vụ (`/dieu-kien-dich-vu/`) | sửa trực tiếp trang | ⏳ Chờ |
 | A10 | Cloudflare + GitHub Secrets cho "Deploy staging" | `docs/RUNBOOK.md` §3 | ✅ Staging chạy từ 05/12/2026 |
@@ -25,7 +25,7 @@
 |---|---|---|---|
 | B-N1 | Email báo lead: tạo tài khoản Resend miễn phí bằng Vantaiphuongnam227@gmail.com, tạo API key | GitHub → Settings → Secrets → Actions: `RESEND_API_KEY`, `NOTIFY_EMAIL_TO` = email đã đăng ký Resend | ⏳ Chờ |
 | B-N2 | Hoặc/và Telegram: tạo bot bằng @BotFather, lấy chat id | Secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | ⏳ Chờ |
-| B-N3 | Zalo OA (báo tin qua Zalo cần OA được duyệt, chưa có API tức thời miễn phí) | Sau khi có OA | ⏳ Để sau |
+| B-N3 | Báo lead qua Zalo: cần Zalo OA doanh nghiệp đã xác thực + gói Tăng trưởng (2.500.000đ/năm, giá zalo.solutions/oa/pricing xem 06/12/2026) mới mở OpenAPI. Chủ DN quyết định có mua không; miễn phí thì dùng Telegram/email | — | ⏳ Chờ quyết định |
 | B-M1 | Google Analytics 4: Measurement ID `G-…` | GitHub → Settings → Variables → Actions: `PUBLIC_GA4_ID` | ⏳ Chờ |
 | B-M2 | Facebook Pixel ID (số) | Variable `PUBLIC_FB_PIXEL_ID` | ⏳ Chờ |
 | B-M3 | Zalo OA ID (để hiện khung chat Zalo) | Variable `PUBLIC_ZALO_OA_ID` | ⏳ Chờ |
