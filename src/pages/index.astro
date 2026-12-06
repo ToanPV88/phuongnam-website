@@ -14,11 +14,17 @@ const services = await getVisibleServices();
 const routes = await getVisibleRoutes();
 const heroBg = photosFor('hero')[0];
 const posts = (await getVisiblePosts()).slice(0, 3);
+const hoursShort = company.hours ? company.hours.replace(/\s/g, '') : '';
 const trust = [
-  ['M12 2 3 7v10l9 5 9-5V7z', 'Nhận hàng tận nơi', 'Tại kho, xưởng hoặc cửa hàng của bạn'],
-  ['M4 4h16v4H4zm0 6h16v10H4z', 'Báo giá rõ ràng', 'Ghi rõ đã gồm gì, phụ phí nào có thể phát sinh'],
-  ['M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10a9 9 0 0 1 18 0z', 'Một người phụ trách', 'Liên lạc một đầu số cho cả chuyến hàng'],
-  ['M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z', 'Theo dõi đến khi giao', 'Báo ngay cho bạn khi có thay đổi'],
+  ['M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z', 'Có MST, hóa đơn VAT, hợp đồng', company.taxId ? `Doanh nghiệp đăng ký, MST ${company.taxId}` : 'Doanh nghiệp đăng ký kinh doanh'],
+  ['M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z', hoursShort ? `Nghe máy ${hoursShort.replace('–', ' – ')}` : 'Nghe máy cả buổi tối', 'Gọi hoặc nhắn Zalo cả sáng sớm và buổi tối'],
+  ['M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z', 'Chạy hai chiều Nam ⇄ Bắc', 'TP.HCM ⇄ Hà Nội, Hưng Yên, Phú Thọ, có hàng chiều về là nhận'],
+  ['M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9 1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z', 'Lấy tận xưởng trong TP.HCM', 'Nhận tại kho, xưởng, cửa hàng rồi đưa đi tỉnh, một đầu mối'],
+];
+const hardCargo = [
+  ['Máy móc, thiết bị nặng', 'Hỏi trước kích thước, trọng lượng và điểm móc cẩu; kê, chèn và chằng buộc cố định để máy không xê dịch trên đường.', '/dich-vu/van-chuyen-may-moc/'],
+  ['Nội thất dễ trầy, dễ vỡ', 'Bọc lót mặt kính, cạnh gỗ; xếp đứng hoặc nằm đúng chiều; không chồng hàng nặng lên trên.', '/dich-vu/van-chuyen-hang-lien-tinh/'],
+  ['Đồ gia dụng cồng kềnh', 'Tính thể tích thật của kiện để chọn xe vừa, không trả tiền cho khoảng trống thừa; có thể đi ghép nếu hàng ít.', '/dich-vu/van-chuyen-hang-ghep/'],
 ];
 const faq = [
   { q: 'Ai chịu trách nhiệm hàng của tôi trên đường đi?', a: 'Chúng tôi. Sau khi hai bên xác nhận chuyến, chúng tôi nhận hàng, vận chuyển và chịu trách nhiệm đến khi giao xong theo điều kiện đã thống nhất trong báo giá hoặc hợp đồng.' },
@@ -28,32 +34,32 @@ const faq = [
   { q: 'Gửi yêu cầu xong đã là đặt xe chưa?', a: 'Chưa. Gửi yêu cầu chỉ để nhận báo giá. Chuyến hàng chỉ được xác nhận sau khi hai bên thống nhất giá và điều kiện.' },
 ];
 ---
-<Base title="Vận chuyển hàng hóa liên tỉnh – nhận tận nơi, báo giá rõ" description="Vận chuyển hàng hóa liên tỉnh bằng xe tải cho doanh nghiệp: nhận hàng tận nơi, báo giá rõ điều kiện, theo dõi chuyến đến khi giao xong." path="/">
+<Base title="Chở máy móc, nội thất TP.HCM đi Hà Nội, miền Trung, miền Tây" description="Chuyên chở máy móc, nội thất, gia dụng và hàng khô tuyến TP.HCM ⇄ Hà Nội, Hưng Yên, Phú Thọ, miền Trung, miền Tây. Có hóa đơn VAT, hợp đồng, nghe máy 6:00–22:00." path="/">
   <section class="hero hero-home">
     {heroBg && <Picture class="hero-bg" src={heroBg.src} alt="" widths={[800, 1400, 2000]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />}
     <div class="hero-overlay" aria-hidden="true"></div>
     <div class="speed-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow"><TruckMark size={28} /> Vận tải hàng hóa liên tỉnh cho doanh nghiệp</p>
-        <h1>Hàng đi tỉnh, <span class="hl">giao tận nơi</span> — báo giá rõ ràng ngay từ đầu</h1>
-        <p class="lead">Gửi yêu cầu, chúng tôi báo giá rõ ràng, bố trí xe phù hợp với lô hàng và chịu trách nhiệm chuyến hàng từ lúc nhận đến khi giao xong.</p>
+        <p class="eyebrow"><TruckMark size={28} /> Công ty vận tải có MST · Hóa đơn VAT · Hợp đồng</p>
+        <h1>Chuyên chở <span class="hl">máy móc, nội thất</span> và hàng khô TP.HCM ⇄ Hà Nội, miền Trung, miền Tây</h1>
+        <p class="lead">Lấy hàng tận xưởng, chằng buộc đúng cách cho hàng nặng và dễ trầy, báo giá rõ điều kiện trước khi nhận, và chịu trách nhiệm chuyến hàng đến khi giao xong.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary btn-lg" href="#bao-gia-nhanh" data-cta="hero_quote">Nhận báo giá ngay <span aria-hidden="true">→</span></a>
           {telHref && <a class="btn btn-ghost btn-lg" href={telHref} data-cta="hero_call">Gọi {company.phoneDisplay || company.phone}</a>}
           {zaloHref && <a class="btn btn-ghost btn-lg" href={zaloHref} data-cta="hero_zalo" target="_blank" rel="noopener">Nhắn Zalo</a>}
         </div>
         <ul class="hero-points">
-          <li>Một người phụ trách chuyến hàng của bạn từ lúc nhận đến khi giao</li>
-          <li>Báo giá rõ điều kiện và phụ phí trước khi nhận hàng</li>
-          <li>Chỉ nhận tuyến và loại hàng chúng tôi chắc chắn chở được</li>
+          <li>Chạy hai chiều Nam ⇄ Bắc, nhận cả hàng chiều về</li>
+          <li>Nguyên chuyến hoặc đi ghép, tư vấn cách nào đỡ tốn hơn cho lô hàng của bạn</li>
+          <li>{company.hours ? `Nghe máy và trả lời Zalo ${company.hours}` : 'Một người phụ trách chuyến hàng từ lúc nhận đến khi giao'}</li>
         </ul>
       </div>
       <div id="bao-gia-nhanh" class="hero-form"><QuoteForm id="hero-form" compact title="Báo giá nhanh" /></div>
     </div>
   </section>
 
-  <section class="trust" aria-label="Cam kết dịch vụ">
+  <section class="trust" aria-label="Lý do chọn chúng tôi">
     <div class="wrap trust-grid">
       {trust.map(([d, t, sub]) => (
         <div class="trust-item"><span class="trust-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg></span><div><strong>{t}</strong><span>{sub}</span></div></div>
@@ -82,6 +88,18 @@ const faq = [
         <p>Danh sách tuyến đang được cập nhật theo các chuyến đã thực hiện. Bạn cần tuyến nào, hãy gửi yêu cầu, chúng tôi sẽ kiểm tra và trả lời rõ có nhận được hay không.</p>
       )}
       <p style="margin-top:16px"><a class="btn btn-outline" href="/tuyen-van-chuyen/">Tra cứu tuyến</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="hang-kho">
+    <div class="wrap">
+      <h2 id="hang-kho">Hàng khó? Chúng tôi quen chở</h2>
+      <p>Phần lớn hàng chúng tôi nhận là máy móc, nội thất, đồ gia dụng và hàng khô. Mỗi loại có cách xếp và chằng buộc riêng:</p>
+      <div class="grid g3">
+        {hardCargo.map(([t, d, href]) => (
+          <article class="card"><h3><a href={href}>{t}</a></h3><p>{d}</p></article>
+        ))}
+      </div>
     </div>
   </section>
 
