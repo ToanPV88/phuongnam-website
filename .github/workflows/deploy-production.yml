@@ -128,10 +128,16 @@ jobs:
         run: |
           for i in $(seq 1 40); do curl -sf "$SITE/api/health" && break; sleep 6; done
           echo
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/")" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/khong-ton-tai/")" = 404
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/admin/leads")" = 401
-          curl -s "$SITE/robots.txt" | grep -q "Allow: /"
-          curl -s "$SITE/sitemap.xml" | grep -q "https://vantaiphuongnam.com/"
+          fail=0
+          chk() { got=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$1"); echo "$1 → $got (cần $2)"; [ "$got" = "$2" ] || fail=1; }
+          chk / 200
+          chk /khong-ton-tai/ 404
+          chk /api/admin/leads 401
+          chk /robots.txt 200
+          chk /sitemap.xml 200
+          curl -s "$SITE/robots.txt" | grep -q "^Allow: /" || { echo "robots.txt chưa cho index"; fail=1; }
+          curl -s "$SITE/sitemap.xml" | grep -q "https://vantaiphuongnam.com/" || { echo "sitemap sai tên miền"; fail=1; }
+          echo "www → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://www.vantaiphuongnam.com/dich-vu/)"
+          [ "$fail" = 0 ] || exit 1
           echo "### Production: $SITE" >> "$GITHUB_STEP_SUMMARY"
           echo "Quản trị: $SITE/admin/ (tài khoản admin, mật khẩu = PROD_ADMIN_PASSWORD)" >> "$GITHUB_STEP_SUMMARY"
