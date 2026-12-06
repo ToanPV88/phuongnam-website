@@ -70,3 +70,4 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Sửa `db:migrate:local`. Test: check 0 lỗi, unit/integration, e2e đều qua.
 - Còn chờ: giờ làm việc, tên miền, duyệt chính sách bảo mật, secrets Resend/Telegram, ID GA4/Pixel/Zalo (xem INPUT_REQUIRED).
 - 06/12/2026: giờ làm việc 6:00 – 22:00 lên site. Báo lead qua Zalo cần OA xác thực + gói Tăng trưởng (2,5 triệu/năm) → chờ chủ DN quyết định.
+- 06/12/2026: lấp ảnh trống bằng 10 ảnh có sẵn (2 dịch vụ mới, 10 trang tuyến, bộ ảnh 7 dịch vụ); tiêu đề bộ ảnh minh họa bỏ chữ 'thực tế'. Prompt Gemini cho ảnh riêng: docs/PROMPTS-ANH-GEMINI.md.
