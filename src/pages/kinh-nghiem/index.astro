@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { Picture } from 'astro:assets';
+import { getVisiblePosts, postPath, fmtDate } from '../../lib/posts';
+import { photoByFile } from '../../lib/photos';
+const posts = await getVisiblePosts();
+---
+<Base title="Kinh nghiệm gửi hàng đi tỉnh" description="Hướng dẫn thực tế khi gửi hàng đi tỉnh: cách tính khối lượng, thể tích, chuẩn bị máy móc, chọn hàng ghép hay nguyên chuyến, ghi địa chỉ theo tên tỉnh mới." path="/kinh-nghiem/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/kinh-nghiem/', 'Kinh nghiệm gửi hàng']]} />
+    <h1>Kinh nghiệm gửi hàng</h1>
+    <p class="content">Những điều nên biết trước khi gửi hàng đi tỉnh, viết từ công việc vận chuyển hằng ngày của chúng tôi.</p>
+  </div></div>
+  <section class="section"><div class="wrap">
+    <div class="grid g3">
+      {posts.map((p) => (
+        <article class="card post-card">
+          {p.data.cover && <figure class="photo" style="aspect-ratio:16 / 9"><Picture src={photoByFile(p.data.cover)} alt="" widths={[480, 800]} sizes="(min-width: 960px) 360px, 100vw" formats={['avif', 'webp']} loading="lazy" /></figure>}
+          <p class="post-meta"><time datetime={p.data.published_at}>{fmtDate(p.data.published_at)}</time></p>
+          <h2 class="h3"><a href={postPath(p.id)}>{p.data.title}</a></h2>
+          <p>{p.data.description}</p>
+          <a class="more" href={postPath(p.id)}>Đọc tiếp →</a>
+        </article>
+      ))}
+    </div>
+  </div></section>
+  <CtaBand />
+</Base>

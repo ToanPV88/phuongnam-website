@@ -4,7 +4,7 @@ import Breadcrumb from '../../../components/Breadcrumb.astro';
 import QuoteForm from '../../../components/QuoteForm.astro';
 import Faq from '../../../components/Faq.astro';
 import PhotoSlot from '../../../components/PhotoSlot.astro';
-import { getVisibleRoutes, routePath, locName, locLabel, locById, isRoutePublishable, abs, company } from '../../../lib/site';
+import { getVisibleRoutes, routePath, locName, locLabel, locById, regionById, isRoutePublishable, abs, company } from '../../../lib/site';
 export async function getStaticPaths() {
   const routes = await getVisibleRoutes();
   return routes.map((r) => ({ params: { from: r.data.origin_id, to: r.data.destination_id }, props: { r, all: routes } }));
@@ -18,11 +18,15 @@ const publishable = isRoutePublishable(d);
 const svcName: Record<string, [string, string]> = {
   'nguyen-chuyen': ['Nguyên chuyến', '/dich-vu/van-chuyen-nguyen-chuyen/'], 'hang-ghep': ['Hàng ghép', '/dich-vu/van-chuyen-hang-ghep/'],
   'may-moc': ['Máy móc, thiết bị', '/dich-vu/van-chuyen-may-moc/'], 'dinh-ky': ['Định kỳ', '/dich-vu/van-chuyen-dinh-ky/'],
+  'hang-gap': ['Hàng gấp', '/dich-vu/van-chuyen-hang-gap/'],
 };
 const related = all.filter((x) => x !== r && (x.data.origin_id === d.origin_id || x.data.destination_id === d.destination_id || x.data.origin_id === d.destination_id)).slice(0, 8);
 const fmtVnd = (n: number) => new Intl.NumberFormat('vi-VN').format(n) + 'đ';
 const aliasFrom = locById.get(d.origin_id)?.aliases ?? [];
 const aliasTo = locById.get(d.destination_id)?.aliases ?? [];
+const regionFrom = regionById.get(d.origin_id);
+const regionTo = regionById.get(d.destination_id);
+const region = regionTo ?? regionFrom;
 const title = `Vận chuyển hàng từ ${from} đi ${to}`;
 const desc = `Vận chuyển hàng hóa ${from} – ${to}${aliasTo.length ? ` (gồm ${aliasTo.slice(0, 2).join(', ')})` : ''}: ${d.service_types.map((s) => svcName[s][0].toLowerCase()).join(', ')}. Điều kiện nhận hàng rõ ràng, báo giá theo lô hàng thực tế.`.slice(0, 158);
 const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: title, serviceType: 'Vận chuyển hàng hóa đường bộ', provider: { '@type': 'Organization', name: company.brand, url: abs('/') }, areaServed: [{ '@type': 'AdministrativeArea', name: from }, { '@type': 'AdministrativeArea', name: to }], url: abs(path) };
@@ -40,11 +44,12 @@ const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: 
       <PhotoSlot name={`route:${d.origin_id}__${d.destination_id}`} hint={`Ảnh chuyến hàng thực tế tuyến ${from} – ${to}`} ratio="16 / 9" class="media-top" sizes="(min-width: 960px) 700px, 100vw" />
       <h2>Phạm vi lấy và giao hàng</h2>
       <table class="simple"><tbody>
-        <tr><th scope="row">Điểm đi</th><td>{locLabel(d.origin_id)}{d.pickup_areas.length > 0 && <><br />Khu vực lấy hàng: {d.pickup_areas.join('; ')}</>}</td></tr>
-        <tr><th scope="row">Điểm đến</th><td>{locLabel(d.destination_id)}{d.delivery_areas.length > 0 && <><br />Khu vực giao hàng: {d.delivery_areas.join('; ')}</>}</td></tr>
+        <tr><th scope="row">Điểm đi</th><td>{regionFrom ? regionFrom.long_name : locLabel(d.origin_id)}{d.pickup_areas.length > 0 && <><br />Khu vực lấy hàng: {d.pickup_areas.join('; ')}</>}</td></tr>
+        <tr><th scope="row">Điểm đến</th><td>{regionTo ? regionTo.long_name : locLabel(d.destination_id)}{d.delivery_areas.length > 0 && <><br />Khu vực giao hàng: {d.delivery_areas.join('; ')}</>}</td></tr>
         {d.transit_optional && <tr><th scope="row">Thời gian tham khảo</th><td>{d.transit_optional.text}<br /><small>Cập nhật {d.transit_optional.updated_at}. Thời gian thực tế phụ thuộc lịch xe và điều kiện giao nhận.</small></td></tr>}
       </tbody></table>
 
+      {region && <><h2>Các tỉnh {region.current_name} (tên mới từ 12/6/2025)</h2><ul class="region-list">{region.provinces.map((id) => <li>{locLabel(id)}</li>)}</ul><p class="privacy-note">Gửi địa chỉ cụ thể (huyện, xã cũ hoặc tên mới đều được), chúng tôi xác nhận lịch xe và báo giá cho đúng điểm.</p></>}
       {d.constraints.length > 0 && <><h2>Giới hạn tải trọng, kích thước</h2><ul class="xlist">{d.constraints.map((x) => <li>{x}</li>)}</ul></>}
       {d.packing_notes.length > 0 && <><h2>Lưu ý đóng gói</h2><ul class="checklist">{d.packing_notes.map((x) => <li>{x}</li>)}</ul></>}
 
@@ -65,7 +70,7 @@ const serviceLd = { '@context': 'https://schema.org', '@type': 'Service', name: 
 
       {d.case_example && <><h2>Chuyến hàng thực tế</h2><p>{d.case_example}</p></>}
       <Faq items={d.faq} title={`Câu hỏi về tuyến ${from} – ${to}`} />
-      {(aliasFrom.length > 0 || aliasTo.length > 0) && <p class="privacy-note">Địa danh theo địa giới hành chính từ 12/6/2025. {aliasFrom.length > 0 && `${from} bao gồm ${aliasFrom.join(', ')}. `}{aliasTo.length > 0 && `${to} bao gồm ${aliasTo.join(', ')}.`}</p>}
+      {!region && (aliasFrom.length > 0 || aliasTo.length > 0) && <p class="privacy-note">Địa danh theo địa giới hành chính từ 12/6/2025. {aliasFrom.length > 0 && `${from} bao gồm ${aliasFrom.join(', ')}. `}{aliasTo.length > 0 && `${to} bao gồm ${aliasTo.join(', ')}.`}</p>}
       {related.length > 0 && <><h2>Tuyến liên quan</h2><p>{related.map((x) => <a class="pill" href={routePath(x.data.origin_id, x.data.destination_id)}>{locName(x.data.origin_id)} → {locName(x.data.destination_id)}</a>)}</p></>}
     </div>
     <aside class="sticky"><QuoteForm id="route-form" title={`Báo giá ${from} → ${to}`} pickup={from} dropoff={to} compact /></aside>

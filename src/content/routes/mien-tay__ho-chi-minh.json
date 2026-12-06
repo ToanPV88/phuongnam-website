@@ -1,0 +1,50 @@
+{
+ "origin_id": "mien-tay",
+ "destination_id": "ho-chi-minh",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep"
+ ],
+ "summary": "Chiều từ các tỉnh miền Tây lên TP. Hồ Chí Minh: lấy hàng tận nơi tại cửa hàng, kho, xưởng ở miền Tây và giao tận nơi trong TP. Hồ Chí Minh. Phù hợp hàng khô, hàng hóa của hộ kinh doanh và doanh nghiệp địa phương.",
+ "pickup_areas": [
+  "Thành phố, thị xã và các huyện cũ của các tỉnh miền Tây: lấy tận nơi",
+  "Điểm lấy hàng ở đường nhỏ: báo trước để chọn xe phù hợp"
+ ],
+ "delivery_areas": [
+  "Giao tận nơi trong TP. Hồ Chí Minh: kho, xưởng, cửa hàng, công trình",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ: xác nhận khi báo giá"
+ ],
+ "constraints": [
+  "Chúng tôi chỉ nhận hàng khô thông thường, máy móc, nội thất; không nhận hàng cần xe lạnh"
+ ],
+ "packing_notes": [
+  "Hàng khô đóng thùng: dán nhãn số kiện, ghi tên người nhận trên từng kiện để giao đủ, đúng.",
+  "Hàng bao, bao tải: buộc chắc miệng bao, xếp gọn để không rơi vãi khi vận chuyển."
+ ],
+ "faq": [
+  {
+   "q": "Có nhận hàng nông sản tươi, hàng đông lạnh không?",
+   "a": "Hiện chúng tôi nhận hàng khô thông thường, máy móc, nội thất, đồ gia dụng; không có xe lạnh. Hàng nông sản khô đóng bao vẫn nhận được."
+  },
+  {
+   "q": "Lấy hàng ở miền Tây giao vào chợ, kho ở TP.HCM được không?",
+   "a": "Được, nếu xe tải vào được và đúng giờ cho phép. Bạn gửi địa chỉ giao để chúng tôi kiểm tra."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

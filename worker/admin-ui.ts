@@ -1,4 +1,5 @@
 // Giao diện quản trị tối thiểu, phục vụ từ Worker sau khi xác thực. Không dùng innerHTML với dữ liệu lead (chống XSS).
+const STATUS_VN: Record<string, string> = { NEW: 'Mới', CONTACTED: 'Đã liên hệ', QUALIFIED: 'Có nhu cầu thật', QUOTED: 'Đã báo giá', WON: 'Chốt đơn', LOST: 'Không chốt', SPAM: 'Rác / spam' };
 export const ADMIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 const shell = (title: string, body: string, extraHead = '') => `<!doctype html><html lang="vi"><head><meta charset="utf-8">
@@ -20,11 +21,11 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
 <section id="view-list">
  <form id="filters" class="filters">
   <input name="q" placeholder="Tìm mã, công ty, tên, tuyến, SĐT">
-  <select name="status"><option value="">Mọi trạng thái</option>${['NEW','CONTACTED','QUALIFIED','QUOTED','WON','LOST','SPAM'].map((s) => `<option>${s}</option>`).join('')}</select>
+  <select name="status"><option value="">Mọi trạng thái</option>${Object.entries(STATUS_VN).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
   <select name="channel"><option value="">Mọi nguồn</option>${['organic_search','paid_search','social','paid_social','referral','email','other_campaign','direct_unknown','offline_hotline','offline_zalo','referral_offline','offline_email','offline_walk_in','offline_other'].map((s) => `<option>${s}</option>`).join('')}</select>
   <label>Từ <input type="date" name="from"></label><label>Đến <input type="date" name="to"></label>
   <label class="chk"><input type="checkbox" name="hide_test" value="1"> Ẩn lead test</label>
-  <button>Lọc</button>${role === 'admin' ? '<button type="button" id="export">Xuất CSV</button>' : ''}
+  <button>Lọc</button>${role === 'admin' ? '<button type="button" id="export-xlsx">Xuất Excel</button><button type="button" id="export">Xuất CSV</button>' : ''}
  </form>
  <div class="tablewrap"><table id="leads"><thead><tr><th>Mã</th><th>Ngày (giờ VN)</th><th>Tuyến</th><th>Hàng</th><th>Liên hệ</th><th>Nguồn</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
  <div class="pager"><button id="prev">‹ Trước</button><span id="pageinfo"></span><button id="next">Sau ›</button></div>
@@ -65,7 +66,7 @@ tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#fff7ed}.badge{padding:2
 .login{max-width:360px;margin:10vh auto;background:#fff;padding:24px;border-radius:12px;display:flex;flex-direction:column;gap:12px}.login form{display:flex;flex-direction:column;gap:12px}
 .err{color:#b91c1c}.stat{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}`;
 
-export const ADMIN_JS = `(()=>{'use strict';
+export const ADMIN_JS = `(()=>{'use strict';const STATUS_VN=${JSON.stringify(STATUS_VN)};
 const csrf=document.querySelector('meta[name=csrf]').content;const role=document.querySelector('meta[name=role]').content;
 const $=s=>document.querySelector(s);let page=1;
 const el=(t,props={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids)e.append(c instanceof Node?c:document.createTextNode(c??''));return e};
@@ -73,12 +74,12 @@ const fmt=iso=>iso?new Date(iso).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_M
 const api=async(url,opt={})=>{const r=await fetch(url,{...opt,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,...(opt.headers||{})},credentials:'same-origin'});if(r.status===401){location.href='/admin/login';throw new Error('auth')}return r};
 const qs=()=>{const p=new URLSearchParams(new FormData($('#filters')));for(const[k,v]of[...p])if(!v)p.delete(k);return p};
 async function load(){const p=qs();p.set('page',page);const r=await api('/api/admin/leads?'+p);const d=await r.json();const tb=$('#leads tbody');tb.replaceChildren();
-for(const l of d.items){tb.append(el('tr',{'data-id':l.id,onclick:()=>openLead(l.id)},el('td',{},l.public_ref,l.is_test?el('div',{class:'test'},'TEST'):''),el('td',{},fmt(l.created_at)),el('td',{},l.pickup+' → '+l.dropoff),el('td',{},l.cargo_type),el('td',{},(l.contact_name||'')+' '+(l.phone||''),el('div',{},l.company||'')),el('td',{},l.acquisition_channel,el('div',{},l.self_reported_source?('tự khai: '+l.self_reported_source):'')),el('td',{},el('span',{class:'badge b-'+l.status},l.status))))}
+for(const l of d.items){tb.append(el('tr',{'data-id':l.id,onclick:()=>openLead(l.id)},el('td',{},l.public_ref,l.is_test?el('div',{class:'test'},'TEST'):''),el('td',{},fmt(l.created_at)),el('td',{},l.pickup+' → '+l.dropoff),el('td',{},l.cargo_type),el('td',{},(l.contact_name||'')+' ',l.phone?el('a',{href:'tel:'+l.phone,onclick:e=>e.stopPropagation()},l.phone):'',el('div',{},l.company||'')),el('td',{},l.acquisition_channel,el('div',{},l.self_reported_source?('tự khai: '+l.self_reported_source):'')),el('td',{},el('span',{class:'badge b-'+l.status},STATUS_VN[l.status]||l.status))))}
 const pages=Math.max(1,Math.ceil(d.total/d.page_size));$('#pageinfo').textContent='Trang '+d.page+'/'+pages+' · '+d.total+' lead';$('#prev').disabled=page<=1;$('#next').disabled=page>=pages}
 async function openLead(id,flash){const r=await api('/api/admin/leads/'+id);const d=await r.json();const L=d.lead;const box=$('#detail');box.hidden=false;
 const dl=el('dl');const rows=[['Mã',L.public_ref],['Tạo lúc',fmt(L.created_at)],['Điểm lấy',L.pickup],['Điểm giao',L.dropoff],['Loại hàng',L.cargo_type],['Hình thức',L.load_type],['Khối lượng (kg)',L.weight_kg],['Số kiện',L.pieces],['Kích thước',L.dimensions],['Ngày lấy',L.pickup_date],['VAT',L.vat],['Bốc xếp',L.loading_help],['Nhiều điểm giao',L.multi_drop],['SĐT',L.phone],['Tên',L.contact_name],['Công ty',L.company],['Ghi chú khách',L.notes],['Kênh tiếp nhận',L.entry_channel],['Nguồn (tự động)',L.acquisition_channel],['UTM',[L.utm_source,L.utm_medium,L.utm_campaign].filter(Boolean).join(' / ')],['Trang đích',L.landing_path],['Khách tự khai',L.self_reported_source],['Người giới thiệu',L.referred_by],['Loại khách',L.customer_type],['Phiên bản thông báo dữ liệu',L.privacy_notice_version]];
 for(const[k,v]of rows){dl.append(el('dt',{},k),el('dd',{},v==null?'':String(v)))}
-const st=el('select',{name:'status'});for(const s of['NEW','CONTACTED','QUALIFIED','QUOTED','WON','LOST','SPAM']){const o=el('option',{},s);if(s===L.status)o.selected=true;st.append(o)}
+const st=el('select',{name:'status'});for(const [s,t] of Object.entries(STATUS_VN)){const o=el('option',{value:s},t);if(s===L.status)o.selected=true;st.append(o)}
 const ct=el('select',{name:'customer_type'});for(const[v,t]of[['unknown','Chưa rõ'],['new','Khách mới'],['returning','Khách quay lại']]){const o=el('option',{value:v},t);if(v===L.customer_type)o.selected=true;ct.append(o)}
 const note=el('textarea',{name:'note',placeholder:'Ghi chú nội bộ',maxlength:'2000'});const msg=el('p',{role:'status'},flash||'');
 const save=el('button',{onclick:async()=>{const r=await api('/api/admin/leads/'+id,{method:'PATCH',body:JSON.stringify({status:st.value,customer_type:ct.value,note:note.value})});if(r.ok){load();await openLead(id,'Đã lưu')}else msg.textContent='Lỗi '+r.status;}},'Lưu thay đổi');
@@ -89,9 +90,11 @@ if(role==='admin')kids.push(el('h3',{},'Xóa theo yêu cầu của khách'),el('
 box.replaceChildren(...kids)}
 async function stats(){const r=await api('/api/admin/stats?'+qs());const d=await r.json();const box=$('#stats');box.replaceChildren();
 const block=(title,rows)=>{const t=el('table',{},el('thead',{},el('tr',{},el('th',{},title),el('th',{},'Lead'),el('th',{},'Đủ điều kiện+'),el('th',{},'Chốt (WON)'),el('th',{},'Spam'))));const tb=el('tbody');for(const x of rows)tb.append(el('tr',{},el('td',{},x.k),el('td',{},String(x.total)),el('td',{},String(x.qualified)),el('td',{},String(x.won)),el('td',{},String(x.spam))));t.append(tb);box.append(el('div',{class:'stat'},t))};
+const ck=d.clicks||{byEvent:[],byLocation:[],byDay:[]};const lbl={click_call:'Bấm Gọi',click_zalo:'Bấm Zalo'};const simple=(title,cols,rows,map)=>{const t=el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{},c)))));const tb=el('tbody');for(const x of rows)tb.append(el('tr',{},...map(x).map(v=>el('td',{},String(v??0)))));if(!rows.length)tb.append(el('tr',{},el('td',{colspan:String(cols.length)},'Chưa có lượt bấm')));t.append(tb);box.append(el('div',{class:'stat'},t))};
+simple('',['Lượt bấm Gọi / Zalo','Số lượt'],ck.byEvent,x=>[lbl[x.k]||x.k,x.total]);simple('',['Ngày','Gọi','Zalo'],ck.byDay,x=>[x.k,x.calls,x.zalo]);simple('',['Vị trí nút','Số lượt'],ck.byLocation,x=>[x.k,x.total]);
 block('Nguồn tự động (UTM/referrer)',d.byChannel);block('Kênh tiếp nhận',d.byEntry);block('Khách tự khai',d.bySelf);block('Chiến dịch (utm_source / campaign)',d.byCampaign);block('Trạng thái',d.byStatus)}
 $('#filters').addEventListener('submit',e=>{e.preventDefault();page=1;load()});$('#prev').onclick=()=>{page--;load()};$('#next').onclick=()=>{page++;load()};
-const ex=$('#export');if(ex)ex.onclick=()=>{location.href='/api/admin/leads/export?'+qs()};
+const ex=$('#export');if(ex)ex.onclick=()=>{location.href='/api/admin/leads/export?'+qs()};const xx=$('#export-xlsx');if(xx)xx.onclick=()=>{location.href='/api/admin/leads/export.xlsx?'+qs()};
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
 $('#newlead').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));const r=await api('/api/admin/leads',{method:'POST',body:JSON.stringify(body)});const d=await r.json();$('#newmsg').textContent=r.ok?('Đã lưu '+d.ref):('Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok)e.target.reset()});
 load()})();`;

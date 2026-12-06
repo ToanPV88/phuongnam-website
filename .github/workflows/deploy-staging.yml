@@ -1,6 +1,7 @@
 name: Deploy staging
 # Tự chạy khi có commit mới trên main (sau khi CI pass), hoặc chạy thủ công. Không bao giờ deploy production.
 # Cần GitHub Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, STAGING_ADMIN_PASSWORD (≥ 12 ký tự).
+# Tùy chọn báo lead mới: RESEND_API_KEY + NOTIFY_EMAIL_TO (email), TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (Telegram).
 # Tùy chọn: STAGING_TURNSTILE_SITE_KEY + STAGING_TURNSTILE_SECRET_KEY (nếu không có, dùng key thử nghiệm chính thức của Cloudflare — luôn qua, chỉ dành cho staging).
 on:
   workflow_dispatch:
@@ -72,6 +73,10 @@ jobs:
           SITE_ENV: staging
           SITE_URL: ${{ steps.url.outputs.site }}
           PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.STAGING_TURNSTILE_SITE_KEY || '1x00000000000000000000AA' }}
+          # ID công khai (GitHub → Settings → Variables), để trống thì không tải
+          PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
+          PUBLIC_FB_PIXEL_ID: ${{ vars.PUBLIC_FB_PIXEL_ID }}
+          PUBLIC_ZALO_OA_ID: ${{ vars.PUBLIC_ZALO_OA_ID }}
         run: npm run build:staging
 
       - name: Deploy Worker staging
@@ -81,6 +86,10 @@ jobs:
         env:
           CI_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
           TS_SECRET: ${{ secrets.STAGING_TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA' }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           existing=$(npx wrangler secret list --env staging --format json 2>/dev/null || echo '[]')
           ADMIN_USERS="$(node scripts/ci-admin-users.mjs)" EXISTING="$existing" node -e "
@@ -89,6 +98,8 @@ jobs:
             const out = { ADMIN_USERS: process.env.ADMIN_USERS, TURNSTILE_SECRET_KEY: process.env.TS_SECRET };
             if (!ex.includes('SESSION_SECRET')) out.SESSION_SECRET = rnd();
             if (!ex.includes('RATE_LIMIT_SALT')) out.RATE_LIMIT_SALT = rnd();
+            // Kênh báo lead mới (tùy chọn): chỉ đẩy khi đã có secret trên GitHub
+            for (const k of ['RESEND_API_KEY', 'NOTIFY_EMAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']) if (process.env[k]) out[k] = process.env[k];
             require('fs').writeFileSync('/tmp/secrets.json', JSON.stringify(out));
           "
           npx wrangler secret bulk /tmp/secrets.json --env staging

@@ -1,0 +1,52 @@
+{
+ "origin_id": "ha-noi",
+ "destination_id": "ho-chi-minh",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep",
+  "may-moc"
+ ],
+ "summary": "Chiều về từ Hà Nội vào TP. Hồ Chí Minh: lấy hàng tận nơi tại Hà Nội và các khu công nghiệp lân cận, giao tận kho, xưởng, cửa hàng của bạn trong TP. Hồ Chí Minh. Thích hợp nhập hàng từ nhà cung cấp phía Bắc về kho phía Nam.",
+ "pickup_areas": [
+  "Các quận, huyện của Hà Nội",
+  "Khu công nghiệp quanh Hà Nội: lấy tận kho nhà cung cấp"
+ ],
+ "delivery_areas": [
+  "Giao tận nơi trong TP. Hồ Chí Minh: kho, xưởng, cửa hàng, công trình",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ: xác nhận khi báo giá"
+ ],
+ "constraints": [
+  "Lấy hàng tại kho nhà cung cấp: cần thông tin người liên hệ và giờ mở kho bên đó",
+  "Giờ giao trong nội thành TP. Hồ Chí Minh tuân theo quy định giờ cấm tải"
+ ],
+ "packing_notes": [
+  "Hàng lấy từ nhà cung cấp: kiểm đếm số kiện khi nhận và đối chiếu khi giao, có biên bản nếu bạn cần.",
+  "Hàng khô đóng thùng: dán nhãn số kiện, ghi tên người nhận trên từng kiện để giao đủ, đúng."
+ ],
+ "faq": [
+  {
+   "q": "Tôi ở TP.HCM, nhà cung cấp ở Hà Nội thì làm sao?",
+   "a": "Bạn gửi thông tin người liên hệ bên nhà cung cấp, chúng tôi hẹn giờ lấy hàng và báo cho bạn khi hàng đã lên xe."
+  },
+  {
+   "q": "Có ghép hàng chiều Hà Nội về TP.HCM không?",
+   "a": "Có, với lô nhỏ. Chúng tôi báo lịch xe ghép phù hợp khi bạn gửi yêu cầu."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

@@ -80,7 +80,11 @@ export async function handleCreateQuote(req: Request, env: Env, ctx: ExecutionCo
       if (!row) throw new Error('no_row');
       await env.DB.prepare('INSERT INTO lead_status_history (lead_id, old_status, new_status, changed_by, created_at) VALUES (?, NULL, ?, ?, ?)')
         .bind(row.id, 'NEW', 'web_form', now).run();
-      ctx.waitUntil(notifyNewLead(env, { id: row.id, public_ref: ref, cargo_type: value.cargo_type, acquisition_channel: attribution.acquisition_channel }));
+      ctx.waitUntil(notifyNewLead(env, {
+        id: row.id, public_ref: ref, cargo_type: value.cargo_type, acquisition_channel: attribution.acquisition_channel,
+        pickup: value.pickup, dropoff: value.dropoff, phone: value.phone, contact_name: value.contact_name, pickup_date: value.pickup_date,
+        is_test: env.ENVIRONMENT !== 'production',
+      }, url.origin));
       return json({ ref, status: 'created' }, 201);
     } catch (e) {
       const msg = String((e as Error)?.message || e);

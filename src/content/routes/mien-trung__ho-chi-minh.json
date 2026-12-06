@@ -1,0 +1,50 @@
+{
+ "origin_id": "mien-trung",
+ "destination_id": "ho-chi-minh",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep"
+ ],
+ "summary": "Chiều từ các tỉnh miền Trung vào TP. Hồ Chí Minh: lấy hàng tận nơi tại nhà máy, kho, cửa hàng ở miền Trung và giao tận nơi trong TP. Hồ Chí Minh. Phù hợp hàng thành phẩm, nội thất, hàng khô.",
+ "pickup_areas": [
+  "Các tỉnh, thành miền Trung và Tây Nguyên cũ: lấy tận nơi",
+  "Điểm lấy hàng vùng sâu: báo trước để hẹn xe"
+ ],
+ "delivery_areas": [
+  "Giao tận nơi trong TP. Hồ Chí Minh: kho, xưởng, cửa hàng, công trình",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ: xác nhận khi báo giá"
+ ],
+ "constraints": [
+  "Hàng gỗ, nội thất từ xưởng: cần đóng gói trước khi xe đến để bốc xếp nhanh"
+ ],
+ "packing_notes": [
+  "Nội thất, đồ gia dụng: bọc màng PE hoặc mút xốp các góc cạnh, tháo rời chân, kính, gương nếu được.",
+  "Đồ gỗ thành phẩm: bọc màng PE và bìa carton góc, ghi chiều đặt hàng."
+ ],
+ "faq": [
+  {
+   "q": "Xưởng gỗ của tôi ở miền Trung, chở nội thất vào TP.HCM được không?",
+   "a": "Được. Bạn gửi số lượng, kích thước sản phẩm; chúng tôi chọn xe và hướng dẫn đóng gói trước khi lấy hàng."
+  },
+  {
+   "q": "Có nhận hàng ghép từ miền Trung vào TP.HCM không?",
+   "a": "Có, với lô nhỏ. Chúng tôi báo lịch xe ghép phù hợp với điểm lấy của bạn."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

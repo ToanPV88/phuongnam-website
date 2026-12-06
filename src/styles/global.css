@@ -184,3 +184,31 @@ a.card{display:block;text-decoration:none;color:var(--blue-ink)}
 @media (prefers-reduced-motion:no-preference){.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.reveal.in{opacity:1;transform:none}}
 .hero .qform h2{color:var(--blue-ink)}
 @media (max-width:959px){.hero-home{padding:36px 0 80px;min-height:0}.eyebrow{font-size:.82rem}.hero .lead{font-size:1.05rem}}
+/* Nút liên hệ nổi */
+.zalo-word{display:inline-grid;place-items:center;font-weight:800;font-size:.68rem;letter-spacing:-.02em;color:#fff;background:#0068ff;border-radius:7px;padding:3px 5px;line-height:1}
+.mbar .mb-call{color:var(--green-2)}.mbar .mb-call svg{animation:ring 2.4s ease-in-out infinite}
+.mbar .mb-zalo{color:#0068ff}
+.fab{position:fixed;right:18px;bottom:22px;z-index:55;display:none;flex-direction:column;gap:12px}
+.fab-btn{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;text-decoration:none;box-shadow:0 10px 24px rgba(10,42,87,.28);transition:transform .2s}
+.fab-btn:hover{transform:scale(1.08);color:#fff}
+.fab-zalo{background:#0068ff}.fab-zalo .zalo-word{background:none;font-size:.9rem}
+.fab-call{background:linear-gradient(135deg,var(--green),var(--green-2))}.fab-call svg{width:26px;height:26px;animation:ring 2.4s ease-in-out infinite}
+.fab-call::before,.fab-call::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--green);animation:pulse 2.4s ease-out infinite;pointer-events:none}
+.fab-call::after{animation-delay:1.2s}
+.fab-tip{position:absolute;right:70px;white-space:nowrap;background:#0b1e3d;color:#fff;font-size:.85rem;font-weight:700;padding:6px 10px;border-radius:8px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
+.fab-btn:hover .fab-tip,.fab-btn:focus-visible .fab-tip{opacity:1;transform:none}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}65%,75%,85%{transform:rotate(-14deg)}70%,80%,90%{transform:rotate(14deg)}}
+@media (min-width:960px){.fab{display:flex}}
+@media (prefers-reduced-motion:reduce){.fab-call::before,.fab-call::after,.fab-call svg,.mbar .mb-call svg{animation:none}}
+/* Khi có khung chat Zalo OA (góc phải dưới) thì ẩn nút Zalo nổi để khỏi chồng nhau */
+.has-zalo-chat .fab-zalo{display:none}
+@media (max-width:959px){.zalo-chat-widget{bottom:84px!important}}
+.region-list{columns:2;column-gap:28px;padding-left:18px}.region-list li{margin-bottom:6px;break-inside:avoid}@media(max-width:600px){.region-list{columns:1}}
+/* Bài viết */
+.post-meta{color:var(--muted);font-size:.88rem;margin:0 0 6px}
+.post-card .h3{font-size:1.15rem;line-height:1.35;margin:0 0 .5em}.post-card .h3 a{color:var(--blue-ink);text-decoration:none}.post-card .h3 a:hover{color:var(--blue)}
+.prose h2{margin-top:1.6em}.prose ul,.prose ol{padding-left:22px}.prose li{margin-bottom:6px}
+.prose table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}.prose th,.prose td{border:1px solid var(--line);padding:9px 10px;text-align:left}.prose th{background:var(--bg)}
+.prose hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.simple td{overflow-wrap:anywhere}.simple tbody th{white-space:nowrap;width:1%}

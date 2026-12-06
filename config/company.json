@@ -1,0 +1,30 @@
+{
+  "_source": "Khảo sát thông tin do chủ doanh nghiệp gửi ngày 06/12/2026. Không chứa bí mật nên được commit.",
+  "demo": false,
+  "brand": "Công ty Vận tải Phương Nam",
+  "legalName": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ĐẦU TƯ VẬN TẢI PHƯƠNG NAM",
+  "taxId": "0316003575",
+  "domain": "",
+  "phone": "+84963347227",
+  "phoneDisplay": "096.334.7227",
+  "phone2": "+84964749227",
+  "phone2Display": "096.474.9227",
+  "zalo": "0963347227",
+  "email": "Vantaiphuongnam227@gmail.com",
+  "address": "03 Đường Huỳnh Thị Hai, Phường Trung Mỹ Tây, TP. Hồ Chí Minh",
+  "serviceArea": "TP. Hồ Chí Minh nội và ngoại thành; TP. Hồ Chí Minh đi các tỉnh miền Tây, miền Trung, Hà Nội, Hưng Yên, Phú Thọ (Vĩnh Phúc cũ) và chiều ngược lại",
+  "hours": "",
+  "responseTimeClaim": "",
+  "vatInvoice": true,
+  "contract": true,
+  "cargoInsurance": null,
+  "privacy": {
+    "version": "draft-2026-12-06",
+    "approved": false,
+    "controller": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ĐẦU TƯ VẬN TẢI PHƯƠNG NAM",
+    "retentionMonths": null,
+    "contactEmail": "Vantaiphuongnam227@gmail.com"
+  },
+  "social": { "facebook": "", "zaloOA": "" },
+  "logo": ""
+}

@@ -1,0 +1,53 @@
+{
+ "origin_id": "ho-chi-minh",
+ "destination_id": "mien-tay",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep",
+  "may-moc",
+  "hang-gap"
+ ],
+ "summary": "Chở hàng từ TP. Hồ Chí Minh xuống các tỉnh miền Tây: giao tận nơi cho cửa hàng, đại lý, chủ kho, công trình và hộ kinh doanh. Nhận cả hàng nguyên chuyến, hàng ghép vài kiện, máy móc và nội thất.",
+ "pickup_areas": [
+  "Các quận, phường của TP. Hồ Chí Minh: lấy tận kho, xưởng, cửa hàng",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ (nay thuộc TP. Hồ Chí Minh): xác nhận khi báo giá"
+ ],
+ "delivery_areas": [
+  "Thành phố, thị xã và các huyện cũ của các tỉnh miền Tây",
+  "Điểm giao xa trung tâm hoặc đường nhỏ: xác nhận loại xe khi báo giá"
+ ],
+ "constraints": [
+  "Một số tuyến đường nhỏ, cầu có giới hạn tải: chúng tôi chọn loại xe phù hợp và báo trước nếu cần trung chuyển"
+ ],
+ "packing_notes": [
+  "Nội thất, đồ gia dụng: bọc màng PE hoặc mút xốp các góc cạnh, tháo rời chân, kính, gương nếu được.",
+  "Hàng khô đóng thùng: dán nhãn số kiện, ghi tên người nhận trên từng kiện để giao đủ, đúng.",
+  "Mùa mưa: hàng sợ ẩm nên bọc nilon hoặc đóng thùng kín."
+ ],
+ "faq": [
+  {
+   "q": "Có giao tận cửa hàng ở huyện, xã không?",
+   "a": "Có, với địa chỉ xe tải vào được. Bạn gửi địa chỉ cụ thể, chúng tôi báo loại xe và phương án giao."
+  },
+  {
+   "q": "Gửi vài kiện hàng xuống miền Tây có được không?",
+   "a": "Được. Lô nhỏ đi hàng ghép, tính theo khối lượng hoặc thể tích thực tế."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import locations from '../data/locations.json';
+import regions from '../data/regions.json';
 
 export type SiteEnv = 'local' | 'staging' | 'production';
 export const SITE_ENV = (process.env.SITE_ENV || 'local') as SiteEnv;
@@ -10,11 +11,13 @@ export const INDEXABLE = IS_PROD; // staging/local luôn noindex
 export const SITE_URL = (process.env.SITE_URL || 'http://localhost:8787').replace(/\/$/, '');
 export const GA4_ID = process.env.PUBLIC_GA4_ID || '';
 export const TURNSTILE_SITE_KEY = process.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+export const FB_PIXEL_ID = (process.env.PUBLIC_FB_PIXEL_ID || '').replace(/\D/g, '');
+export const ZALO_OA_ID = (process.env.PUBLIC_ZALO_OA_ID || '').replace(/\D/g, '');
 export const GSC_VERIFICATION = process.env.PUBLIC_GSC_VERIFICATION || '';
 
 export interface Company {
   demo: boolean; brand: string; legalName: string; taxId: string; domain: string;
-  phone: string; phoneDisplay: string; zalo: string; email: string; address: string;
+  phone: string; phoneDisplay: string; phone2?: string; phone2Display?: string; zalo: string; email: string; address: string;
   serviceArea: string; hours: string; responseTimeClaim: string;
   vatInvoice: boolean | null; contract: boolean | null; cargoInsurance: boolean | null;
   privacy: { version: string; approved: boolean; controller: string; retentionMonths: number | null; contactEmail: string };
@@ -26,10 +29,19 @@ export const company: Company = JSON.parse(readFileSync(file, 'utf8'));
 if (IS_PROD && company.demo) throw new Error('Production build không được dùng company demo');
 
 export const telHref = company.phone ? `tel:${company.phone.replace(/[^\d+]/g, '')}` : '';
+export const tel2Href = company.phone2 ? `tel:${company.phone2.replace(/[^\d+]/g, '')}` : '';
 export const zaloHref = company.zalo ? `https://zalo.me/${company.zalo.replace(/[^\d]/g, '')}` : '';
 
 export type Location = (typeof locations)[number];
-export const locById = new Map(locations.map((l) => [l.stable_id, l]));
+export type Region = (typeof regions)[number];
+export const regionById = new Map(regions.map((r) => [r.stable_id, r]));
+// Khu vực được coi như một "địa điểm" trong trang tuyến (merged_from rỗng)
+type LocLike = { stable_id: string; current_name: string; region: string; merged_from: string[]; aliases: string[] };
+const locEntries: [string, LocLike][] = [
+  ...locations.map((l): [string, LocLike] => [l.stable_id, { stable_id: l.stable_id, current_name: l.current_name, region: l.region, merged_from: [...l.merged_from], aliases: [...l.aliases] }]),
+  ...regions.map((r): [string, LocLike] => [r.stable_id, { stable_id: r.stable_id, current_name: r.current_name, region: r.region, merged_from: [], aliases: [...r.aliases] }]),
+];
+export const locById = new Map<string, LocLike>(locEntries);
 export const locName = (id: string) => locById.get(id)?.current_name ?? id;
 export const locLabel = (id: string) => {
   const l = locById.get(id);

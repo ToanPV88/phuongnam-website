@@ -9,7 +9,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileBar from '../components/MobileBar.astro';
-import { company, INDEXABLE, abs, GA4_ID, GSC_VERIFICATION, SITE_ENV } from '../lib/site';
+import { company, INDEXABLE, abs, GA4_ID, FB_PIXEL_ID, ZALO_OA_ID, GSC_VERIFICATION, SITE_ENV } from '../lib/site';
 
 interface Props { title: string; description: string; path: string; noindex?: boolean; jsonld?: object[]; ogType?: string }
 const { title, description, path, noindex = false, jsonld = [], ogType = 'website' } = Astro.props;
@@ -17,6 +17,8 @@ const robots = INDEXABLE && !noindex ? 'index,follow,max-image-preview:large' : 
 const canonical = abs(path);
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', name: company.brand, url: abs('/'),
+  ...(company.taxId ? { taxID: company.taxId } : {}),
+  ...(company.address ? { address: { '@type': 'PostalAddress', streetAddress: company.address, addressCountry: 'VN' } } : {}),
   ...(company.legalName && !company.demo ? { legalName: company.legalName } : {}),
   ...(company.phone ? { telephone: company.phone } : {}),
   ...(company.email ? { email: company.email } : {}),
@@ -48,12 +50,14 @@ const fullTitle = path === '/' || withBrand.length > 65 ? title : withBrand;
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 <meta name="site-env" content={SITE_ENV} />
 {GA4_ID && <meta name="ga4-id" content={GA4_ID} />}
+{FB_PIXEL_ID && <meta name="fb-pixel-id" content={FB_PIXEL_ID} />}
+{ZALO_OA_ID && <meta name="zalo-oa-id" content={ZALO_OA_ID} />}
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, tới nội dung chính</a>
-{company.demo && <div class="demo-banner" role="note">Bản thử nghiệm (staging): thông tin công ty, số liên hệ và tuyến đang chờ chủ doanh nghiệp xác nhận. Yêu cầu gửi ở đây được đánh dấu là dữ liệu test.</div>}
+{SITE_ENV !== 'production' && <div class="demo-banner" role="note">Bản thử nghiệm (staging), chưa mở cho khách. Yêu cầu gửi ở đây được đánh dấu là dữ liệu test.</div>}
 <Header path={path} />
 <main id="main"><slot /></main>
 <Footer />

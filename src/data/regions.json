@@ -1,0 +1,18 @@
+[
+  {
+    "stable_id": "mien-tay",
+    "current_name": "miền Tây",
+    "long_name": "các tỉnh miền Tây (Đồng bằng sông Cửu Long)",
+    "region": "Nam",
+    "provinces": ["tay-ninh", "dong-thap", "vinh-long", "can-tho", "an-giang", "ca-mau"],
+    "aliases": ["Long An", "Tiền Giang", "Bến Tre", "Trà Vinh", "Sóc Trăng", "Hậu Giang", "Kiên Giang", "Bạc Liêu"]
+  },
+  {
+    "stable_id": "mien-trung",
+    "current_name": "miền Trung",
+    "long_name": "các tỉnh miền Trung",
+    "region": "Trung",
+    "provinces": ["thanh-hoa", "nghe-an", "ha-tinh", "quang-tri", "hue", "da-nang", "quang-ngai", "gia-lai", "dak-lak", "khanh-hoa", "lam-dong"],
+    "aliases": ["Quảng Bình", "Quảng Nam", "Bình Định", "Phú Yên", "Ninh Thuận", "Bình Thuận"]
+  }
+]

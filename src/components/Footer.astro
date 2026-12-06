@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
+import { company, tel2Href, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
 const services = await getVisibleServices();
 const routes = (await getVisibleRoutes()).slice(0, 8);
 const year = new Date().getFullYear();
@@ -28,7 +28,7 @@ const year = new Date().getFullYear();
     <div>
       <h2>Liên hệ</h2>
       <ul>
-        {telHref && <li>Hotline: <a href={telHref} data-cta="footer_call">{company.phoneDisplay || company.phone}</a></li>}
+        {telHref && <li>Hotline: <a href={telHref} data-cta="footer_call">{company.phoneDisplay || company.phone}</a>{tel2Href && <> · <a href={tel2Href} data-cta="footer_call">{company.phone2Display}</a></>}</li>}
         {zaloHref && <li>Zalo: <a href={zaloHref} data-cta="footer_zalo" rel="noopener" target="_blank">{company.zalo}</a></li>}
         {company.email && <li>Email: <a href={`mailto:${company.email}`}>{company.email}</a></li>}
         {company.hours && <li>Giờ làm việc: {company.hours}</li>}

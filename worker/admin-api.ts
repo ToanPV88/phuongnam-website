@@ -4,9 +4,11 @@ import { checkCsrf } from './auth';
 import { json, nowIso, readJson } from './http';
 import { randomRef } from './crypto';
 import { toCsv } from './csv';
-import { validateQuote, SELF_SOURCES } from '../src/lib/quote-validation';
+import { toXlsx } from './xlsx';
+import { validateQuote, SELF_SOURCES, CARGO_TYPES, LOAD_TYPES } from '../src/lib/quote-validation';
 
 export const STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'QUOTED', 'WON', 'LOST', 'SPAM'] as const;
+export const STATUS_LABELS: Record<string, string> = { NEW: 'Mới', CONTACTED: 'Đã liên hệ', QUALIFIED: 'Có nhu cầu thật', QUOTED: 'Đã báo giá', WON: 'Chốt đơn', LOST: 'Không chốt', SPAM: 'Rác / spam' };
 const ENTRY = ['web_form', 'hotline', 'zalo', 'referral', 'email', 'walk_in', 'other'] as const;
 const CUSTOMER = ['new', 'returning', 'unknown'] as const;
 
@@ -88,6 +90,35 @@ export async function handleAdminApi(req: Request, env: Env, s: Session, path: s
     return json({ id: row!.id, ref }, 201);
   }
 
+  if (path === '/api/admin/leads/export.xlsx' && m === 'GET') {
+    if (s.role !== 'admin') return json({ error: 'forbidden' }, 403);
+    const { sql, args } = buildFilters(u);
+    const rows = await env.DB.prepare(`SELECT q.*, (SELECT body FROM lead_notes n WHERE n.lead_id = q.id ORDER BY n.id DESC LIMIT 1) AS last_note FROM quote_requests q ${sql} ORDER BY created_at DESC LIMIT 5000`)
+      .bind(...args).all<Record<string, unknown>>();
+    const vnTime = (iso: unknown) => typeof iso === 'string' ? new Date(Date.parse(iso) + 7 * 3600_000).toISOString().slice(0, 16).replace('T', ' ') : '';
+    const yn = (v: unknown) => v === 1 ? 'Có' : v === 0 ? 'Không' : '';
+    const data = rows.results.map((r) => ({
+      ...r, created_vn: vnTime(r.created_at), status_vn: STATUS_LABELS[String(r.status)] || r.status,
+      cargo_vn: (CARGO_TYPES as Record<string, string>)[String(r.cargo_type)] || r.cargo_type,
+      load_vn: (LOAD_TYPES as Record<string, string>)[String(r.load_type)] || r.load_type,
+      vat_vn: yn(r.vat), test_vn: r.is_test ? 'Test' : '',
+    }));
+    const cols = [
+      { key: 'public_ref', label: 'Mã', width: 14 }, { key: 'created_vn', label: 'Thời gian (giờ VN)', width: 18 }, { key: 'status_vn', label: 'Trạng thái', width: 14 },
+      { key: 'contact_name', label: 'Người liên hệ' }, { key: 'phone', label: 'Số điện thoại', width: 15 }, { key: 'company', label: 'Công ty' },
+      { key: 'pickup', label: 'Điểm lấy', width: 28 }, { key: 'dropoff', label: 'Điểm giao', width: 28 }, { key: 'cargo_vn', label: 'Loại hàng', width: 22 },
+      { key: 'load_vn', label: 'Hình thức' }, { key: 'weight_kg', label: 'Khối lượng (kg)', width: 12 }, { key: 'pieces', label: 'Số kiện', width: 10 },
+      { key: 'dimensions', label: 'Kích thước' }, { key: 'pickup_date', label: 'Ngày lấy', width: 12 }, { key: 'vat_vn', label: 'Cần VAT', width: 10 },
+      { key: 'notes', label: 'Ghi chú của khách', width: 30 }, { key: 'last_note', label: 'Ghi chú nội bộ mới nhất', width: 30 },
+      { key: 'acquisition_channel', label: 'Nguồn', width: 16 }, { key: 'self_reported_source', label: 'Khách tự khai' }, { key: 'utm_campaign', label: 'Chiến dịch' },
+      { key: 'entry_channel', label: 'Kênh tiếp nhận' }, { key: 'test_vn', label: 'Dữ liệu test', width: 10 },
+    ];
+    await audit(env, null, s.user, 'export_xlsx', `${data.length} rows`);
+    return new Response(toXlsx(cols, data, 'Khach hoi gia'), {
+      headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="khach-hoi-gia-${new Date().toISOString().slice(0, 10)}.xlsx"`, 'Cache-Control': 'no-store' },
+    });
+  }
+
   if (path === '/api/admin/leads/export' && m === 'GET') {
     if (s.role !== 'admin') return json({ error: 'forbidden' }, 403);
     const { sql, args } = buildFilters(u);
@@ -108,7 +139,19 @@ export async function handleAdminApi(req: Request, env: Env, s: Session, path: s
     const [byChannel, byEntry, bySelf, byStatus, byCampaign] = await Promise.all([
       q('acquisition_channel'), q('entry_channel'), q('self_reported_source'), q('status'), q("utm_source || ' / ' || COALESCE(utm_campaign,'-')"),
     ]);
-    return json({ byChannel: byChannel.results, byEntry: byEntry.results, bySelf: bySelf.results, byStatus: byStatus.results, byCampaign: byCampaign.results });
+    // Lượt bấm Gọi/Zalo (bảng cta_clicks, đếm theo ngày giờ VN)
+    const cw: string[] = []; const ca: unknown[] = [];
+    const f = u.searchParams.get('from'); const t = u.searchParams.get('to');
+    if (f && /^\d{4}-\d{2}-\d{2}$/.test(f)) { cw.push('day >= ?'); ca.push(f); }
+    if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) { cw.push('day <= ?'); ca.push(t); }
+    const cwhere = cw.length ? 'WHERE ' + cw.join(' AND ') : '';
+    const [clickByEvent, clickByLoc, clickByDay] = await Promise.all([
+      env.DB.prepare(`SELECT event AS k, SUM(count) AS total FROM cta_clicks ${cwhere} GROUP BY event ORDER BY total DESC`).bind(...ca).all(),
+      env.DB.prepare(`SELECT event || ' · ' || cta_location AS k, SUM(count) AS total FROM cta_clicks ${cwhere} GROUP BY event, cta_location ORDER BY total DESC LIMIT 30`).bind(...ca).all(),
+      env.DB.prepare(`SELECT day AS k, SUM(CASE WHEN event='click_call' THEN count ELSE 0 END) AS calls, SUM(CASE WHEN event='click_zalo' THEN count ELSE 0 END) AS zalo FROM cta_clicks ${cwhere} GROUP BY day ORDER BY day DESC LIMIT 31`).bind(...ca).all(),
+    ]);
+    return json({ byChannel: byChannel.results, byEntry: byEntry.results, bySelf: bySelf.results, byStatus: byStatus.results, byCampaign: byCampaign.results,
+      clicks: { byEvent: clickByEvent.results, byLocation: clickByLoc.results, byDay: clickByDay.results } });
   }
 
   const idm = path.match(/^\/api\/admin\/leads\/(\d{1,10})$/);

@@ -71,3 +71,14 @@ Vai trò `admin`: xem, sửa, xuất CSV, xóa. Vai trò `staff`: xem, sửa, nh
 Worker: `TURNSTILE_SECRET_KEY`, `ADMIN_USERS`, `SESSION_SECRET`, `RATE_LIMIT_SALT`, `NOTIFY_WEBHOOK_URL` (tùy chọn), `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` / `ACCESS_ADMIN_EMAILS` (tùy chọn).
 Build (công khai): `SITE_ENV`, `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_GA4_ID`, `PUBLIC_GSC_VERIFICATION`, `SHOW_DRAFTS` (chỉ local/staging).
 CI deploy (khi được duyệt): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+
+## 9. Bật thông báo lead mới và đo lường (miễn phí)
+Đặt trong GitHub repo → Settings → Secrets and variables → Actions. Không gửi các giá trị này qua chat. Sau khi đặt, chạy lại workflow "Deploy staging" (hoặc merge PR bất kỳ).
+
+**Secrets (bí mật):**
+- Email qua Resend: đăng ký resend.com (gói Free) bằng email công ty → API Keys → tạo key. Đặt `RESEND_API_KEY` và `NOTIFY_EMAIL_TO` (chính email đã đăng ký; khi chưa xác minh tên miền, Resend chỉ gửi tới email chủ tài khoản). Có tên miền thì xác minh domain và đặt thêm `NOTIFY_EMAIL_FROM`.
+- Telegram: chat với @BotFather → /newbot → lấy token; nhắn bot một tin rồi mở `https://api.telegram.org/bot<TOKEN>/getUpdates` để lấy `chat.id`. Đặt `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+- Kết quả gửi ghi vào bảng `notification_attempts`. Trên staging tiêu đề có tiền tố [TEST].
+
+**Variables (công khai, gắn vào lúc build):**
+- `PUBLIC_GA4_ID` (G-XXXX), `PUBLIC_FB_PIXEL_ID` (dãy số), `PUBLIC_ZALO_OA_ID` (dãy số). Để trống = không tải script. Chỉ tải sau khi khách bấm đồng ý cookie.

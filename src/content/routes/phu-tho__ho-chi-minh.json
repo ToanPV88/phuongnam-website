@@ -1,0 +1,50 @@
+{
+ "origin_id": "phu-tho",
+ "destination_id": "ho-chi-minh",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep"
+ ],
+ "summary": "Chiều từ khu vực Vĩnh Phúc cũ (nay thuộc Phú Thọ) vào TP. Hồ Chí Minh: lấy hàng tận nhà máy, kho và giao tận nơi trong TP. Hồ Chí Minh. Phù hợp linh kiện, thành phẩm từ các khu công nghiệp phía Bắc.",
+ "pickup_areas": [
+  "Khu vực Vĩnh Phúc cũ: nhà máy, kho trong các khu công nghiệp",
+  "Các khu vực khác của Phú Thọ mới: xác nhận khi báo giá"
+ ],
+ "delivery_areas": [
+  "Giao tận nơi trong TP. Hồ Chí Minh: kho, xưởng, cửa hàng, công trình",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ: xác nhận khi báo giá"
+ ],
+ "constraints": [
+  "Lấy hàng theo giờ xuất kho của nhà máy: báo trước để hẹn xe đúng ca"
+ ],
+ "packing_notes": [
+  "Linh kiện điện tử, hàng dễ móp: đóng thùng carton cứng, chèn xốp, xếp pallet.",
+  "Hàng khô đóng thùng: dán nhãn số kiện, ghi tên người nhận trên từng kiện để giao đủ, đúng."
+ ],
+ "faq": [
+  {
+   "q": "Có lấy hàng tại khu công nghiệp ở Vĩnh Phúc cũ không?",
+   "a": "Có. Bạn gửi tên công ty, địa chỉ kho và giờ xuất hàng, chúng tôi hẹn xe đến lấy."
+  },
+  {
+   "q": "Hàng về TP.HCM có giao vào kho ngoại thành không?",
+   "a": "Có, chúng tôi giao tận nơi cả nội thành và ngoại thành TP. Hồ Chí Minh."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

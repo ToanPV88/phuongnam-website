@@ -1,0 +1,49 @@
+{
+ "slug": "van-chuyen-noi-thanh-hcm",
+ "order": 6,
+ "title": "Vận chuyển hàng nội và ngoại thành TP.HCM",
+ "h1": "Xe tải chở hàng nội thành và ngoại thành TP. Hồ Chí Minh",
+ "metaTitle": "Xe tải chở hàng nội thành, ngoại thành TP.HCM – giao tận nơi",
+ "metaDescription": "Chở hàng trong TP. Hồ Chí Minh: kho, xưởng, cửa hàng, công trình. Lấy và giao tận nơi, báo giá rõ trước khi nhận hàng, có xuất hóa đơn VAT.",
+ "summary": "Chuyển hàng giữa kho, xưởng, cửa hàng hay công trình trong TP. Hồ Chí Minh. Chúng tôi lấy hàng tận nơi, giao tận nơi và báo giá rõ trước khi xe chạy.",
+ "forWho": [
+  "Xưởng, kho cần chuyển hàng giữa các điểm trong thành phố",
+  "Cửa hàng, đại lý giao hàng cho khách hoặc nhập hàng từ kho",
+  "Doanh nghiệp, hộ gia đình chuyển máy móc, nội thất, đồ gia dụng"
+ ],
+ "capabilities": [
+  "Lấy hàng và giao hàng tận nơi trong nội thành, ngoại thành",
+  "Chở máy móc, nội thất, đồ gia dụng và hàng khô thông thường",
+  "Nhận chuyến gấp trong ngày khi còn xe phù hợp",
+  "Xuất hóa đơn VAT theo yêu cầu"
+ ],
+ "process": [
+  "Gửi điểm lấy, điểm giao và loại hàng",
+  "Nhân viên gọi lại xác nhận khối lượng, giờ lấy hàng",
+  "Báo giá trước khi xe chạy",
+  "Xe đến lấy hàng và giao tận nơi"
+ ],
+ "notIncluded": [
+  "Giờ chạy trong nội thành phụ thuộc quy định giờ cấm tải của từng tuyến đường",
+  "Bốc xếp tầng cao, khiêng vác xa được báo giá riêng nếu có"
+ ],
+ "quoteNeeds": [
+  "Địa chỉ lấy và giao (quận/phường)",
+  "Loại hàng, khối lượng hoặc số kiện",
+  "Có cần bốc xếp, có tầng lầu hay hẻm nhỏ không"
+ ],
+ "faq": [
+  {
+   "q": "Xe có vào được hẻm hoặc giờ cao điểm không?",
+   "a": "Tùy kích thước hẻm và quy định giờ cấm tải. Bạn cho biết địa chỉ, chúng tôi chọn loại xe và khung giờ phù hợp rồi báo trước."
+  },
+  {
+   "q": "Có nhận chở trong ngày không?",
+   "a": "Có, khi còn xe phù hợp. Bạn gọi hotline hoặc nhắn Zalo để được xác nhận nhanh nhất."
+  }
+ ],
+ "publish_status": "published",
+ "proof": [],
+ "needsOwnerConfirmation": false,
+ "reviewed_at": "2026-12-06"
+}

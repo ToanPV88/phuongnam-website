@@ -58,3 +58,14 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Thay giao diện kiểu báo bằng giao diện theo logo "Công ty vận tải Phương Nam": xanh dương (#1f6fd1/#3a8ad8, nền #0a2a57) + xanh lá (#1d8139, #a8dca0), font Be Vietnam Pro (tự host).
 - Logo vẽ lại dạng SVG (Logo.astro, TruckMark.astro); file gốc lưu ở src/assets/brand/logo-goc.jpg. Favicon và og-default.png làm lại (ảnh OG cũ còn chữ "điều phối qua nhà xe đối tác").
 - Trang chủ: hero ảnh nền + lớp phủ xanh + vệt tốc độ động, dải 4 cam kết, thẻ nổi khi rê chuột, hiện dần khi cuộn (tôn trọng prefers-reduced-motion).
+
+## 06/12/2026 – Thông tin thật + 6 tính năng
+- Thông tin công ty thật từ phiếu khảo sát vào `config/company.json` (nay được commit, không chứa secret): tên pháp nhân, MST, 2 hotline, Zalo, email, địa chỉ. Thêm dịch vụ "nội thành TP.HCM" và "hàng gấp". Banner staging thay banner DEMO.
+- (1) Nút Zalo/Gọi nổi (desktop) + thanh dưới (mobile); lượt bấm đếm theo ngày vào D1 `cta_clicks` qua `/api/events` (không IP/PII); xem trong Thống kê của trang quản trị.
+- (2) Báo lead mới: email Resend và/hoặc Telegram (kèm SĐT, nội bộ), webhook giữ không PII. Bật bằng GitHub Secrets (xem RUNBOOK §6).
+- (3) 10 trang tuyến theo khảo sát: HCM ⇄ Hà Nội, Hưng Yên, Phú Thọ (Vĩnh Phúc cũ), miền Tây, miền Trung. Vùng là "địa điểm" giả trong `src/data/regions.json`, liệt kê tỉnh mới. Không giá, không thời gian chạy. Xóa 2 tuyến demo.
+- (4) Mục `/kinh-nghiem/` (collection `posts`, markdown) với 4 bài; trang chủ hiện 3 bài mới.
+- (5) GA4, Facebook Pixel, Zalo chat: chỉ tải khi có ID (GitHub Variables `PUBLIC_*`) và khách đồng ý cookie. CSP đã mở cho các domain cần thiết.
+- (6) Quản trị: trạng thái tiếng Việt, gọi bằng một chạm, nút "Xuất Excel" (.xlsx tự tạo, ghi audit).
+- Sửa `db:migrate:local`. Test: check 0 lỗi, unit/integration, e2e đều qua.
+- Còn chờ: giờ làm việc, tên miền, duyệt chính sách bảo mật, secrets Resend/Telegram, ID GA4/Pixel/Zalo (xem INPUT_REQUIRED).

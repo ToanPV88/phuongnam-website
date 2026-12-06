@@ -1,0 +1,51 @@
+{
+ "origin_id": "hung-yen",
+ "destination_id": "ho-chi-minh",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep"
+ ],
+ "summary": "Chiều từ Hưng Yên (gồm Thái Bình cũ) vào TP. Hồ Chí Minh: lấy hàng thành phẩm tại nhà máy, kho ở Hưng Yên và giao tận nơi cho nhà phân phối, đại lý, cửa hàng trong TP. Hồ Chí Minh.",
+ "pickup_areas": [
+  "Nhà máy, kho trong các khu công nghiệp Hưng Yên",
+  "Khu vực Thái Bình cũ: lấy tận nơi, xác nhận khi báo giá"
+ ],
+ "delivery_areas": [
+  "Giao tận nơi trong TP. Hồ Chí Minh: kho, xưởng, cửa hàng, công trình",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ: xác nhận khi báo giá",
+  "Giao nhiều điểm (nhà phân phối, đại lý) trên cùng chuyến khi thống nhất trước"
+ ],
+ "constraints": [
+  "Giao nhiều điểm: gửi danh sách địa chỉ và số kiện từng điểm để sắp lịch"
+ ],
+ "packing_notes": [
+  "Hàng khô đóng thùng: dán nhãn số kiện, ghi tên người nhận trên từng kiện để giao đủ, đúng.",
+  "Thành phẩm nhiều mã: tách kiện theo từng điểm giao để giao nhanh, tránh nhầm."
+ ],
+ "faq": [
+  {
+   "q": "Có giao nhiều đại lý ở TP.HCM trên cùng một chuyến không?",
+   "a": "Có thể, nếu các điểm được thống nhất khi báo giá. Chi phí giao thêm điểm được ghi rõ trong báo giá."
+  },
+  {
+   "q": "Hàng của tôi ở Thái Bình cũ có nhận không?",
+   "a": "Có, Thái Bình cũ nay thuộc Hưng Yên và nằm trong tuyến này. Bạn gửi địa chỉ cụ thể để chúng tôi xác nhận."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

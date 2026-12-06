@@ -91,6 +91,34 @@ describe('Admin', () => {
     expect(log).toBeTruthy();
   });
 
+  it('xuất Excel (.xlsx): chỉ admin, file zip hợp lệ, tiêu đề tiếng Việt, công thức chỉ là chữ', async () => {
+    w = await makeWorker();
+    await postQuote(w, validBody({ contact_name: '=HYPERLINK("http://evil")', company: 'Cty <A&B>' }));
+    const staff = await loginAs(w, 'staff', STAFF_PW);
+    expect((await w.fetch('/api/admin/leads/export.xlsx', { headers: staff.h() })).status).toBe(403);
+    const admin = await loginAs(w, 'admin', ADMIN_PW);
+    const r = await w.fetch('/api/admin/leads/export.xlsx', { headers: admin.h() });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toContain('spreadsheetml');
+    const buf = new Uint8Array(await r.arrayBuffer());
+    expect([buf[0], buf[1]]).toEqual([0x50, 0x4b]); // "PK"
+    const text = new TextDecoder().decode(buf);
+    expect(text).toContain('Trạng thái');
+    expect(text).toContain('Mới');
+    expect(text).toContain('t="inlineStr"');
+    expect(text).toContain('=HYPERLINK(&quot;http://evil&quot;)');
+    expect(text).toContain('Cty &lt;A&amp;B&gt;');
+    expect(text).not.toContain('<f>');
+  });
+
+  it('thống kê có lượt bấm Gọi/Zalo', async () => {
+    w = await makeWorker();
+    await w.fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e: 'click_zalo', loc: 'fab_zalo', path: '/' }) });
+    const admin = await loginAs(w, 'admin', ADMIN_PW);
+    const d = await (await w.fetch('/api/admin/stats', { headers: admin.h() })).json() as { clicks: { byEvent: { k: string; total: number }[] } };
+    expect(d.clicks.byEvent).toEqual([{ k: 'click_zalo', total: 1 }]);
+  });
+
   it('xóa theo yêu cầu: chỉ admin, xóa cả lịch sử, có audit', async () => {
     w = await makeWorker();
     await postQuote(w, validBody());
