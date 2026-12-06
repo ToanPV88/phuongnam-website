@@ -1,8 +1,10 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import locations from './data/locations.json';
+import regions from './data/regions.json';
 
-const locationIds = locations.map((l) => l.stable_id) as [string, ...string[]];
+// Tỉnh/thành (34 đơn vị) + khu vực (miền Tây, miền Trung) cho trang tuyến theo vùng
+const locationIds = [...locations.map((l) => l.stable_id), ...regions.map((r) => r.stable_id)] as [string, ...string[]];
 const publishStatus = z.enum(['draft', 'published']);
 
 const faq = z.array(z.object({ q: z.string().min(5), a: z.string().min(10) })).default([]);
@@ -39,7 +41,7 @@ const routes = defineCollection({
       origin_id: z.enum(locationIds),
       destination_id: z.enum(locationIds),
       demo: z.boolean().default(false),
-      service_types: z.array(z.enum(['nguyen-chuyen', 'hang-ghep', 'may-moc', 'dinh-ky'])).min(1),
+      service_types: z.array(z.enum(['nguyen-chuyen', 'hang-ghep', 'may-moc', 'dinh-ky', 'hang-gap'])).min(1),
       summary: z.string().min(40),
       pickup_areas: z.array(z.string()).default([]),
       delivery_areas: z.array(z.string()).default([]),
@@ -69,4 +71,22 @@ const routes = defineCollection({
     ),
 });
 
-export const collections = { services, routes };
+// Bài viết kinh nghiệm gửi hàng (Markdown). Không bịa số liệu; chỉ hướng dẫn thực tế.
+const posts = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/posts' }),
+  schema: z
+    .object({
+      title: z.string().min(10).max(90),
+      metaTitle: z.string().min(10).max(65),
+      description: z.string().min(50).max(160),
+      published_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      updated_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      cover: z.string().optional(), // tên file trong src/assets/photos
+      category: z.enum(['kinh-nghiem', 'tin-tuc']).default('kinh-nghiem'),
+      related_services: z.array(z.string()).default([]),
+      publish_status: publishStatus,
+    })
+    .strict(),
+});
+
+export const collections = { services, routes, posts };

@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 import { Miniflare } from 'miniflare';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { pbkdf2Hash } from '../../worker/crypto';
 
 let bundled: string | null = null;
@@ -44,14 +44,17 @@ export async function makeWorker(opts: { vars?: Record<string, string>; turnstil
         if (opts.turnstile === 'down') return new Response('err', { status: 500 });
         return Response.json({ success: (opts.turnstile ?? 'pass') === 'pass' });
       }
+      if (req.url.includes('api.resend.com') || req.url.includes('api.telegram.org')) return Response.json({ id: 'x', ok: true });
       if (req.url.includes('hooks.example.test')) return new Response('', { status: opts.webhook === 'fail' ? 500 : 200 });
       return new Response('blocked', { status: 599 });
     },
   });
   const db = await mf.getD1Database('DB');
   if (!opts.dbFail) {
-    const sql = readFileSync('migrations/0001_init.sql', 'utf8').replace(/--.*$/gm, '');
-    for (const stmt of sql.split(';').map((s) => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
+    for (const f of readdirSync('migrations').filter((x) => x.endsWith('.sql')).sort()) {
+      const sql = readFileSync('migrations/' + f, 'utf8').replace(/--.*$/gm, '');
+      for (const stmt of sql.split(';').map((s) => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
+    }
   }
   const fetchW = (path: string, init?: RequestInit) => mf.dispatchFetch('https://staging.example.test' + path, init as never) as unknown as Promise<Response>;
   return { mf, db, fetch: fetchW, calls };

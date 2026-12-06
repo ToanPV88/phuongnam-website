@@ -1,48 +1,54 @@
 # Thông tin cần chủ doanh nghiệp cung cấp / xác nhận
 
-> Cập nhật: 05/12/2026. Site chạy được ở local/staging với dữ liệu DEMO (có banner cảnh báo). **Build production tự động bị chặn** (`scripts/check-production-gate.mjs`) cho đến khi các mục "Bắt buộc" được điền vào `config/company.json` (sao chép từ `config/company.example.json`).
+> Cập nhật: 06/12/2026 (theo phiếu khảo sát chủ DN gửi ngày 06/12/2026). Thông tin thật đã nằm trong `config/company.json` (`demo: false`). **Build production vẫn bị chặn** (`scripts/check-production-gate.mjs`) cho đến khi điền đủ giờ làm việc, tên miền và duyệt chính sách bảo mật.
 
 ## A. Bắt buộc trước khi chạy thật (production)
 
 | # | Thông tin | Điền vào | Trạng thái |
 |---|---|---|---|
-| A1 | Tên thương hiệu hiển thị (hiện tạm "Vận tải Phương Nam (DEMO)" theo tên dự án) | `company.json → brand` | ⏳ Chờ |
-| A2 | Tên pháp nhân, mã số thuế | `legalName`, `taxId` | ⏳ Chờ |
-| A3 | Tên miền (đã có hay cần mua? Không tự mua) | `domain`, biến `SITE_URL` | ⏳ Chờ |
-| A4 | Hotline (số thật, đã thử gọi trên điện thoại) | `phone`, `phoneDisplay` | ⏳ Chờ |
-| A5 | Số Zalo nhận tin khách | `zalo` | ⏳ Chờ |
-| A6 | Email nhận lead / liên hệ | `email` | ⏳ Chờ |
-| A7 | Địa chỉ trụ sở hoặc khu vực hoạt động, giờ làm việc | `address`, `hours` | ⏳ Chờ |
-| A8 | Duyệt chính sách bảo mật: người chịu trách nhiệm, thời hạn lưu dữ liệu (đề xuất 24 tháng), email nhận yêu cầu xóa dữ liệu | `privacy.*`, `approved: true` | ⏳ Chờ (bản nháp ở `/chinh-sach-bao-mat/`) |
+| A1 | Tên thương hiệu | `brand` | ✅ "Công ty Vận tải Phương Nam" |
+| A2 | Tên pháp nhân, mã số thuế | `legalName`, `taxId` | ✅ CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ĐẦU TƯ VẬN TẢI PHƯƠNG NAM · MST 0316003575 |
+| A3 | Tên miền (chưa có; không tự mua) | `domain`, biến `SITE_URL` | ⏳ Chờ quyết định mua (gợi ý: vantaiphuongnam.vn / .com.vn) |
+| A4 | Hotline | `phone`, `phone2` | ✅ 096.334.7227 và 096.474.9227 (nên gọi thử từ trang staging) |
+| A5 | Số Zalo nhận tin khách | `zalo` | ✅ 0963347227 |
+| A6 | Email liên hệ | `email` | ✅ Vantaiphuongnam227@gmail.com |
+| A7a | Địa chỉ | `address` | ✅ 03 Đường Huỳnh Thị Hai, P. Trung Mỹ Tây, TP. Hồ Chí Minh |
+| A7b | **Giờ làm việc / giờ nhận điện thoại** | `hours` | ⏳ Chờ |
+| A8 | Duyệt chính sách bảo mật: thời hạn lưu dữ liệu (đề xuất 24 tháng), xác nhận người chịu trách nhiệm (đang để tên công ty) và email nhận yêu cầu xóa dữ liệu (đang để email công ty) | `privacy.*`, `approved: true` | ⏳ Chờ duyệt bản nháp `/chinh-sach-bao-mat/` |
 | A9 | Duyệt điều kiện dịch vụ (`/dieu-kien-dich-vu/`) | sửa trực tiếp trang | ⏳ Chờ |
-| A10 | Tài khoản Cloudflare: đã có (05/12/2026). Cần API token + GitHub Secrets để chạy workflow "Deploy staging" | xem `docs/RUNBOOK.md` §3 | ⏳ Đang làm |
-| A11 | Danh sách người dùng trang quản trị (tên, vai trò admin/nhân viên) | secret `ADMIN_USERS` | ⏳ Chờ |
+| A10 | Cloudflare + GitHub Secrets cho "Deploy staging" | `docs/RUNBOOK.md` §3 | ✅ Staging chạy từ 05/12/2026 |
+| A11 | Danh sách người dùng trang quản trị (tên, vai trò admin/nhân viên) | secret `ADMIN_USERS` | ⏳ Chờ (hiện chỉ có `admin`) |
 
-## B. Nên có để chọn tuyến, từ khóa và nội dung (không chặn kỹ thuật)
+## B. Thông báo lead mới và đo lường (miễn phí, chủ DN tự đặt, **không gửi trong chat**)
+
+| # | Việc | Đặt ở đâu | Trạng thái |
+|---|---|---|---|
+| B-N1 | Email báo lead: tạo tài khoản Resend miễn phí bằng Vantaiphuongnam227@gmail.com, tạo API key | GitHub → Settings → Secrets → Actions: `RESEND_API_KEY`, `NOTIFY_EMAIL_TO` = email đã đăng ký Resend | ⏳ Chờ |
+| B-N2 | Hoặc/và Telegram: tạo bot bằng @BotFather, lấy chat id | Secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | ⏳ Chờ |
+| B-N3 | Zalo OA (báo tin qua Zalo cần OA được duyệt, chưa có API tức thời miễn phí) | Sau khi có OA | ⏳ Để sau |
+| B-M1 | Google Analytics 4: Measurement ID `G-…` | GitHub → Settings → Variables → Actions: `PUBLIC_GA4_ID` | ⏳ Chờ |
+| B-M2 | Facebook Pixel ID (số) | Variable `PUBLIC_FB_PIXEL_ID` | ⏳ Chờ |
+| B-M3 | Zalo OA ID (để hiện khung chat Zalo) | Variable `PUBLIC_ZALO_OA_ID` | ⏳ Chờ |
+| B-M4 | Google Search Console | Sau khi có tên miền | ⏳ Chờ |
+
+## C. Nên có để nội dung tốt hơn (không chặn kỹ thuật)
 
 | # | Thông tin | Dùng cho |
 |---|---|---|
-| B1 | Dữ liệu đơn 30–90 ngày gần nhất (ẩn danh): điểm đi/đến, loại hàng, nguyên chuyến/ghép, giá bán, giá đối tác, nguồn khách, sự cố | `docs/BASELINE.md`, `docs/route-evidence.csv` → chọn 5–10 tuyến SEO và từ khóa nhóm C |
-| B2 | ✅ 05/12/2026: chủ doanh nghiệp xác nhận có nhận hàng ghép, máy móc và vận chuyển định kỳ → đã bật cả 5 dịch vụ. Còn cần: máy móc có bố trí được xe cẩu không, giới hạn tải trọng | `src/content/services/*.json` |
-| B3 | Loại xe/tải trọng đối tác có thể bố trí đã kiểm tra | Nội dung trang tuyến/dịch vụ |
-| B4 | Có xuất hóa đơn VAT? Có ký hợp đồng? Hỗ trợ bảo hiểm hàng hóa? | `vatInvoice`, `contract`, `cargoInsurance` (chỉ hiển thị khi `true`) |
-| B5 | Quy trình và thời gian phản hồi thực tế | `responseTimeClaim` (để trống = không hứa hẹn thời gian) |
-| B6 | 3–5 chuyến hàng thực tế được phép công bố (ảnh có quyền dùng, không lộ khách/giá) | Trang `/chuyen-hang-thuc-te/` (chưa build vì chưa có dữ liệu) |
-| B7 | Logo thật (SVG/PNG) | `logo` | — 05/12: đã nhận logo (ảnh JPG 598px, bị cắt chữ). Site dùng bản vẽ lại dạng vector (src/components/Logo.astro, TruckMark.astro). Nên xin file gốc AI/SVG/PNG nền trong để khớp 100%.
-| B10 | Ảnh thực tế (đã được phép, che thông tin nhạy cảm): 1 ảnh hero, 1 ảnh/dịch vụ, 6–9 ảnh giao nhận, 1 ảnh văn phòng/điều phối | Danh sách vị trí và cách thêm: `docs/PHOTOS.md` | — 05/12: đã gắn 10 ảnh minh họa (có nhãn); vẫn cần ảnh chuyến hàng thật.
-| B8 | Ngân sách và quyết định chạy Google Ads (GĐ06) | Không tự chi |
-| B9 | Kênh nhận thông báo lead mới (Google Chat/Slack/Discord webhook…) | secret `NOTIFY_WEBHOOK_URL` (tùy chọn) |
+| C1 | Dữ liệu đơn 30–90 ngày gần nhất (ẩn danh): điểm đi/đến, loại hàng, nguyên chuyến/ghép, nguồn khách | Chọn thêm tuyến SEO, viết sâu hơn trang tuyến hiện có |
+| C2 | ✅ Tuyến (khảo sát 06/12): HCM nội/ngoại thành, HCM–miền Tây, HCM–miền Trung, HCM–Hà Nội/Hưng Yên/Vĩnh Phúc (2 chiều) → đã xuất bản 10 trang tuyến. Còn cần: thời gian chạy thường gặp, tỉnh miền Trung/miền Tây hay đi nhất | `src/content/routes/*.json` |
+| C3 | ✅ Hàng: máy móc, nội thất/gia dụng, hàng khô. Còn cần: có bố trí xe cẩu/xe nâng không, giới hạn tải trọng | Trang dịch vụ máy móc |
+| C4 | ✅ Có hóa đơn VAT, có hợp đồng. Còn cần: có hỗ trợ bảo hiểm hàng hóa không | `cargoInsurance` |
+| C5 | Thời gian phản hồi báo giá thực tế | `responseTimeClaim` (để trống = không hứa) |
+| C6 | 3–5 chuyến hàng thực tế được phép công bố (ảnh thật, không lộ khách/giá) | Trang `/chuyen-hang-thuc-te/` (chưa build) |
+| C7 | File logo gốc (AI/SVG/PNG nền trong) | Hiện dùng bản vẽ lại vector |
+| C8 | Ảnh chuyến hàng thật (thay ảnh minh họa AI) | `docs/PHOTOS.md` |
+| C9 | Đánh giá thật của khách (có đồng ý công bố) | Chưa hiển thị đánh giá nào |
 
-## C. Quyền truy cập công cụ
+## D. Giả định đang dùng
 
-| Công cụ | Cần gì | Trạng thái |
-|---|---|---|
-| GitHub | Repo `ToanPV88/phuongnam-website` | ✅ Đã có |
-| Cloudflare | Tài khoản + API token (quyền Workers Scripts, D1, Turnstile) đặt trong GitHub Secrets | ⏳ Chờ |
-| Google Analytics 4 | Tạo property, gửi Measurement ID `G-XXXX` | ⏳ Chờ (xem `docs/ANALYTICS-GSC.md`) |
-| Google Search Console | Xác minh domain sau khi có tên miền | ⏳ Chờ |
+- Ngân sách marketing ~0đ, mục tiêu khách từ mạng xã hội → ưu tiên kênh miễn phí: SEO, Zalo, Facebook, bài "Kinh nghiệm gửi hàng". Chưa chạy quảng cáo.
+- Vĩnh Phúc đã nhập vào Phú Thọ từ 12/6/2025: trang tuyến dùng tên Phú Thọ, có ghi chú tên cũ.
 
-## D. Giả định đang dùng (cần xác nhận)
-
-- Thị trường: toàn quốc, chưa chọn miền. Trí nhớ dự án có ghi giả định "trụ sở phía Nam" nhưng **chưa xác nhận**, nên website chưa ưu tiên từ khóa địa phương.
-- Hai tuyến TP.HCM → Hà Nội và TP.HCM → Đà Nẵng chỉ là **bản mẫu DEMO** để minh họa template; không được xuất bản.
+## Chi phí phát sinh
+0đ. Resend (gói miễn phí), Telegram, GA4, Pixel đều miễn phí. Không bật dịch vụ trả phí nào.

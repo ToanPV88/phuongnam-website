@@ -131,3 +131,21 @@ test('ảnh: không gọi ảnh minh họa là thực tế, slot trống vẫn h
   await page.goto('/dich-vu/van-chuyen-may-moc/');
   await expect(page.locator('.photo-slot').first()).toContainText('Vị trí ảnh thực tế');
 });
+
+test('bấm nút Gọi được đếm vào /api/events; trang tuyến vùng và bài viết hiển thị', async ({ page }) => {
+  await page.goto('/');
+  const btn = page.locator('a[href^="tel:"]:visible').first();
+  await expect(btn).toBeVisible();
+  const req = page.waitForRequest((r) => r.url().endsWith('/api/events') && r.method() === 'POST');
+  await btn.evaluate((a) => a.addEventListener('click', (e) => e.preventDefault(), { once: true }));
+  await btn.click();
+  const r = await req;
+  const raw = r.postDataBuffer()?.toString('utf8') || r.postData() || '';
+  if (raw) expect(JSON.parse(raw).e).toBe('click_call'); // sendBeacon: một số trình duyệt không lộ body cho Playwright
+  expect((await r.response())?.status() ?? 204).toBe(204);
+  await page.goto('/tuyen-van-chuyen/ho-chi-minh/mien-tay/');
+  await expect(page.locator('h1')).toContainText('miền Tây');
+  await expect(page.locator('.region-list li')).toHaveCount(6);
+  await page.goto('/kinh-nghiem/');
+  expect(await page.locator('.post-card').count()).toBeGreaterThanOrEqual(4);
+});

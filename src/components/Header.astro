@@ -3,7 +3,7 @@ import { company } from '../lib/site';
 import Logo from './Logo.astro';
 const { path } = Astro.props as { path: string };
 const items = [
-  ['/dich-vu/', 'Dịch vụ'], ['/tuyen-van-chuyen/', 'Tuyến vận chuyển'], ['/bang-gia/', 'Bảng giá'], ['/gioi-thieu/', 'Giới thiệu'], ['/lien-he/', 'Liên hệ'],
+  ['/dich-vu/', 'Dịch vụ'], ['/tuyen-van-chuyen/', 'Tuyến vận chuyển'], ['/bang-gia/', 'Bảng giá'], ['/kinh-nghiem/', 'Kinh nghiệm'], ['/gioi-thieu/', 'Giới thiệu'], ['/lien-he/', 'Liên hệ'],
 ];
 const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
 ---

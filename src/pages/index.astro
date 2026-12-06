@@ -8,10 +8,12 @@ import Gallery from '../components/Gallery.astro';
 import { Picture } from 'astro:assets';
 import { photosFor } from '../lib/photos';
 import TruckMark from '../components/TruckMark.astro';
+import { getVisiblePosts, postPath, fmtDate } from '../lib/posts';
 import { company, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
 const services = await getVisibleServices();
 const routes = await getVisibleRoutes();
 const heroBg = photosFor('hero')[0];
+const posts = (await getVisiblePosts()).slice(0, 3);
 const trust = [
   ['M12 2 3 7v10l9 5 9-5V7z', 'Nhận hàng tận nơi', 'Tại kho, xưởng hoặc cửa hàng của bạn'],
   ['M4 4h16v4H4zm0 6h16v10H4z', 'Báo giá rõ ràng', 'Ghi rõ đã gồm gì, phụ phí nào có thể phát sinh'],
@@ -109,6 +111,20 @@ const faq = [
   </section>
 
   <Gallery />
+
+  {posts.length > 0 && (
+    <section class="section alt">
+      <div class="wrap">
+        <h2>Kinh nghiệm gửi hàng</h2>
+        <div class="grid g3">
+          {posts.map((p) => (
+            <article class="card post-card"><p class="post-meta">{fmtDate(p.data.published_at)}</p><h3 class="h3"><a href={postPath(p.id)}>{p.data.title}</a></h3><p>{p.data.description}</p><a class="more" href={postPath(p.id)}>Đọc tiếp →</a></article>
+          ))}
+        </div>
+        <p style="margin-top:18px"><a class="btn btn-outline" href="/kinh-nghiem/">Xem tất cả bài viết</a></p>
+      </div>
+    </section>
+  )}
   <section class="section alt"><div class="wrap content"><Faq items={faq} /></div></section>
   <CtaBand />
 </Base>

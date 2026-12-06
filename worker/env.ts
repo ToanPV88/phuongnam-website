@@ -17,4 +17,11 @@ export interface Env {
   ACCESS_ADMIN_EMAILS?: string;
   /** Webhook thông báo lead mới (không chứa PII), tùy chọn */
   NOTIFY_WEBHOOK_URL?: string;
+  /** Email báo lead mới qua Resend (miễn phí 3.000 email/tháng). Chưa có tên miền: gửi từ onboarding@resend.dev tới email đã đăng ký Resend. */
+  RESEND_API_KEY?: string;
+  NOTIFY_EMAIL_TO?: string;
+  NOTIFY_EMAIL_FROM?: string;
+  /** Telegram bot (miễn phí, báo tức thì trên điện thoại) */
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
 }

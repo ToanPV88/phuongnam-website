@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { Picture } from 'astro:assets';
+import { render, getCollection } from 'astro:content';
+import { getVisiblePosts, postPath, fmtDate } from '../../lib/posts';
+import { photoByFile } from '../../lib/photos';
+import { abs, company } from '../../lib/site';
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts();
+  return posts.map((p) => ({ params: { slug: p.id }, props: { p, all: posts } }));
+}
+const { p, all } = Astro.props;
+const d = p.data;
+const { Content } = await render(p);
+const path = postPath(p.id);
+const services = (await getCollection('services')).filter((s) => d.related_services.includes(s.data.slug) && s.data.publish_status === 'published');
+const others = all.filter((x) => x.id !== p.id).slice(0, 3);
+const cover = d.cover ? photoByFile(d.cover) : null;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description,
+  datePublished: d.published_at, dateModified: d.updated_at || d.published_at, inLanguage: 'vi',
+  author: { '@type': 'Organization', name: company.brand, url: abs('/') }, publisher: { '@type': 'Organization', name: company.brand },
+  mainEntityOfPage: abs(path), ...(cover ? { image: abs(cover.src) } : {}),
+};
+---
+<Base title={d.metaTitle} description={d.description} path={path} noindex={d.publish_status !== 'published'} jsonld={[ld]} ogType="article">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/kinh-nghiem/', 'Kinh nghiệm gửi hàng'], [path, d.title]]} />
+    <h1>{d.title}</h1>
+    <p class="post-meta">{company.brand} · <time datetime={d.published_at}>{fmtDate(d.published_at)}</time>{d.updated_at && <> · cập nhật {fmtDate(d.updated_at)}</>}</p>
+  </div></div>
+  <section class="section"><div class="wrap two-col">
+    <article class="content prose">
+      {cover && <figure class="photo media-top" style="aspect-ratio:16 / 9"><Picture src={cover} alt="" widths={[800, 1200]} sizes="(min-width: 960px) 760px, 100vw" formats={['avif', 'webp']} loading="eager" /></figure>}
+      <Content />
+      {services.length > 0 && <><h2>Dịch vụ liên quan</h2><p>{services.map((s) => <a class="pill" href={`/dich-vu/${s.data.slug}/`}>{s.data.title}</a>)}</p></>}
+      {others.length > 0 && <><h2>Bài viết khác</h2><ul>{others.map((o) => <li><a href={postPath(o.id)}>{o.data.title}</a></li>)}</ul></>}
+    </article>
+    <aside class="sticky"><QuoteForm id="post-form" compact title="Nhận báo giá" /></aside>
+  </div></section>
+</Base>

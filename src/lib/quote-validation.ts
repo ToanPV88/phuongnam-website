@@ -1,7 +1,7 @@
 // Dùng chung cho client và Worker. Không phụ thuộc thư viện ngoài.
 export const CARGO_TYPES = {
   'hang-tieu-dung': 'Hàng tiêu dùng, bao kiện',
-  'noi-that': 'Nội thất, đồ gỗ',
+  'noi-that': 'Nội thất, đồ gia dụng',
   'may-moc': 'Máy móc, thiết bị',
   'vat-lieu': 'Vật liệu xây dựng, sắt thép',
   'bao-bi': 'Bao bì, nguyên vật liệu',

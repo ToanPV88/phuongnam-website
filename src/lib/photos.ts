@@ -28,3 +28,9 @@ export function photosFor(slot: string): Photo[] {
   return list.filter((p) => p.permission_confirmed && p.slots.includes(slot)).map((p) => ({ ...p, src: byName.get(p.file)! }));
 }
 
+/** Ảnh theo tên file (dùng cho ảnh bìa bài viết). Thiếu file → lỗi build. */
+export function photoByFile(file: string): ImageMetadata {
+  const m = byName.get(file);
+  if (!m) throw new Error(`Không tìm thấy ảnh src/assets/photos/${file}`);
+  return m;
+}

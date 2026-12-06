@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { SECURITY_HEADERS, json, withHeaders } from './http';
 import { handleCreateQuote } from './quotes';
+import { handleEvent } from './events';
 import { authMode, getSession, login, logoutCookie } from './auth';
 import { handleAdminApi } from './admin-api';
 import { ADMIN_CSP, ADMIN_CSS, ADMIN_JS, appPage, loginPage } from './admin-ui';
@@ -15,6 +16,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (p === '/api/quotes') {
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
     return handleCreateQuote(req, env, ctx);
+  }
+  if (p === '/api/events') {
+    if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+    return handleEvent(req, env);
   }
   if (p === '/api/health') return json({ ok: true, env: env.ENVIRONMENT });
 

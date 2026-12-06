@@ -1,0 +1,54 @@
+{
+ "origin_id": "ho-chi-minh",
+ "destination_id": "ha-noi",
+ "service_types": [
+  "nguyen-chuyen",
+  "hang-ghep",
+  "may-moc",
+  "hang-gap"
+ ],
+ "summary": "Tuyến Bắc – Nam chiều ra: chúng tôi nhận hàng tận nơi tại TP. Hồ Chí Minh và giao tận nơi tại Hà Nội. Phù hợp hàng của nhà máy, nhà phân phối, công ty thương mại cần chuyển máy móc, nội thất, hàng khô ra miền Bắc.",
+ "pickup_areas": [
+  "Các quận, phường của TP. Hồ Chí Minh: lấy tận kho, xưởng, cửa hàng",
+  "Khu vực Bình Dương, Bà Rịa – Vũng Tàu cũ (nay thuộc TP. Hồ Chí Minh): xác nhận khi báo giá"
+ ],
+ "delivery_areas": [
+  "Các quận, huyện của Hà Nội",
+  "Khu công nghiệp quanh Hà Nội như Thăng Long, Quang Minh, Nội Bài: giao tận cổng kho"
+ ],
+ "constraints": [
+  "Xe vào nội đô Hà Nội theo khung giờ cho phép xe tải; giờ giao cụ thể thống nhất khi báo giá",
+  "Hàng quá khổ, quá tải cần báo trước để kiểm tra xe và giấy phép phù hợp"
+ ],
+ "packing_notes": [
+  "Máy móc: báo trước kích thước, trọng lượng từng kiện và điểm có xe nâng/cẩu hay không để chọn xe phù hợp.",
+  "Nội thất, đồ gia dụng: bọc màng PE hoặc mút xốp các góc cạnh, tháo rời chân, kính, gương nếu được.",
+  "Hàng đi đường dài: chèn chặt, không để kiện xô lệch trong thùng xe."
+ ],
+ "faq": [
+  {
+   "q": "Có nhận hàng lẻ vài kiện từ TP.HCM ra Hà Nội không?",
+   "a": "Có. Lô nhỏ đi hàng ghép, tính theo khối lượng hoặc thể tích; lô lớn nên đi nguyên chuyến để chủ động giờ giao."
+  },
+  {
+   "q": "Có xuất hóa đơn VAT cho tuyến này không?",
+   "a": "Có, chúng tôi xuất hóa đơn VAT theo yêu cầu. Bạn ghi chú khi gửi yêu cầu báo giá."
+  }
+ ],
+ "demo": false,
+ "pricing_optional": null,
+ "transit_optional": null,
+ "case_example": null,
+ "evidence": [
+  {
+   "type": "owner_survey",
+   "ref": "Khảo sát thông tin website, mục 10 'Các tuyến vận chuyển thường xuyên'",
+   "date": "2026-12-06"
+  }
+ ],
+ "service_confirmed": true,
+ "editorial_approved": true,
+ "reviewer": "Chủ doanh nghiệp (khảo sát 06/12/2026)",
+ "reviewed_at": "2026-12-06",
+ "publish_status": "published"
+}

@@ -1,0 +1,48 @@
+{
+ "slug": "van-chuyen-hang-gap",
+ "order": 7,
+ "title": "Vận chuyển hàng gấp",
+ "h1": "Vận chuyển hàng gấp, hàng cần giao nhanh đi tỉnh",
+ "metaTitle": "Vận chuyển hàng gấp đi tỉnh – xe chạy thẳng, giao tận nơi",
+ "metaDescription": "Hàng cần giao gấp? Gọi hoặc nhắn Zalo, chúng tôi kiểm tra xe trống, báo giá và thời gian dự kiến ngay để hàng đi sớm nhất có thể.",
+ "summary": "Khi hàng cần đến nơi sớm, chúng tôi ưu tiên xe chạy thẳng, hạn chế trung chuyển và báo rõ thời gian dự kiến trước khi bạn quyết định.",
+ "forWho": [
+  "Nhà máy cần linh kiện, vật tư gấp để không dừng sản xuất",
+  "Đơn hàng phát sinh cần giao kịp hẹn với khách",
+  "Hàng bổ sung cho công trình, cửa hàng đang thiếu"
+ ],
+ "capabilities": [
+  "Kiểm tra xe trống và báo giá nhanh qua điện thoại hoặc Zalo",
+  "Ưu tiên xe chạy thẳng, hạn chế bốc dỡ trung gian",
+  "Báo thời gian dự kiến trước khi nhận hàng",
+  "Cập nhật vị trí chuyến hàng khi bạn cần"
+ ],
+ "process": [
+  "Gọi hotline hoặc nhắn Zalo kèm điểm lấy, điểm giao, loại hàng",
+  "Chúng tôi kiểm tra xe và báo giá, thời gian dự kiến",
+  "Bạn xác nhận, xe đến lấy hàng",
+  "Theo dõi và báo khi hàng đã giao"
+ ],
+ "notIncluded": [
+  "Thời gian giao phụ thuộc quãng đường, giờ cấm tải và điều kiện giao thông thực tế; chúng tôi báo trước, không hứa mốc giờ khi chưa kiểm tra"
+ ],
+ "quoteNeeds": [
+  "Điểm lấy, điểm giao",
+  "Loại hàng, khối lượng hoặc kích thước",
+  "Thời điểm cần hàng đến nơi"
+ ],
+ "faq": [
+  {
+   "q": "Hàng gấp có đắt hơn không?",
+   "a": "Thường có, vì xe phải chạy riêng hoặc điều chỉnh lịch. Chúng tôi báo rõ giá trước để bạn quyết định."
+  },
+  {
+   "q": "Cách nhanh nhất để đặt xe gấp?",
+   "a": "Gọi hotline hoặc nhắn Zalo. Form trên website cũng được, nhưng điện thoại sẽ nhanh hơn với chuyến gấp."
+  }
+ ],
+ "publish_status": "published",
+ "proof": [],
+ "needsOwnerConfirmation": false,
+ "reviewed_at": "2026-12-06"
+}
