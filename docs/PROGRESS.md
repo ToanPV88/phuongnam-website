@@ -74,3 +74,10 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - 06/12/2026: tên miền vantaiphuongnam.com (mua trên Cloudflare). Thêm workflow 'Deploy production' (chạy tay), Custom Domain apex + www, Turnstile tự tạo, sửa gate (bỏ nhầm khóa demo). Chờ chủ DN duyệt chính sách bảo mật + quyền Zone cho token + PROD_ADMIN_PASSWORD.
 - 06/12/2026: định vị trang chủ 'chuyên tuyến, chuyên hàng, có pháp nhân' (H1 máy móc/nội thất/hàng khô theo tuyến, 4 lý do: MST/VAT/hợp đồng, giờ 6–22, hai chiều Nam⇄Bắc, lấy tận xưởng HCM; mục 'Hàng khó'). Chờ chủ DN trả lời 6 câu (năm hoạt động, thời gian báo giá, bồi thường, cập nhật Zalo, Chủ nhật/lễ, khách đồng ý nêu tên).
 - 06/12/2026: form báo giá: chọn tỉnh/thành bằng danh sách (chọn lại được), kèm ô địa chỉ chi tiết; cho phép chở trong cùng tỉnh.
+
+## 06/12/2026 – Tìm khách tự động (xem docs/TIM-KHACH.md)
+- (1) **Khách tiềm năng**: GitHub Actions `prospects-weekly.yml` sáng thứ Hai ~6:00 VN tải bản trích OpenStreetMap Việt Nam (Geofabrik), lọc doanh nghiệp có liên hệ công khai, gán tỉnh theo ranh giới, chấm điểm (`src/lib/prospecting.ts`), nạp D1 production (job bỏ qua nếu production chưa có bảng mới), tóm tắt Telegram. Bỏ công ty vận tải. Nhập CSV danh sách riêng trong quản trị.
+- (2) **Tin cần xe**: Cron Trigger Worker production (staging không có lịch) 6–22h VN, 2 tiếng/lần, đọc RSS (Google Alerts), chấm điểm ý cần xe + tuyến, báo Telegram tin đúng tuyến, giữ 60 ngày. Ô "Dán tin" cho tin từ nhóm Facebook/Zalo (không quét tự động được: API nhóm đã bị Meta tắt, cào vi phạm điều khoản).
+- (3) **Tin soạn sẵn** (`src/lib/outreach.ts`): gọi/Zalo/email cho doanh nghiệp, bình luận/nhắn riêng cho tin cần xe; có câu từ chối, nhắc khung giờ Nghị định 91/2020. Không có nút gửi. "Không liên hệ nữa" xóa SĐT/email, không nạp lại.
+- Migration `0003_prospecting.sql`. Test: unit + integration (quét RSS giả, cron, dán tin, CSV, không liên hệ) pass.
+- Chưa chạy thật lần quét tuần (máy Claude không tải được Geofabrik) → sau khi chủ DN chạy Deploy production, chạy tay workflow tuần để kiểm.

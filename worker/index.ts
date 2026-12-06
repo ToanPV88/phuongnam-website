@@ -4,6 +4,7 @@ import { handleCreateQuote } from './quotes';
 import { handleEvent } from './events';
 import { authMode, getSession, login, logoutCookie } from './auth';
 import { handleAdminApi } from './admin-api';
+import { runPostScan } from './watch';
 import { ADMIN_CSP, ADMIN_CSS, ADMIN_JS, appPage, loginPage } from './admin-ui';
 
 const html = (body: string, status = 200, extra: Record<string, string> = {}) =>
@@ -73,5 +74,9 @@ export default {
     res = withHeaders(res, SECURITY_HEADERS);
     if (env.ENVIRONMENT !== 'production') res = withHeaders(res, { 'X-Robots-Tag': 'noindex, nofollow' });
     return res;
+  },
+  // Cron Trigger (wrangler.jsonc → triggers.crons): quét tin cần xe 6:00–22:00 giờ VN, 2 tiếng/lần.
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(runPostScan(env, env.ADMIN_URL ? new URL(env.ADMIN_URL).origin : '').then((r) => console.log('post_scan', JSON.stringify(r))));
   },
 } satisfies ExportedHandler<Env>;

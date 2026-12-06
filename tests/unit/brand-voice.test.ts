@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BANNED = /điều phối|nhà xe đối tác|xe đối tác|mạng lưới (nhà xe|đối tác)|môi giới|đầu mối điều phối/i;
-const ROOTS = ['src/pages', 'src/components', 'src/content', 'src/layouts', 'src/data/photos.json', 'config/company.example.json', 'scripts/make-og.mjs'];
+const ROOTS = ['src/pages', 'src/components', 'src/content', 'src/layouts', 'src/lib/outreach.ts', 'src/data/photos.json', 'config/company.example.json', 'scripts/make-og.mjs'];
 
 function files(p: string): string[] {
   if (statSync(p).isFile()) return [p];

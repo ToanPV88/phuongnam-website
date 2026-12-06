@@ -5,6 +5,7 @@ import { json, nowIso, readJson } from './http';
 import { randomRef } from './crypto';
 import { toCsv } from './csv';
 import { toXlsx } from './xlsx';
+import { handleProspectApi } from './prospect-api';
 import { validateQuote, SELF_SOURCES, CARGO_TYPES, LOAD_TYPES } from '../src/lib/quote-validation';
 
 export const STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'QUOTED', 'WON', 'LOST', 'SPAM'] as const;
@@ -53,6 +54,11 @@ export async function handleAdminApi(req: Request, env: Env, s: Session, path: s
   if (m !== 'GET' && !checkCsrf(req, s)) return json({ error: 'csrf' }, 403);
 
   if (path === '/api/admin/me' && m === 'GET') return json({ user: s.user, role: s.role, csrf: s.csrf });
+
+  if (path.startsWith('/api/admin/prospects') || path.startsWith('/api/admin/watch/')) {
+    const r = await handleProspectApi(req, env, s, path);
+    if (r) return r;
+  }
 
   if (path === '/api/admin/leads' && m === 'GET') {
     const { sql, args } = buildFilters(u);

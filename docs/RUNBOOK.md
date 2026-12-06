@@ -66,6 +66,11 @@ Tên miền mua trên Cloudflare (cùng tài khoản) ngày 06/12/2026. Deploy b
 - Tab "Nguồn marketing": số lead, số đủ điều kiện, số chốt theo kênh tự động (UTM/referrer), kênh tiếp nhận và nguồn khách tự khai. Lọc theo khoảng ngày ở tab Danh sách.
 - Xóa dữ liệu theo yêu cầu của khách: admin mở lead → "Xóa vĩnh viễn" (có ghi nhật ký).
 
+## 5b. Tìm khách tự động
+- Lịch, nguồn dữ liệu, giới hạn pháp lý: `docs/TIM-KHACH.md`.
+- Chạy tay danh sách tuần: GitHub → Actions → "Khách tiềm năng hàng tuần" → Run workflow (cần D1 staging đã có).
+- Quét tin cần xe ngay: trang quản trị → Tin cần xe → Quét ngay. Xem log cron: Cloudflare → Workers → phuongnam-website-staging → Logs.
+
 ## 6. Sự cố
 | Triệu chứng | Kiểm tra |
 |---|---|

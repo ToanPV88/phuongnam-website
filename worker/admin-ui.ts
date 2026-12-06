@@ -2,6 +2,61 @@
 const STATUS_VN: Record<string, string> = { NEW: 'Mới', CONTACTED: 'Đã liên hệ', QUALIFIED: 'Có nhu cầu thật', QUOTED: 'Đã báo giá', WON: 'Chốt đơn', LOST: 'Không chốt', SPAM: 'Rác / spam' };
 export const ADMIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
+// Tab "Khách tiềm năng" và "Tin cần xe". Không dùng innerHTML với dữ liệu (chống XSS). Không có nút gửi: chủ DN tự sao chép và gửi.
+const PROSPECT_JS = `
+(()=>{'use strict';const csrf=document.querySelector('meta[name=csrf]').content;const role=document.querySelector('meta[name=role]').content;
+const $=s=>document.querySelector(s);let ppage=1;let meta=null;
+if(role!=='admin')document.querySelectorAll('.adminonly').forEach(e=>e.hidden=true);
+const el=(t,props={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids)e.append(c instanceof Node?c:document.createTextNode(c??''));return e};
+const fmt=iso=>iso?new Date(iso).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'';
+const api=async(url,opt={})=>{const r=await fetch(url,{...opt,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},credentials:'same-origin'});if(r.status===401){location.href='/admin/login';throw new Error('auth')}return r};
+const scoreEl=n=>el('span',{class:'sc '+(n>=70?'sc-hi':n>=50?'sc-mid':'')},String(n));
+const safeUrl=u=>/^https?:\\/\\//.test(u||'')?u:'';
+const ext=(u,t)=>safeUrl(u)?el('a',{href:safeUrl(u),target:'_blank',rel:'noopener noreferrer'},t||u):'';
+function drafts(list){const box=el('div');if(!list.length){box.append(el('p',{class:'muted'},'Không có tin soạn sẵn (đã đánh dấu không liên hệ).'));return box}
+for(const d of list){const ta=el('textarea',{rows:String(Math.min(14,d.text.split('\\n').length+2))});ta.value=d.text;const msg=el('span',{role:'status'});
+const kids=[el('h4',{},d.channel),el('div',{class:'muted'},d.when)];if(d.subject){const s=el('input',{value:d.subject,class:'wide'});kids.push(el('label',{},'Tiêu đề: ',s))}
+kids.push(ta,el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(ta.value);msg.textContent=' Đã sao chép'}catch{ta.select();msg.textContent=' Bấm Ctrl+C để sao chép'}}},'Sao chép'),msg);box.append(el('div',{class:'draft'},...kids))}
+box.prepend(el('p',{class:'muted'},'Thay [tên người gửi] bằng tên của bạn. Sửa lại cho tự nhiên trước khi gửi.'));return box}
+function fillMeta(m){if(meta)return;meta=m;const f=$('#pfilters');for(const[k,v]of Object.entries(m.statuses))f.status.append(el('option',{value:k},v));for(const[k,v]of Object.entries(m.industries))f.industry.append(el('option',{value:k},v));for(const[k,v]of Object.entries(m.provinces))f.province.append(el('option',{value:k},v))}
+const pqs=()=>{const p=new URLSearchParams(new FormData($('#pfilters')));for(const[k,v]of[...p])if(!v)p.delete(k);return p};
+async function loadProspects(){const p=pqs();p.set('page',ppage);const r=await api('/api/admin/prospects?'+p);const d=await r.json();fillMeta(d);const tb=$('#prospects tbody');tb.replaceChildren();
+for(const x of d.items){tb.append(el('tr',{'data-id':x.id,onclick:()=>openProspect(x.id)},el('td',{},scoreEl(x.score)),el('td',{},x.name,el('div',{class:'muted'},x.address||'')),el('td',{},d.industries[x.industry]||x.industry),el('td',{},d.provinces[x.province]||''),
+el('td',{},x.phone?el('div',{},el('a',{href:'tel:'+x.phone,onclick:e=>e.stopPropagation()},x.phone)):'',x.website?el('div',{},ext(x.website,'website')):'',x.email?el('div',{},x.email):''),el('td',{},el('span',{class:'badge'},d.statuses[x.status]||x.status))))}
+if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'6'},'Chưa có doanh nghiệp nào. Danh sách tự cập nhật sáng thứ Hai, hoặc bạn nhập danh sách CSV bên dưới.')));
+const pages=Math.max(1,Math.ceil(d.total/d.page_size));$('#ppageinfo').textContent='Trang '+d.page+'/'+pages+' · '+d.total+' doanh nghiệp';$('#pprev').disabled=ppage<=1;$('#pnext').disabled=ppage>=pages;
+$('#plast').textContent=d.last_run?('Lần cập nhật gần nhất: '+fmt(d.last_run.finished_at||d.last_run.started_at)+' · '+(d.last_run.found??0)+' doanh nghiệp mới'):'Chưa chạy lần cập nhật hàng tuần nào.'}
+async function openProspect(id,flash){const r=await api('/api/admin/prospects/'+id);const d=await r.json();const P=d.prospect;const box=$('#pdetail');box.hidden=false;
+const dl=el('dl');for(const[k,v]of[['Điểm',P.score],['Lý do',P.score_reasons],['Ngành',meta&&meta.industries[P.industry]||P.industry],['Tỉnh',meta&&meta.provinces[P.province]||P.province],['Địa chỉ',P.address],['SĐT',P.phone],['Website',P.website],['Email',P.email],['Nguồn',P.source==='osm'?'OpenStreetMap':'Bạn tự nhập'],['Lần đầu thấy',fmt(P.first_seen)],['Đã liên hệ lúc',fmt(P.contacted_at)]])dl.append(el('dt',{},k),el('dd',{},v==null?'':String(v)));
+const st=el('select');for(const[k,v]of Object.entries(meta.statuses)){const o=el('option',{value:k},v);if(k===P.status)o.selected=true;st.append(o)}
+const note=el('textarea',{rows:'3',placeholder:'Ghi chú nội bộ'});note.value=P.note||'';const msg=el('p',{role:'status'},flash||'');
+const save=el('button',{onclick:async()=>{const r=await api('/api/admin/prospects/'+id,{method:'PATCH',body:JSON.stringify({status:st.value,note:note.value})});if(r.ok){loadProspects();openProspect(id,'Đã lưu')}else msg.textContent='Lỗi '+r.status}},'Lưu');
+const dnc=el('button',{onclick:async()=>{if(!confirm('Đánh dấu không liên hệ nữa và xóa SĐT/email của doanh nghiệp này?'))return;await api('/api/admin/prospects/'+id,{method:'PATCH',body:JSON.stringify({status:'DO_NOT_CONTACT'})});loadProspects();openProspect(id,'Đã đánh dấu không liên hệ')}},'Không liên hệ nữa');
+box.replaceChildren(el('button',{onclick:()=>{box.hidden=true}},'Đóng'),el('h2',{},P.name),dl,el('h3',{},'Cập nhật'),el('label',{},'Trạng thái ',st),note,save,' ',dnc,msg,el('h3',{},'Tin chào hàng soạn sẵn'),drafts(d.drafts))}
+$('#pfilters').addEventListener('submit',e=>{e.preventDefault();ppage=1;loadProspects()});$('#pprev').onclick=()=>{ppage--;loadProspects()};$('#pnext').onclick=()=>{ppage++;loadProspects()};
+$('#pimport').onclick=async()=>{const r=await api('/api/admin/prospects/import',{method:'POST',body:JSON.stringify({csv:$('#pcsv').value})});const d=await r.json();$('#pimportmsg').textContent=r.ok?(' Đã nhập '+d.imported+', bỏ qua '+d.skipped):(' Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok){$('#pcsv').value='';loadProspects()}};
+async function loadPosts(){const st=$('#wfilters').status.value;const r=await api('/api/admin/watch/posts?status='+st);const d=await r.json();const tb=$('#posts tbody');tb.replaceChildren();
+for(const x of d.items)tb.append(el('tr',{'data-id':x.id,onclick:()=>openPost(x.id)},el('td',{},fmt(x.found_at)),el('td',{},scoreEl(x.score)),el('td',{},x.route||''),el('td',{},x.title||'',el('div',{class:'muted'},(x.snippet||'').slice(0,160))),el('td',{},x.source||'Bạn dán'),el('td',{},el('span',{class:'badge'},d.statuses[x.status]||x.status))));
+if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'6'},'Chưa có tin nào. Thêm nguồn RSS bên dưới hoặc dán tin bạn thấy.')));
+const sb=$('#wsources tbody');sb.replaceChildren();for(const s of d.sources){const tog=el('button',{type:'button',onclick:async e=>{e.stopPropagation();await api('/api/admin/watch/sources/'+s.id,{method:'PATCH',body:JSON.stringify({enabled:!s.enabled})});loadPosts()}},s.enabled?'Tạm dừng':'Bật lại');
+const del=el('button',{type:'button',onclick:async()=>{if(!confirm('Xóa nguồn này?'))return;await api('/api/admin/watch/sources/'+s.id,{method:'DELETE'});loadPosts()}},'Xóa');
+sb.append(el('tr',{},el('td',{},s.name,el('div',{class:'muted'},s.url.slice(0,70))),el('td',{},fmt(s.last_checked_at)),el('td',{},s.enabled?(s.last_status||'chưa quét'):'đang tạm dừng'),el('td',{},role==='admin'?tog:'',' ',role==='admin'?del:'')))}
+if(!d.sources.length)sb.append(el('tr',{},el('td',{colspan:'4'},'Chưa có nguồn nào.')));
+const rb=$('#wruns tbody');rb.replaceChildren();for(const x of d.runs)rb.append(el('tr',{},el('td',{},fmt(x.started_at)),el('td',{},String(x.checked)),el('td',{},String(x.found)),el('td',{},String(x.alerted)),el('td',{},x.error||'')))}
+async function openPost(id,flash){const r=await api('/api/admin/watch/posts/'+id);const d=await r.json();const P=d.post;const box=$('#wdetail');box.hidden=false;
+const dl=el('dl');for(const[k,v]of[['Điểm',P.score],['Lý do',P.reasons],['Tuyến',P.route],['Tìm thấy',fmt(P.found_at)],['Đăng lúc',P.published_at]])dl.append(el('dt',{},k),el('dd',{},v==null?'':String(v)));
+const mk=(s,t)=>el('button',{onclick:async()=>{await api('/api/admin/watch/posts/'+id,{method:'PATCH',body:JSON.stringify({status:s})});loadPosts();openPost(id,'Đã lưu')}},t);
+box.replaceChildren(el('button',{onclick:()=>{box.hidden=true}},'Đóng'),el('h2',{},P.title||'Tin cần xe'),P.url?el('p',{},ext(P.url,'Mở bài gốc ↗')):'',el('p',{},P.snippet||''),dl,mk('REPLIED','Đã trả lời'),' ',mk('IGNORED','Bỏ qua'),el('p',{role:'status'},flash||''),el('h3',{},'Trả lời soạn sẵn'),drafts(d.drafts))}
+$('#wfilters').addEventListener('submit',e=>{e.preventDefault();loadPosts()});
+const ws=$('#wscan');if(ws)ws.onclick=async()=>{$('#wscanmsg').textContent=' Đang quét…';const r=await api('/api/admin/watch/scan',{method:'POST'});const d=await r.json();$('#wscanmsg').textContent=r.ok?(' Đã xem '+d.checked+' tin, '+d.found+' tin mới, báo '+d.alerted+' tin'+(d.error?' · lỗi: '+d.error:'')):' Lỗi '+r.status;loadPosts()};
+async function analyze(save){const r=await api('/api/admin/watch/analyze',{method:'POST',body:JSON.stringify({text:$('#wtext').value,url:$('#wurl').value,save})});const d=await r.json();const out=$('#wresult');
+if(!r.ok){out.replaceChildren(el('p',{class:'err'},Object.values(d.errors||{}).join('; ')||'Lỗi'));return}
+out.replaceChildren(el('p',{},'Điểm ',scoreEl(d.score),' · ',d.route?('Tuyến: '+d.route):'Chưa nhận ra tuyến công ty chạy',' · ',d.reasons.join('; ')||'không có dấu hiệu cần xe'),d.offer?el('p',{class:'err'},'Tin này giống quảng cáo của bên vận tải khác, có thể không phải khách.'):'',save&&d.id?el('p',{},'Đã lưu vào danh sách.'):'',drafts(d.drafts));if(save)loadPosts()}
+$('#wanalyze').onclick=()=>analyze(false);$('#wsave').onclick=()=>analyze(true);
+$('#wsrcform').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));const r=await api('/api/admin/watch/sources',{method:'POST',body:JSON.stringify(body)});const d=await r.json();$('#wsrcmsg').textContent=r.ok?' Đã thêm':(' Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok){e.target.reset();loadPosts()}});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='prospects')loadProspects();if(b.dataset.view==='posts')loadPosts()}));
+})();`;
+
 const shell = (title: string, body: string, extraHead = '') => `<!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${title}</title><link rel="stylesheet" href="/admin/app.css">${extraHead}</head><body>${body}</body></html>`;
@@ -16,7 +71,7 @@ ${err ? `<p class="err">${err}</p>` : ''}
 
 export const appPage = (csrf: string, user: string, role: string) => shell('Quản trị lead', `
 <header class="top"><strong>Lead báo giá</strong><span class="who">${user.replace(/[<>&"]/g, '')} · ${role}</span>
-<nav><button data-view="list" class="on">Danh sách</button><button data-view="stats">Nguồn marketing</button><button data-view="new">+ Nhập lead</button></nav>
+<nav><button data-view="list" class="on">Danh sách</button><button data-view="stats">Nguồn marketing</button><button data-view="new">+ Nhập lead</button><button data-view="prospects">Khách tiềm năng</button><button data-view="posts">Tin cần xe</button></nav>
 <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button>Đăng xuất</button></form></header>
 <section id="view-list">
  <form id="filters" class="filters">
@@ -50,6 +105,44 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
   <button>Lưu lead</button><p id="newmsg" role="status"></p>
  </form>
 </section>
+<section id="view-prospects" hidden>
+ <p class="hint">Doanh nghiệp có thông tin liên hệ công khai (dữ liệu mở OpenStreetMap, tự cập nhật sáng thứ Hai) và danh sách bạn tự nhập. Điểm càng cao càng hợp với tuyến và loại hàng của công ty. <strong>Hệ thống không tự gửi tin.</strong> Bạn mở từng doanh nghiệp, sửa tin soạn sẵn rồi tự gửi. Gọi 8:00 – 17:00, nhắn 7:00 – 22:00, mỗi nơi một lần; khách từ chối thì bấm "Không liên hệ nữa".</p>
+ <form id="pfilters" class="filters">
+  <input name="q" placeholder="Tìm tên, địa chỉ, SĐT">
+  <select name="status"><option value="">Đang mở (bỏ "không phù hợp")</option></select>
+  <select name="industry"><option value="">Mọi ngành</option></select>
+  <select name="province"><option value="">Mọi tỉnh</option></select>
+  <select name="min_score"><option value="">Mọi điểm</option><option value="50">Từ 50 điểm</option><option value="60">Từ 60 điểm</option><option value="70">Từ 70 điểm</option></select>
+  <label class="chk"><input type="checkbox" name="new_week" value="1"> Mới trong 7 ngày</label>
+  <button>Lọc</button>
+ </form>
+ <p id="plast" class="muted"></p>
+ <div class="tablewrap"><table id="prospects"><thead><tr><th>Điểm</th><th>Doanh nghiệp</th><th>Ngành</th><th>Tỉnh</th><th>Liên hệ</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+ <div class="pager"><button id="pprev">‹ Trước</button><span id="ppageinfo"></span><button id="pnext">Sau ›</button></div>
+ <details class="box adminonly"><summary>Nhập danh sách của bạn (CSV)</summary>
+  <p class="muted">Dòng đầu là tiêu đề, có cột: Tên công ty, SĐT, Website, Email, Ngành, Tỉnh, Địa chỉ (chỉ "Tên công ty" là bắt buộc). Chỉ nhập thông tin liên hệ công khai của doanh nghiệp. Mở file Excel → Lưu thành CSV → mở bằng Notepad → dán vào đây.</p>
+  <textarea id="pcsv" rows="6" placeholder="Tên công ty,SĐT,Website,Ngành,Tỉnh"></textarea><button type="button" id="pimport">Nhập</button><span id="pimportmsg" role="status"></span>
+ </details>
+ <p class="muted">Dữ liệu doanh nghiệp: © OpenStreetMap contributors (ODbL).</p>
+ <aside id="pdetail" class="side" hidden></aside>
+</section>
+<section id="view-posts" hidden>
+ <p class="hint">Tin công khai có người cần xe, quét 9 lần/ngày lúc 6, 8, 10, 12, 14, 16, 18, 20, 22 giờ từ các nguồn RSS bên dưới (ví dụ Google Alerts). Tin đúng tuyến được báo qua Telegram. Tin bạn thấy trong nhóm Facebook/Zalo: dán vào ô "Dán tin" để chấm điểm và lấy câu trả lời soạn sẵn.</p>
+ <form id="wfilters" class="filters"><select name="status"><option value="NEW">Mới</option><option value="REPLIED">Đã trả lời</option><option value="IGNORED">Bỏ qua</option><option value="ALL">Tất cả</option></select><button>Lọc</button><button type="button" id="wscan" class="adminonly">Quét ngay</button><span id="wscanmsg" role="status"></span></form>
+ <div class="tablewrap"><table id="posts"><thead><tr><th>Tìm thấy</th><th>Điểm</th><th>Tuyến</th><th>Tin</th><th>Nguồn</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+ <details class="box" open><summary>Dán tin (từ nhóm Facebook, Zalo, chợ xe…)</summary>
+  <textarea id="wtext" rows="4" placeholder="Dán nội dung bài đăng, ví dụ: Cần xe 5 tấn chở máy móc từ Bình Dương ra Hà Nội ngày mai"></textarea>
+  <input id="wurl" placeholder="Link bài đăng (không bắt buộc)"><button type="button" id="wanalyze">Phân tích</button><button type="button" id="wsave">Lưu vào danh sách</button>
+  <div id="wresult"></div>
+ </details>
+ <details class="box"><summary>Nguồn đang theo dõi</summary>
+  <div class="tablewrap"><table id="wsources"><thead><tr><th>Tên</th><th>Lần quét gần nhất</th><th>Kết quả</th><th></th></tr></thead><tbody></tbody></table></div>
+  <form id="wsrcform" class="filters adminonly"><input name="name" placeholder="Tên, ví dụ: Google Alerts – cần xe HCM Hà Nội" maxlength="100"><input name="url" placeholder="https://www.google.com/alerts/feeds/..." required><button>Thêm nguồn</button><span id="wsrcmsg" role="status"></span></form>
+  <p class="muted">Cách lấy link: xem docs/TIM-KHACH.md (Google Alerts → Hiển thị tùy chọn → Gửi tới: Nguồn cấp RSS).</p>
+ </details>
+ <details class="box"><summary>Các lần quét gần đây</summary><div class="tablewrap"><table id="wruns"><thead><tr><th>Bắt đầu</th><th>Đã xem</th><th>Tin mới</th><th>Đã báo</th><th>Lỗi</th></tr></thead><tbody></tbody></table></div></details>
+ <aside id="wdetail" class="side" hidden></aside>
+</section>
 <script src="/admin/app.js" defer></script>`, `<meta name="csrf" content="${csrf}"><meta name="role" content="${role}">`);
 
 export const ADMIN_CSS = `*{box-sizing:border-box}body{font:14px/1.45 system-ui,sans-serif;margin:0;color:#0f1f3d;background:#f5f7fb}
@@ -60,11 +153,11 @@ button{padding:6px 12px;border-radius:6px;border:1px solid #0f2a5c;background:#0
 .tablewrap{overflow:auto;background:#fff;border-radius:8px}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid #e5e9f2;text-align:left;vertical-align:top}
 tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#fff7ed}.badge{padding:2px 6px;border-radius:4px;background:#e5e9f2;font-size:12px}.b-NEW{background:#fde68a}.b-WON{background:#bbf7d0}.b-SPAM,.b-LOST{background:#fecaca}
 .test{color:#b45309;font-size:11px}.pager{display:flex;gap:8px;align-items:center;margin-top:8px}
-#detail{position:fixed;right:0;top:0;bottom:0;width:min(520px,100%);background:#fff;box-shadow:-4px 0 20px #0003;padding:16px;overflow:auto}
-#detail dl{display:grid;grid-template-columns:140px 1fr;gap:4px 8px}#detail dt{color:#5b6b8c}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-width:960px}
+#detail,.side{position:fixed;right:0;top:0;bottom:0;width:min(520px,100%);background:#fff;box-shadow:-4px 0 20px #0003;padding:16px;overflow:auto}
+#detail dl,.side dl{display:grid;grid-template-columns:140px 1fr;gap:4px 8px}#detail dt,.side dt{color:#5b6b8c}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-width:960px}
 .grid label,.login label{display:flex;flex-direction:column;gap:4px}input,select,textarea{font:inherit;padding:6px;border:1px solid #c5cde0;border-radius:6px}
 .login{max-width:360px;margin:10vh auto;background:#fff;padding:24px;border-radius:12px;display:flex;flex-direction:column;gap:12px}.login form{display:flex;flex-direction:column;gap:12px}
-.err{color:#b91c1c}.stat{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}`;
+.err{color:#b91c1c}.hint{background:#eef4ff;border-left:4px solid #1f6fd1;padding:8px 12px;max-width:960px}.muted{color:#5b6b8c;font-size:13px}.box{background:#fff;border-radius:8px;padding:10px 12px;margin:12px 0}.box summary{cursor:pointer;font-weight:600}.box textarea,.side textarea,.wide{width:100%}.draft{border:1px solid #e5e9f2;border-radius:8px;padding:8px;margin:8px 0}.draft h4{margin:0 0 4px}.sc{font-weight:700}.sc-hi{color:#1d8139}.sc-mid{color:#b45309}.stat{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}`;
 
 export const ADMIN_JS = `(()=>{'use strict';const STATUS_VN=${JSON.stringify(STATUS_VN)};
 const csrf=document.querySelector('meta[name=csrf]').content;const role=document.querySelector('meta[name=role]').content;
@@ -95,6 +188,6 @@ simple('',['Lượt bấm Gọi / Zalo','Số lượt'],ck.byEvent,x=>[lbl[x.k]|
 block('Nguồn tự động (UTM/referrer)',d.byChannel);block('Kênh tiếp nhận',d.byEntry);block('Khách tự khai',d.bySelf);block('Chiến dịch (utm_source / campaign)',d.byCampaign);block('Trạng thái',d.byStatus)}
 $('#filters').addEventListener('submit',e=>{e.preventDefault();page=1;load()});$('#prev').onclick=()=>{page--;load()};$('#next').onclick=()=>{page++;load()};
 const ex=$('#export');if(ex)ex.onclick=()=>{location.href='/api/admin/leads/export?'+qs()};const xx=$('#export-xlsx');if(xx)xx.onclick=()=>{location.href='/api/admin/leads/export.xlsx?'+qs()};
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new','prospects','posts'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
 $('#newlead').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));const r=await api('/api/admin/leads',{method:'POST',body:JSON.stringify(body)});const d=await r.json();$('#newmsg').textContent=r.ok?('Đã lưu '+d.ref):('Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok)e.target.reset()});
-load()})();`;
+load()})();` + PROSPECT_JS;
