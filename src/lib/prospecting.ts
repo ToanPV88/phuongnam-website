@@ -149,9 +149,9 @@ export function industryOf(name: string, tags: Record<string, string> = {}): str
 export interface ProspectInput {
   name: string; industry: string; province?: string | null; phone?: string | null; website?: string | null; email?: string | null;
   /** Ngày thành lập / mở cửa (OSM start_date hoặc cột "Ngày thành lập" khi nhập CSV): "2025", "2025-03", "2025-03-01", "01/03/2025" */
-  startDate?: string | null;
+  startDate?: string | number | null;
   /** Lần sửa gần nhất của đối tượng trên OpenStreetMap và số phiên bản (1 = mới được thêm, chưa ai sửa) */
-  mappedAt?: string | null; osmVersion?: number | null;
+  mappedAt?: string | number | null; osmVersion?: number | null;
   now?: Date;
 }
 
@@ -160,8 +160,9 @@ export const NEW_BUSINESS_POINTS = 12;
 export const NEWLY_MAPPED_POINTS = 8;
 
 /** Đọc ngày kiểu "2025", "2025-03", "2025-03-01", "01/03/2025", "03/2025". null nếu không hiểu. */
-export function parseLooseDate(v?: string | null): Date | null {
-  const t = (v || '').trim();
+export function parseLooseDate(v?: string | number | null): Date | null {
+  if (typeof v === 'number') { if (!Number.isFinite(v) || v <= 0) return null; if (v >= 1800 && v <= 2100) return new Date(Date.UTC(v, 0, 1)); return new Date(v < 1e12 ? v * 1000 : v); } // năm, hoặc giây epoch từ osmium
+  const t = String(v ?? '').trim();
   let m = t.match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/);
   if (m) return new Date(Date.UTC(+m[1], (+(m[2] || 1)) - 1, +(m[3] || 1)));
   m = t.match(/^(?:(\d{1,2})\/)?(\d{1,2})\/(\d{4})$/);

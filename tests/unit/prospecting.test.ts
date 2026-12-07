@@ -142,6 +142,9 @@ describe('ưu tiên doanh nghiệp mới', () => {
     const c = scoreProspect({ ...base, mappedAt: '2023-08-01T10:00:00Z', osmVersion: 1 });
     expect(a.score - b.score).toBe(8);
     expect(c.score).toBe(b.score);
+    // osmium có thể xuất timestamp dạng số giây
+    expect(scoreProspect({ ...base, mappedAt: Date.parse('2026-08-01T10:00:00Z') / 1000, osmVersion: 1 }).score).toBe(a.score);
+    expect(scoreProspect({ ...base, startDate: 2025 as unknown as string }).score).toBe(b.score + 12);
   });
   it('tin soạn sẵn có cách kiểm chứng công ty', () => {
     const z = prospectDrafts({ name: 'Công ty A', industry: 'khac' }).find((d) => d.channel.startsWith('Zalo'))!;
