@@ -18,7 +18,7 @@ Ba phần, đều nằm trong trang quản trị production https://vantaiphuong
 
 ## Chấm điểm
 
-**Doanh nghiệp (0–100)**: ngành hợp với loại hàng công ty chở (máy móc, nội thất/gia dụng, sản xuất, phân phối: 28–30 điểm; vật tư 20; thương mại chung 12) + ở TP.HCM 25 / ở khu vực công ty chạy (miền Tây, miền Trung, Hà Nội, Hưng Yên, Phú Thọ) 20 / tỉnh khác 5 + có SĐT 10, website 8, email 5 + là công ty 5. Chỉ lưu nơi đạt từ 40 điểm và có ít nhất một kênh liên hệ công khai. Bỏ công ty vận tải, giao nhận, logistics.
+**Doanh nghiệp (0–100)**: ngành hợp với loại hàng công ty chở (máy móc, nội thất/gia dụng, sản xuất, phân phối: 28–30 điểm; vật tư 20; thương mại chung 12) + ở TP.HCM 25 / ở khu vực công ty chạy (miền Tây, miền Trung, Hà Nội, Hưng Yên, Phú Thọ) 20 / tỉnh khác 5 + có SĐT 10, website 8, email 5 + là công ty 5 + **doanh nghiệp mới**: thành lập/mở trong 24 tháng (thẻ `start_date` trên OpenStreetMap hoặc cột "Ngày thành lập" khi nhập CSV) 12, hoặc nếu không có ngày thành lập mà mới được thêm lên bản đồ trong 12 tháng và chưa ai sửa (phiên bản 1) 8. Điểm tối đa 95. Doanh nghiệp mới thường chưa có đơn vị vận chuyển quen nên dễ nhận lời hơn. Chỉ lưu nơi đạt từ 40 điểm và có ít nhất một kênh liên hệ công khai. Bỏ công ty vận tải, giao nhận, logistics.
 
 **Tin cần xe (0–100)**: có ý cần xe ("cần xe", "tìm xe", "ai có xe", "thuê xe tải"…) 40 + đúng tuyến công ty chạy 35 + nêu loại hàng/khối lượng 10 + cần gấp 10; trừ 50 nếu giống quảng cáo của bên vận tải ("nhận vận chuyển", "xe chiều về", "giá rẻ"…). Báo Telegram khi có ý cần xe, đúng tuyến, không phải quảng cáo và từ 70 điểm. Tin được giữ 60 ngày rồi tự xóa.
 

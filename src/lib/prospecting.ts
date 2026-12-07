@@ -146,7 +146,30 @@ export function industryOf(name: string, tags: Record<string, string> = {}): str
   return 'khac';
 }
 
-export interface ProspectInput { name: string; industry: string; province?: string | null; phone?: string | null; website?: string | null; email?: string | null }
+export interface ProspectInput {
+  name: string; industry: string; province?: string | null; phone?: string | null; website?: string | null; email?: string | null;
+  /** Ngày thành lập / mở cửa (OSM start_date hoặc cột "Ngày thành lập" khi nhập CSV): "2025", "2025-03", "2025-03-01", "01/03/2025" */
+  startDate?: string | null;
+  /** Lần sửa gần nhất của đối tượng trên OpenStreetMap và số phiên bản (1 = mới được thêm, chưa ai sửa) */
+  mappedAt?: string | null; osmVersion?: number | null;
+  now?: Date;
+}
+
+/** Điểm cộng cho doanh nghiệp mới: thường chưa có đơn vị vận chuyển quen. */
+export const NEW_BUSINESS_POINTS = 12;
+export const NEWLY_MAPPED_POINTS = 8;
+
+/** Đọc ngày kiểu "2025", "2025-03", "2025-03-01", "01/03/2025", "03/2025". null nếu không hiểu. */
+export function parseLooseDate(v?: string | null): Date | null {
+  const t = (v || '').trim();
+  let m = t.match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/);
+  if (m) return new Date(Date.UTC(+m[1], (+(m[2] || 1)) - 1, +(m[3] || 1)));
+  m = t.match(/^(?:(\d{1,2})\/)?(\d{1,2})\/(\d{4})$/);
+  if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +(m[1] || 1)));
+  return null;
+}
+const monthsAgo = (d: Date, now: Date) => (now.getTime() - d.getTime()) / (30.44 * 86400_000);
+const mmYYYY = (d: Date) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
 
 export function scoreProspect(p: ProspectInput): { score: number; reasons: string[] } {
   const reasons: string[] = [];
@@ -163,6 +186,14 @@ export function scoreProspect(p: ProspectInput): { score: number; reasons: strin
   if (p.website) { score += 8; reasons.push('có website (+8)'); }
   if (p.email) { score += 5; reasons.push('có email (+5)'); }
   if (LEGAL.test(norm(p.name))) { score += 5; reasons.push('là công ty (+5)'); }
+  const now = p.now || new Date();
+  const started = parseLooseDate(p.startDate);
+  const mapped = parseLooseDate(p.mappedAt);
+  if (started && monthsAgo(started, now) >= -1 && monthsAgo(started, now) <= 24) {
+    score += NEW_BUSINESS_POINTS; reasons.push(`mới thành lập/mới mở từ ${mmYYYY(started)} (+${NEW_BUSINESS_POINTS})`);
+  } else if (!started && mapped && p.osmVersion === 1 && monthsAgo(mapped, now) <= 12) {
+    score += NEWLY_MAPPED_POINTS; reasons.push(`mới xuất hiện trên bản đồ ${mmYYYY(mapped)}, có thể mới mở (+${NEWLY_MAPPED_POINTS})`);
+  }
   return { score: Math.min(100, score), reasons };
 }
 

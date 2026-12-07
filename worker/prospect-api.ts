@@ -36,6 +36,7 @@ const HEAD: Record<string, string> = {
   sdt: 'phone', 'so dien thoai': 'phone', 'dien thoai': 'phone', phone: 'phone', website: 'website', web: 'website', email: 'email',
   nganh: 'industry', 'nganh nghe': 'industry', industry: 'industry', tinh: 'province', 'tinh thanh': 'province', province: 'province',
   'dia chi': 'address', address: 'address',
+  'ngay thanh lap': 'start_date', 'nam thanh lap': 'start_date', 'ngay mo': 'start_date', 'start date': 'start_date',
 };
 
 export async function handleProspectApi(req: Request, env: Env, s: Session, path: string): Promise<Response | null> {
@@ -85,7 +86,7 @@ export async function handleProspectApi(req: Request, env: Env, s: Session, path
       const phone = cleanPhone(o.phone); const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email || '') ? o.email.slice(0, 120) : null;
       const website = o.website ? o.website.slice(0, 200) : null;
       const province = provinceByName(o.province) || provinceByName(o.address);
-      const sc = scoreProspect({ name, industry, province, phone, website, email });
+      const sc = scoreProspect({ name, industry, province, phone, website, email, startDate: o.start_date || null });
       const ref = 'import:' + await sha(norm(name) + '|' + (phone || ''));
       stmts.push(env.DB.prepare(`INSERT INTO prospects (source, source_ref, name, industry, province, address, phone, website, email, score, score_reasons, first_seen, last_seen, updated_at)
         VALUES ('import',?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(source, source_ref) DO UPDATE SET last_seen = excluded.last_seen,

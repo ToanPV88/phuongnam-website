@@ -46,7 +46,7 @@ jobs:
             nwr/shop=wholesale,furniture,kitchen,bed,interior_decoration,appliance,houseware,machinery,agrarian,trade,hardware,doityourself \
             nwr/craft=carpenter,cabinet_maker,metal_construction,machinist \
             -o pois.pbf --overwrite
-          osmium export pois.pbf -f geojsonseq --geometry-types=point,polygon -a type,id -o pois.geojsonseq --overwrite
+          osmium export pois.pbf -f geojsonseq --geometry-types=point,polygon -a type,id,version,timestamp -o pois.geojsonseq --overwrite
           osmium tags-filter vn.pbf r/admin_level=4 -o adm.pbf --overwrite
           osmium export adm.pbf -f geojsonseq --geometry-types=polygon -o bounds.geojsonseq --overwrite
           wc -l pois.geojsonseq bounds.geojsonseq

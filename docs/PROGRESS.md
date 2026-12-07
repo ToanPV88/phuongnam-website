@@ -81,3 +81,4 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - (3) **Tin soạn sẵn** (`src/lib/outreach.ts`): gọi/Zalo/email cho doanh nghiệp, bình luận/nhắn riêng cho tin cần xe; có câu từ chối, nhắc khung giờ Nghị định 91/2020. Không có nút gửi. "Không liên hệ nữa" xóa SĐT/email, không nạp lại.
 - Migration `0003_prospecting.sql`. Test: unit + integration (quét RSS giả, cron, dán tin, CSV, không liên hệ) pass.
 - Chưa chạy thật lần quét tuần (máy Claude không tải được Geofabrik) → sau khi chủ DN chạy Deploy production, chạy tay workflow tuần để kiểm.
+- 07/12/2026: tăng điểm doanh nghiệp mới (start_date ≤ 24 tháng +12; mới lên bản đồ ≤ 12 tháng, phiên bản 1: +8; CSV có cột Ngày thành lập). Tin soạn sẵn thêm website + MST để khách tự kiểm chứng.
