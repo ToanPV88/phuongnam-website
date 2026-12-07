@@ -54,7 +54,15 @@ if(!r.ok){out.replaceChildren(el('p',{class:'err'},Object.values(d.errors||{}).j
 out.replaceChildren(el('p',{},'Điểm ',scoreEl(d.score),' · ',d.route?('Tuyến: '+d.route):'Chưa nhận ra tuyến công ty chạy',' · ',d.reasons.join('; ')||'không có dấu hiệu cần xe'),d.offer?el('p',{class:'err'},'Tin này giống quảng cáo của bên vận tải khác, có thể không phải khách.'):'',save&&d.id?el('p',{},'Đã lưu vào danh sách.'):'',drafts(d.drafts));if(save)loadPosts()}
 $('#wanalyze').onclick=()=>analyze(false);$('#wsave').onclick=()=>analyze(true);
 $('#wsrcform').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));const r=await api('/api/admin/watch/sources',{method:'POST',body:JSON.stringify(body)});const d=await r.json();$('#wsrcmsg').textContent=r.ok?' Đã thêm':(' Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok){e.target.reset();loadPosts()}});
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='prospects')loadProspects();if(b.dataset.view==='posts')loadPosts()}));
+async function loadTenders(){const f=$('#tfilters');const p=new URLSearchParams();if(f.status.value)p.set('status',f.status.value);if(f.all.checked)p.set('all','1');const r=await api('/api/admin/tenders?'+p);const d=await r.json();const tb=$('#tenders tbody');tb.replaceChildren();
+for(const x of d.items){const st=el('select',{onchange:async()=>{await api('/api/admin/tenders/'+x.id,{method:'PATCH',body:JSON.stringify({status:st.value})})}});for(const[k,v]of Object.entries(d.statuses)){const o=el('option',{value:k},v);if(k===x.status)o.selected=true;st.append(o)}
+tb.append(el('tr',{},el('td',{},fmt(x.found_at),el('div',{class:'muted'},x.published_at||'')),el('td',{},ext(x.url,x.title||x.url),el('div',{class:'muted'},(x.snippet||'').slice(0,240))),el('td',{},x.deadline||''),el('td',{},x.matched?(x.keywords||''):'không liên quan'),el('td',{},st)))}
+if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'5'},'Chưa có gói thầu vận chuyển nào. Gói vận chuyển không nhiều, có tuần không có gói nào.')));
+$('#tnext').textContent=d.next_at?('Lượt quét kế tiếp khoảng '+fmt(d.next_at)+' (chỉ trong 7:00–21:00).'):'';
+const rb=$('#truns tbody');rb.replaceChildren();for(const x of d.runs)rb.append(el('tr',{},el('td',{},fmt(x.started_at)),el('td',{},String(x.checked)),el('td',{},String(x.found)),el('td',{},x.error||'')))}
+$('#tfilters').addEventListener('submit',e=>{e.preventDefault();loadTenders()});
+const ts=$('#tscan');if(ts)ts.onclick=async()=>{$('#tscanmsg').textContent=' Đang quét…';const r=await api('/api/admin/tenders/scan',{method:'POST'});const d=await r.json();$('#tscanmsg').textContent=r.ok?(' Đã xem '+d.checked+' bài, '+d.found+' gói liên quan mới'+(d.error?' · lỗi: '+d.error:'')):' Lỗi '+r.status;loadTenders()};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view==='prospects')loadProspects();if(b.dataset.view==='posts')loadPosts();if(b.dataset.view==='tenders')loadTenders()}));
 })();`;
 
 const shell = (title: string, body: string, extraHead = '') => `<!doctype html><html lang="vi"><head><meta charset="utf-8">
@@ -71,7 +79,7 @@ ${err ? `<p class="err">${err}</p>` : ''}
 
 export const appPage = (csrf: string, user: string, role: string) => shell('Quản trị lead', `
 <header class="top"><strong>Lead báo giá</strong><span class="who">${user.replace(/[<>&"]/g, '')} · ${role}</span>
-<nav><button data-view="list" class="on">Danh sách</button><button data-view="stats">Nguồn marketing</button><button data-view="new">+ Nhập lead</button><button data-view="prospects">Khách tiềm năng</button><button data-view="posts">Tin cần xe</button></nav>
+<nav><button data-view="list" class="on">Danh sách</button><button data-view="stats">Nguồn marketing</button><button data-view="new">+ Nhập lead</button><button data-view="prospects">Khách tiềm năng</button><button data-view="posts">Tin cần xe</button><button data-view="tenders">Gói thầu</button></nav>
 <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button>Đăng xuất</button></form></header>
 <section id="view-list">
  <form id="filters" class="filters">
@@ -143,6 +151,13 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
  <details class="box"><summary>Các lần quét gần đây</summary><div class="tablewrap"><table id="wruns"><thead><tr><th>Bắt đầu</th><th>Đã xem</th><th>Tin mới</th><th>Đã báo</th><th>Lỗi</th></tr></thead><tbody></tbody></table></div></details>
  <aside id="wdetail" class="side" hidden></aside>
 </section>
+<section id="view-tenders" hidden>
+ <p class="hint">Gói thầu có liên quan vận chuyển, chở hàng, thuê xe tải, lấy từ mục Thông báo mời thầu của Báo Đấu thầu (baodauthau.vn, công khai). Hệ thống quét từ 7:00 đến 21:00, mỗi lần cách nhau ngẫu nhiên 30 đến 60 phút. Muasamcong chặn đọc tự động nên không quét trực tiếp được; muốn dự thầu, mở bài gốc rồi tra mã gói trên muasamcong.</p>
+ <form id="tfilters" class="filters"><select name="status"><option value="">Mọi trạng thái</option><option value="NEW">Mới</option><option value="FOLLOW">Đang theo</option><option value="IGNORED">Bỏ qua</option></select><label class="chk"><input type="checkbox" name="all" value="1"> Hiện cả gói không liên quan</label><button>Lọc</button><button type="button" id="tscan" class="adminonly">Quét ngay</button><span id="tscanmsg" role="status"></span></form>
+ <p id="tnext" class="muted"></p>
+ <div class="tablewrap"><table id="tenders"><thead><tr><th>Tìm thấy</th><th>Gói thầu</th><th>Đóng thầu</th><th>Từ khóa</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+ <details class="box"><summary>Các lần quét gần đây</summary><div class="tablewrap"><table id="truns"><thead><tr><th>Bắt đầu</th><th>Bài trên trang</th><th>Gói liên quan mới</th><th>Lỗi</th></tr></thead><tbody></tbody></table></div></details>
+</section>
 <script src="/admin/app.js" defer></script>`, `<meta name="csrf" content="${csrf}"><meta name="role" content="${role}">`);
 
 export const ADMIN_CSS = `*{box-sizing:border-box}body{font:14px/1.45 system-ui,sans-serif;margin:0;color:#0f1f3d;background:#f5f7fb}
@@ -188,6 +203,6 @@ simple('',['Lượt bấm Gọi / Zalo','Số lượt'],ck.byEvent,x=>[lbl[x.k]|
 block('Nguồn tự động (UTM/referrer)',d.byChannel);block('Kênh tiếp nhận',d.byEntry);block('Khách tự khai',d.bySelf);block('Chiến dịch (utm_source / campaign)',d.byCampaign);block('Trạng thái',d.byStatus)}
 $('#filters').addEventListener('submit',e=>{e.preventDefault();page=1;load()});$('#prev').onclick=()=>{page--;load()};$('#next').onclick=()=>{page++;load()};
 const ex=$('#export');if(ex)ex.onclick=()=>{location.href='/api/admin/leads/export?'+qs()};const xx=$('#export-xlsx');if(xx)xx.onclick=()=>{location.href='/api/admin/leads/export.xlsx?'+qs()};
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new','prospects','posts'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new','prospects','posts','tenders'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
 $('#newlead').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));const r=await api('/api/admin/leads',{method:'POST',body:JSON.stringify(body)});const d=await r.json();$('#newmsg').textContent=r.ok?('Đã lưu '+d.ref):('Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok)e.target.reset()});
 load()})();` + PROSPECT_JS;

@@ -55,7 +55,7 @@ export async function handleAdminApi(req: Request, env: Env, s: Session, path: s
 
   if (path === '/api/admin/me' && m === 'GET') return json({ user: s.user, role: s.role, csrf: s.csrf });
 
-  if (path.startsWith('/api/admin/prospects') || path.startsWith('/api/admin/watch/')) {
+  if (path.startsWith('/api/admin/prospects') || path.startsWith('/api/admin/watch/') || path.startsWith('/api/admin/tenders')) {
     const r = await handleProspectApi(req, env, s, path);
     if (r) return r;
   }

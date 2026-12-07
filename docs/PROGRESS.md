@@ -82,3 +82,4 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Migration `0003_prospecting.sql`. Test: unit + integration (quét RSS giả, cron, dán tin, CSV, không liên hệ) pass.
 - Chưa chạy thật lần quét tuần (máy Claude không tải được Geofabrik) → sau khi chủ DN chạy Deploy production, chạy tay workflow tuần để kiểm.
 - 07/12/2026: tăng điểm doanh nghiệp mới (start_date ≤ 24 tháng +12; mới lên bản đồ ≤ 12 tháng, phiên bản 1: +8; CSV có cột Ngày thành lập). Tin soạn sẵn thêm website + MST để khách tự kiểm chứng.
+- 07/12/2026: quét gói thầu vận chuyển từ Báo Đấu thầu (muasamcong chặn đọc tự động), 7–21h, cách 30/45/60 phút ngẫu nhiên; tab Gói thầu; migration 0004.

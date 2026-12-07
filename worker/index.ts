@@ -5,6 +5,7 @@ import { handleEvent } from './events';
 import { authMode, getSession, login, logoutCookie } from './auth';
 import { handleAdminApi } from './admin-api';
 import { runPostScan } from './watch';
+import { tenderTick, TENDER_CRON } from './tenders';
 import { ADMIN_CSP, ADMIN_CSS, ADMIN_JS, appPage, loginPage } from './admin-ui';
 
 const html = (body: string, status = 200, extra: Record<string, string> = {}) =>
@@ -75,8 +76,12 @@ export default {
     if (env.ENVIRONMENT !== 'production') res = withHeaders(res, { 'X-Robots-Tag': 'noindex, nofollow' });
     return res;
   },
-  // Cron Trigger (wrangler.jsonc → triggers.crons): quét tin cần xe 6:00–22:00 giờ VN, 2 tiếng/lần.
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(runPostScan(env, env.ADMIN_URL ? new URL(env.ADMIN_URL).origin : '').then((r) => console.log('post_scan', JSON.stringify(r))));
+  // Cron Trigger (wrangler.jsonc → triggers.crons):
+  // - "0 1,3,...": quét tin cần xe 6:00–22:00 giờ VN, 2 tiếng/lần
+  // - "*/15 0-14": gói thầu Báo Đấu thầu, 7:00–21:00 giờ VN, cách nhau ngẫu nhiên 30–60 phút (tenderTick tự quyết có chạy không)
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    const origin = env.ADMIN_URL ? new URL(env.ADMIN_URL).origin : '';
+    if (event.cron === TENDER_CRON) ctx.waitUntil(tenderTick(env, new Date(event.scheduledTime || Date.now()), origin).then((r) => console.log('tender_tick', JSON.stringify(r))));
+    else ctx.waitUntil(runPostScan(env, origin).then((r) => console.log('post_scan', JSON.stringify(r))));
   },
 } satisfies ExportedHandler<Env>;
