@@ -86,7 +86,7 @@ Tên miền mua trên Cloudflare (cùng tài khoản) ngày 06/12/2026. Deploy b
 - Dự kiến **0đ/tháng** cho hạ tầng ở quy mô hiện tại (chưa gồm tên miền, email doanh nghiệp, quảng cáo). Kiểm tra lại trang giá trước khi launch.
 
 ## 8. Secrets (chỉ tên)
-Worker: `TURNSTILE_SECRET_KEY`, `ADMIN_USERS`, `SESSION_SECRET`, `RATE_LIMIT_SALT`, `NOTIFY_WEBHOOK_URL` (tùy chọn), `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` / `ACCESS_ADMIN_EMAILS` (tùy chọn).
+Worker: `TURNSTILE_SECRET_KEY`, `ADMIN_USERS`, `SESSION_SECRET`, `RATE_LIMIT_SALT`, `CTV_DATA_KEY` (workflow deploy tự tạo một lần; đổi là mất CCCD/số TK CTV đã lưu), `NOTIFY_WEBHOOK_URL` (tùy chọn), `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` / `ACCESS_ADMIN_EMAILS` (tùy chọn).
 Build (công khai): `SITE_ENV`, `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_GA4_ID`, `PUBLIC_GSC_VERIFICATION`, `SHOW_DRAFTS` (chỉ local/staging).
 CI deploy (khi được duyệt): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 

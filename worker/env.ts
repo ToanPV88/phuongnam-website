@@ -26,4 +26,6 @@ export interface Env {
   TELEGRAM_CHAT_ID?: string;
   /** URL trang quản trị, để gắn link trong tin Telegram từ lịch quét (không có request nên không biết origin) */
   ADMIN_URL?: string;
+  /** Khóa mã hóa CCCD/số tài khoản của cộng tác viên (chuỗi ngẫu nhiên ≥ 32 ký tự). Mất khóa = không đọc lại được dữ liệu đã lưu. */
+  CTV_DATA_KEY?: string;
 }

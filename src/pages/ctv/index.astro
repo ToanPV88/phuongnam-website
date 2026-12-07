@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Faq from '../../components/Faq.astro';
+import { company, telHref, zaloHref } from '../../lib/site';
+
+const faq = [
+  { q: 'Bao giờ tôi nhận được tiền?', a: 'Khi chuyến đã chạy xong và khách đã trả đủ cước cho công ty. Tiền chuyển sang mục "được rút" và được chuyển khoản trong kỳ đối soát hàng tháng.' },
+  { q: 'Khách tôi giới thiệu mà công ty báo giá không chốt được thì sao?', a: 'Đơn được ghi "Hủy" kèm lý do cụ thể (ví dụ khách thấy giá cao, khách đã thuê xe khác) để bạn xem trong tài khoản. Không có thưởng cho đơn không chạy, nhưng tài khoản của bạn không bị trừ uy tín vì lý do đó.' },
+  { q: 'Hai người cùng gửi một khách thì tính cho ai?', a: 'Hệ thống nhận đơn của người gửi trước. Người gửi sau được báo trùng ngay trên form.' },
+  { q: 'Tôi có phải nộp CCCD khi đăng ký không?', a: 'Không. Đăng ký chỉ cần họ tên, số điện thoại và mật khẩu. CCCD và số tài khoản chỉ cần nộp khi bạn có khoản thưởng đầu tiên, để công ty chuyển tiền đúng người và làm thủ tục thuế.' },
+  { q: 'Khách đi hàng đều thì sao?', a: 'Nếu công ty đang có chương trình thưởng chuyến tiếp theo (ghi trong bảng thưởng ở trên), bạn được cộng thêm cho mỗi chuyến tiếp theo của khách đó trong thời hạn ghi trong bảng.' },
+  { q: 'Quên mật khẩu thì làm sao?', a: 'Gọi hoặc nhắn Zalo cho công ty từ số đã đăng ký. Công ty cấp mật khẩu tạm, bạn đổi lại sau khi đăng nhập.' },
+];
+---
+<Base title="Giới thiệu khách, nhận thưởng mỗi chuyến hoàn thành" description="Chương trình cộng tác viên: giới thiệu khách cần chở hàng liên tỉnh, nhận thưởng cố định bằng tiền khi chuyến chạy xong. Đăng ký miễn phí." path="/ctv/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/ctv/', 'Cộng tác viên giới thiệu khách']]} />
+    <h1>Giới thiệu khách cần chở hàng, nhận thưởng khi chuyến hoàn thành</h1>
+    <p class="content">Bạn quen người cần thuê xe tải chở hàng? Giới thiệu khách cho {company.brand}. Công ty gọi khách, báo giá, nhận hàng và chịu trách nhiệm chuyến hàng. Chuyến chạy xong, khách trả cước, bạn nhận tiền thưởng cố định ghi rõ bằng tiền.</p>
+    <p><a class="btn btn-primary" href="/ctv/tai-khoan/#dang-ky">Đăng ký cộng tác viên</a> <a class="btn btn-outline" href="/ctv/tai-khoan/">Đăng nhập</a></p>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <h2>Ai nên tham gia</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Tài xế, chủ xe nhỏ</h3><p>Khách quen nhờ chở nhưng bạn kẹt lịch, xe không đủ tải hoặc không chạy tuyến đó. Giới thiệu sang công ty thay vì từ chối khách.</p></div>
+      <div class="card"><h3>Người bán hàng nặng</h3><p>Bán vật liệu xây dựng, sắt thép, máy móc, nội thất, bao bì. Khách mua xong hay hỏi "có xe chở về tỉnh không": bạn giới thiệu, khách có xe, bạn có thêm thu nhập.</p></div>
+      <div class="card"><h3>Người quen của chủ hàng</h3><p>Bạn bè, người thân hay khách hàng của bạn đang cần chở hàng liên tỉnh và đồng ý để công ty gọi.</p></div>
+    </div>
+    <p class="notice">Bạn chỉ giới thiệu người mình quen và đã nói chuyện trước. Chương trình không áp dụng cho nhân viên phụ trách thuê xe, mua hàng hay kho của chính doanh nghiệp được giới thiệu.</p>
+  </div></section>
+
+  <section class="section alt"><div class="wrap">
+    <h2>Cách làm</h2>
+    <ol class="steps">
+      <li><strong>Đăng ký</strong><br />Họ tên, số điện thoại, Zalo và mật khẩu. Không cần CCCD lúc này.</li>
+      <li><strong>Nói chuyện với khách</strong><br />Hỏi tuyến, loại hàng, khi nào cần xe. Khách đồng ý để {company.brand} gọi lại.</li>
+      <li><strong>Gửi đơn trên điện thoại</strong><br />Khoảng 30 giây. Công ty nhận báo ngay và gọi khách sớm nhất.</li>
+      <li><strong>Theo dõi và nhận tiền</strong><br />Xem từng đơn: Đã nhận → Đã báo giá → Đã điều xe → Hoàn thành. Khách trả cước xong, tiền vào mục được rút, chuyển khoản hàng tháng.</li>
+    </ol>
+  </div></section>
+
+  <section class="section"><div class="wrap content">
+    <h2 id="bang-thuong">Bảng thưởng</h2>
+    <p>Thưởng cố định theo loại xe và tuyến, ghi bằng tiền, không quy đổi điểm.</p>
+    <div id="ctv-tiers" data-empty="Mức thưởng đang được công ty cập nhật. Bạn vẫn có thể đăng ký trước, công ty sẽ báo khi có bảng thưởng.">
+      <p class="muted">Đang tải bảng thưởng…</p>
+    </div>
+    <noscript><p>Bật JavaScript để xem bảng thưởng, hoặc gọi công ty để hỏi.</p></noscript>
+    <p id="ctv-extra"></p>
+
+    <h2 id="quy-dinh">Quy định</h2>
+    <ul class="checklist">
+      <li>Chỉ thưởng khi chuyến đã chạy xong và khách đã trả đủ cước. Trước đó, tiền hiện ở mục "tạm tính".</li>
+      <li>Số điện thoại hoặc mã số thuế của khách đã có người gửi trong 30 ngày, hoặc là khách đang làm với công ty, thì không nhận làm đơn giới thiệu. Form báo ngay khi bạn gửi.</li>
+      <li>Mỗi đơn phải có ghi chú khách biết bạn thế nào (ví dụ "anh Hùng bên cửa hàng vật liệu giới thiệu") để công ty gọi cho tự nhiên.</li>
+      <li>Cộng tác viên mới gửi tối đa 5 đơn mỗi ngày. Hạn mức tăng khi bạn có đơn hoàn thành.</li>
+      <li>Thưởng chi bằng chuyển khoản vào tài khoản đứng tên chính bạn, trùng tên trên CCCD.</li>
+      <li>Công ty khấu trừ thuế thu nhập cá nhân theo quy định khi một lần chi trả từ mức luật định (hiện là 10% cho khoản từ 5 triệu đồng/lần trở lên) và ghi rõ trong bảng thanh toán.</li>
+    </ul>
+    <ul class="xlist">
+      <li>Không chép tin "cần xe" từ nhóm Facebook, Zalo, chợ rao vặt rồi gửi lên. Khách không biết bạn thì đơn bị hủy.</li>
+      <li>Nếu hơn một nửa số đơn của bạn là đơn rác, không liên lạc được hoặc khách không biết người giới thiệu, tài khoản tự bị khóa.</li>
+      <li>Không tự giới thiệu chính mình để nhận thưởng.</li>
+    </ul>
+
+    <h2 id="dieu-khoan">Thông tin cá nhân của cộng tác viên</h2>
+    <p>{company.brand} xử lý thông tin của bạn theo Luật Bảo vệ dữ liệu cá nhân 2025 và Nghị định 356/2025/NĐ-CP:</p>
+    <ul>
+      <li><strong>Khi đăng ký:</strong> họ tên, số điện thoại, Zalo, để quản lý tài khoản, liên hệ và ghi nhận đơn bạn giới thiệu.</li>
+      <li><strong>Khi nhận thưởng lần đầu:</strong> họ tên và số CCCD, ảnh hai mặt CCCD, tên ngân hàng, số tài khoản, để xác minh đúng người nhận tiền, chuyển khoản và khấu trừ, kê khai thuế thu nhập cá nhân.</li>
+      <li>Số CCCD, số tài khoản và ảnh CCCD được mã hóa khi lưu. Chỉ chủ doanh nghiệp xem được, mỗi lần xem đều được ghi lại. Không dùng cho mục đích khác, không chia sẻ cho bên ngoài trừ cơ quan thuế khi pháp luật yêu cầu.</li>
+      <li>Khi bạn nghỉ làm cộng tác viên (bấm "Nghỉ làm CTV" trong tài khoản hoặc báo công ty), ảnh CCCD, số CCCD và số tài khoản bị xóa ngay. Chứng từ chi trả đã phát sinh được giữ theo thời hạn kế toán, thuế bắt buộc.</li>
+      <li>Thông tin khách hàng bạn gửi (số điện thoại, tuyến, hàng hóa) chỉ dùng để gọi báo giá cho đúng yêu cầu đó. Bạn xác nhận đã được khách đồng ý trước khi gửi.</li>
+      <li>Bạn có quyền xem, sửa, yêu cầu xóa thông tin của mình{company.email && <>: liên hệ <a href={`mailto:${company.email}`}>{company.email}</a></>}{telHref && <> hoặc hotline <a href={telHref}>{company.phoneDisplay || company.phone}</a></>}. Xem thêm <a href="/chinh-sach-bao-mat/">chính sách bảo mật</a>.</li>
+    </ul>
+
+    <Faq items={faq} />
+    <p><a class="btn btn-primary" href="/ctv/tai-khoan/#dang-ky">Đăng ký cộng tác viên</a> {zaloHref && <a class="btn btn-outline" href={zaloHref} target="_blank" rel="noopener" data-cta="ctv_zalo">Hỏi qua Zalo</a>}</p>
+  </div></section>
+</Base>
+<script>
+  import '../../scripts/ctv-program';
+</script>

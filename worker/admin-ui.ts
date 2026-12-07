@@ -1,6 +1,7 @@
+import { CTV_ADMIN_CSS, CTV_ADMIN_HTML, CTV_ADMIN_JS } from './ctv-admin-ui';
 // Giao diện quản trị tối thiểu, phục vụ từ Worker sau khi xác thực. Không dùng innerHTML với dữ liệu lead (chống XSS).
 const STATUS_VN: Record<string, string> = { NEW: 'Mới', CONTACTED: 'Đã liên hệ', QUALIFIED: 'Có nhu cầu thật', QUOTED: 'Đã báo giá', WON: 'Chốt đơn', LOST: 'Không chốt', SPAM: 'Rác / spam' };
-export const ADMIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+export const ADMIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 // Tab "Khách tiềm năng" và "Tin cần xe". Không dùng innerHTML với dữ liệu (chống XSS). Không có nút gửi: chủ DN tự sao chép và gửi.
 const PROSPECT_JS = `
@@ -79,7 +80,7 @@ ${err ? `<p class="err">${err}</p>` : ''}
 
 export const appPage = (csrf: string, user: string, role: string) => shell('Quản trị lead', `
 <header class="top"><strong>Lead báo giá</strong><span class="who">${user.replace(/[<>&"]/g, '')} · ${role}</span>
-<nav><button data-view="list" class="on">Danh sách</button><button data-view="stats">Nguồn marketing</button><button data-view="new">+ Nhập lead</button><button data-view="prospects">Khách tiềm năng</button><button data-view="posts">Tin cần xe</button><button data-view="tenders">Gói thầu</button></nav>
+<nav><button data-view="list" class="on">Danh sách</button><button data-view="stats">Nguồn marketing</button><button data-view="new">+ Nhập lead</button><button data-view="prospects">Khách tiềm năng</button><button data-view="posts">Tin cần xe</button><button data-view="tenders">Gói thầu</button><button data-view="ctv">Cộng tác viên</button></nav>
 <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="${csrf}"><button>Đăng xuất</button></form></header>
 <section id="view-list">
  <form id="filters" class="filters">
@@ -158,6 +159,7 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
  <div class="tablewrap"><table id="tenders"><thead><tr><th>Tìm thấy</th><th>Gói thầu</th><th>Đóng thầu</th><th>Từ khóa</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
  <details class="box"><summary>Các lần quét gần đây</summary><div class="tablewrap"><table id="truns"><thead><tr><th>Bắt đầu</th><th>Bài trên trang</th><th>Gói liên quan mới</th><th>Lỗi</th></tr></thead><tbody></tbody></table></div></details>
 </section>
+${CTV_ADMIN_HTML}
 <script src="/admin/app.js" defer></script>`, `<meta name="csrf" content="${csrf}"><meta name="role" content="${role}">`);
 
 export const ADMIN_CSS = `*{box-sizing:border-box}body{font:14px/1.45 system-ui,sans-serif;margin:0;color:#0f1f3d;background:#f5f7fb}
@@ -172,7 +174,7 @@ tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#fff7ed}.badge{padding:2
 #detail dl,.side dl{display:grid;grid-template-columns:140px 1fr;gap:4px 8px}#detail dt,.side dt{color:#5b6b8c}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-width:960px}
 .grid label,.login label{display:flex;flex-direction:column;gap:4px}input,select,textarea{font:inherit;padding:6px;border:1px solid #c5cde0;border-radius:6px}
 .login{max-width:360px;margin:10vh auto;background:#fff;padding:24px;border-radius:12px;display:flex;flex-direction:column;gap:12px}.login form{display:flex;flex-direction:column;gap:12px}
-.err{color:#b91c1c}.hint{background:#eef4ff;border-left:4px solid #1f6fd1;padding:8px 12px;max-width:960px}.muted{color:#5b6b8c;font-size:13px}.box{background:#fff;border-radius:8px;padding:10px 12px;margin:12px 0}.box summary{cursor:pointer;font-weight:600}.box textarea,.side textarea,.wide{width:100%}.draft{border:1px solid #e5e9f2;border-radius:8px;padding:8px;margin:8px 0}.draft h4{margin:0 0 4px}.sc{font-weight:700}.sc-hi{color:#1d8139}.sc-mid{color:#b45309}.stat{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}`;
+.err{color:#b91c1c}.hint{background:#eef4ff;border-left:4px solid #1f6fd1;padding:8px 12px;max-width:960px}.muted{color:#5b6b8c;font-size:13px}.box{background:#fff;border-radius:8px;padding:10px 12px;margin:12px 0}.box summary{cursor:pointer;font-weight:600}.box textarea,.side textarea,.wide{width:100%}.draft{border:1px solid #e5e9f2;border-radius:8px;padding:8px;margin:8px 0}.draft h4{margin:0 0 4px}.sc{font-weight:700}.sc-hi{color:#1d8139}.sc-mid{color:#b45309}.stat{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}` + CTV_ADMIN_CSS;
 
 export const ADMIN_JS = `(()=>{'use strict';const STATUS_VN=${JSON.stringify(STATUS_VN)};
 const csrf=document.querySelector('meta[name=csrf]').content;const role=document.querySelector('meta[name=role]').content;
@@ -203,6 +205,6 @@ simple('',['Lượt bấm Gọi / Zalo','Số lượt'],ck.byEvent,x=>[lbl[x.k]|
 block('Nguồn tự động (UTM/referrer)',d.byChannel);block('Kênh tiếp nhận',d.byEntry);block('Khách tự khai',d.bySelf);block('Chiến dịch (utm_source / campaign)',d.byCampaign);block('Trạng thái',d.byStatus)}
 $('#filters').addEventListener('submit',e=>{e.preventDefault();page=1;load()});$('#prev').onclick=()=>{page--;load()};$('#next').onclick=()=>{page++;load()};
 const ex=$('#export');if(ex)ex.onclick=()=>{location.href='/api/admin/leads/export?'+qs()};const xx=$('#export-xlsx');if(xx)xx.onclick=()=>{location.href='/api/admin/leads/export.xlsx?'+qs()};
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new','prospects','posts','tenders'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));for(const v of['list','stats','new','prospects','posts','tenders','ctv'])$('#view-'+v).hidden=v!==b.dataset.view;if(b.dataset.view==='stats')stats()}));
 $('#newlead').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));const r=await api('/api/admin/leads',{method:'POST',body:JSON.stringify(body)});const d=await r.json();$('#newmsg').textContent=r.ok?('Đã lưu '+d.ref):('Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok)e.target.reset()});
-load()})();` + PROSPECT_JS;
+load()})();` + PROSPECT_JS + CTV_ADMIN_JS;

@@ -83,3 +83,11 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Chưa chạy thật lần quét tuần (máy Claude không tải được Geofabrik) → sau khi chủ DN chạy Deploy production, chạy tay workflow tuần để kiểm.
 - 07/12/2026: tăng điểm doanh nghiệp mới (start_date ≤ 24 tháng +12; mới lên bản đồ ≤ 12 tháng, phiên bản 1: +8; CSV có cột Ngày thành lập). Tin soạn sẵn thêm website + MST để khách tự kiểm chứng.
 - 07/12/2026: quét gói thầu vận chuyển từ Báo Đấu thầu (muasamcong chặn đọc tự động), 7–21h, cách 30/45/60 phút ngẫu nhiên; tab Gói thầu; migration 0004.
+
+## 07/12/2026 – Chương trình cộng tác viên giới thiệu khách (xem docs/CTV.md)
+- Trang `/ctv/` + `/ctv/tai-khoan/` (đăng ký, gửi đơn trên điện thoại, theo dõi trạng thái, tiền tạm tính/được rút/đã nhận, nộp CCCD + tài khoản khi có thưởng đầu tiên, đổi mật khẩu, nghỉ và xóa dữ liệu).
+- API `/api/ctv/*` (worker/ctv.ts), quản trị `/api/admin/ctv/*` (worker/ctv-admin.ts) + tab Cộng tác viên. Migration `0005_ctv.sql`.
+- Chống rác: trùng SĐT/MST 30 ngày + khách cũ + khách web, 5 đơn/ngày cho CTV mới, tự khóa khi > 50% đơn xấu, chỉ trả khi khách trả cước.
+- Thuế TNCN mặc định 10% khi một lần chi ≥ 5 triệu (NĐ 253/2026). CCCD/số TK mã hóa AES-GCM (`CTV_DATA_KEY`, workflow tự tạo).
+- Test: `tests/integration/ctv.test.ts` (8 ca), e2e đăng ký + gửi đơn + chặn trùng; check 0 lỗi; SEO crawl 0 vấn đề.
+- Chờ chủ DN: nhập bảng thưởng, khách cũ, duyệt nội dung /ctv/ (INPUT_REQUIRED mục E).

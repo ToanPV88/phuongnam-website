@@ -51,5 +51,14 @@
 - Ngân sách marketing ~0đ, mục tiêu khách từ mạng xã hội → ưu tiên kênh miễn phí: SEO, Zalo, Facebook, bài "Kinh nghiệm gửi hàng". Chưa chạy quảng cáo.
 - Vĩnh Phúc đã nhập vào Phú Thọ từ 12/6/2025: trang tuyến dùng tên Phú Thọ, có ghi chú tên cũ.
 
+## E. Chương trình cộng tác viên (07/12/2026, xem docs/CTV.md)
+
+| # | Việc | Ở đâu | Trạng thái |
+|---|---|---|---|
+| E1 | Bảng mức thưởng theo loại xe × tuyến (đồng/chuyến) | Quản trị → Cộng tác viên → Mức thưởng & cấu hình | ⏳ Chờ chủ DN nhập (không đặt sẵn số) |
+| E2 | Thưởng chuyến lặp lại cho khách DN (số tiền, số tháng), mức chi tối thiểu, lịch đối soát | Cùng chỗ trên | ⏳ Chờ |
+| E3 | Danh sách khách cũ (SĐT, MST) để CTV không nhận làm khách mình | Quản trị → Cộng tác viên → Khách cũ | ⏳ Chờ |
+| E4 | Duyệt nội dung trang /ctv/ (quy định, mục thông tin cá nhân) và hỏi kế toán về khấu trừ TNCN | `/ctv/` | ⏳ Chờ |
+
 ## Chi phí phát sinh
 0đ. Resend (gói miễn phí), Telegram, GA4, Pixel đều miễn phí. Không bật dịch vụ trả phí nào.

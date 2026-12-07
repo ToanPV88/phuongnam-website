@@ -99,6 +99,8 @@ jobs:
             const out = { ADMIN_USERS: process.env.ADMIN_USERS, TURNSTILE_SECRET_KEY: process.env.TS_SECRET, ADMIN_URL: process.env.ADMIN_URL };
             if (!ex.includes('SESSION_SECRET')) out.SESSION_SECRET = rnd();
             if (!ex.includes('RATE_LIMIT_SALT')) out.RATE_LIMIT_SALT = rnd();
+            // Khóa mã hóa CCCD/số tài khoản CTV: tạo một lần, KHÔNG đổi (đổi là mất dữ liệu đã mã hóa)
+            if (!ex.includes('CTV_DATA_KEY')) out.CTV_DATA_KEY = rnd();
             // Kênh báo lead mới (tùy chọn): chỉ đẩy khi đã có secret trên GitHub
             for (const k of ['RESEND_API_KEY', 'NOTIFY_EMAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']) if (process.env[k]) out[k] = process.env[k];
             require('fs').writeFileSync('/tmp/secrets.json', JSON.stringify(out));

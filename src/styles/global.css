@@ -213,3 +213,13 @@ a.card{display:block;text-decoration:none;color:var(--blue-ink)}
 .prose hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 .simple td{overflow-wrap:anywhere}.simple tbody th{white-space:nowrap;width:1%}
 .field input.detail{margin-top:6px;min-height:42px;font-size:15px}
+/* Cộng tác viên */
+.ctv .field label.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.ctv .field label.chk input{width:auto;min-height:0;margin-top:4px}
+.ctv-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.ctv-top p{margin:0}
+.ctv-money{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0}.ctv-money .card{padding:14px;display:flex;flex-direction:column;gap:2px}
+.ctv-money small{color:var(--muted);font-weight:600}.ctv-money strong{font-size:1.4rem;color:var(--blue-ink,#0a2a57)}.ctv-money span{font-size:.8rem;color:var(--muted)}
+.ctv-ref{padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:4px}.ctv-ref-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ctv-ref .pill{margin:0}.st-COMPLETED{background:#dcfce7;border-color:#86efac}.st-CANCELLED,.st-SPAM{background:#fee2e2;border-color:#fca5a5}
+.ctv-steps{display:flex;gap:4px;list-style:none;padding:0;margin:6px 0 0;font-size:.78rem}.ctv-steps li{flex:1;text-align:center;padding:4px 2px;border-radius:6px;background:var(--bg);color:var(--muted)}.ctv-steps li.done{background:#1f6fd1;color:#fff}
+.ctv h2{margin-top:24px}
+.ctv [hidden]{display:none!important}

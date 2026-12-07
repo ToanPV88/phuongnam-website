@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { TURNSTILE_SITE_KEY, company, telHref, zaloHref } from '../../lib/site';
+import { NEEDED_WHEN, VEHICLE_HINTS } from '../../lib/ctv';
+---
+<Base title="Tài khoản cộng tác viên" description="Đăng nhập tài khoản cộng tác viên: gửi đơn giới thiệu khách, theo dõi trạng thái và tiền thưởng." path="/ctv/tai-khoan/" noindex>
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/ctv/', 'Cộng tác viên'], ['/ctv/tai-khoan/', 'Tài khoản']]} /><h1 id="ctv-title">Tài khoản cộng tác viên</h1></div></div>
+  <section class="section ctv"><div class="wrap">
+    <p id="ctv-loading" class="muted">Đang tải…</p>
+
+    <!-- Chưa đăng nhập -->
+    <div id="ctv-auth" hidden class="two-col">
+      <form id="ctv-login" class="qform" novalidate>
+        <h2>Đăng nhập</h2>
+        <div class="field"><label for="l-phone">Số điện thoại</label><input id="l-phone" name="phone" inputmode="tel" autocomplete="tel" required /></div>
+        <div class="field"><label for="l-pw">Mật khẩu</label><input id="l-pw" name="password" type="password" autocomplete="current-password" required /></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Đăng nhập</button>
+        <p class="privacy-note">Quên mật khẩu? Gọi {telHref ? <a href={telHref}>{company.phoneDisplay || company.phone}</a> : 'công ty'}{zaloHref && <> hoặc <a href={zaloHref} target="_blank" rel="noopener">nhắn Zalo</a></>} từ số đã đăng ký để được cấp mật khẩu tạm.</p>
+        <div class="form-status" role="status" aria-live="polite"></div>
+      </form>
+      <form id="dang-ky" class="qform" novalidate>
+        <h2>Đăng ký cộng tác viên</h2>
+        <p class="sub">Miễn phí. Không cần CCCD lúc đăng ký. <a href="/ctv/">Xem cách tính thưởng</a>.</p>
+        <div class="field"><label for="r-name">Họ và tên <span class="req">*</span></label><input id="r-name" name="full_name" autocomplete="name" maxlength="100" required /><span class="err"></span></div>
+        <div class="row2">
+          <div class="field"><label for="r-phone">Số điện thoại <span class="req">*</span></label><input id="r-phone" name="phone" inputmode="tel" autocomplete="tel" required /><span class="err"></span></div>
+          <div class="field"><label for="r-zalo">Số Zalo (nếu khác)</label><input id="r-zalo" name="zalo" inputmode="tel" /><span class="err"></span></div>
+        </div>
+        <div class="field"><label for="r-pw">Mật khẩu (tối thiểu 8 ký tự) <span class="req">*</span></label><input id="r-pw" name="password" type="password" autocomplete="new-password" minlength="8" required /><span class="err"></span></div>
+        <div class="field"><label class="chk"><input type="checkbox" name="consent" value="1" required /> <span>Tôi đã đọc <a href="/ctv/#quy-dinh" target="_blank">quy định</a> và đồng ý để {company.brand} xử lý thông tin của tôi như mô tả tại <a href="/ctv/#dieu-khoan" target="_blank">mục thông tin cá nhân</a>.</span></label><span class="err"></span></div>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        {TURNSTILE_SITE_KEY && <div class="cf-turnstile-slot" data-sitekey={TURNSTILE_SITE_KEY}></div>}
+        <button class="btn btn-primary" type="submit" style="width:100%">Đăng ký</button>
+        <div class="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <!-- Đã đăng nhập -->
+    <div id="ctv-app" hidden>
+      <div class="ctv-top"><p><strong id="c-name"></strong> · mã <strong id="c-code"></strong> · uy tín <strong id="c-rep"></strong>/100</p><button class="btn btn-outline" id="c-logout" type="button">Đăng xuất</button></div>
+      <p id="c-locked" class="warn" hidden></p>
+      <div class="ctv-money">
+        <div class="card"><small>Tạm tính</small><strong id="b-pending">0đ</strong><span>Chuyến xong, chờ khách trả cước</span></div>
+        <div class="card"><small>Được rút</small><strong id="b-available">0đ</strong><span>Chi trong kỳ đối soát tới</span></div>
+        <div class="card"><small>Đang chờ chuyển</small><strong id="b-processing">0đ</strong><span>Đã vào danh sách thanh toán</span></div>
+        <div class="card"><small>Đã nhận</small><strong id="b-paid">0đ</strong><span>Tổng đã chuyển khoản</span></div>
+      </div>
+      <p id="c-payout-note" class="muted"></p>
+
+      <div class="two-col">
+        <form id="ctv-ref" class="qform" novalidate>
+          <h2>Gửi đơn giới thiệu</h2>
+          <p class="sub" id="c-limit"></p>
+          <div class="field"><label for="f-phone">Số điện thoại của khách <span class="req">*</span></label><input id="f-phone" name="customer_phone" inputmode="tel" required /><span class="err"></span></div>
+          <div class="row2">
+            <div class="field"><label for="f-pickup">Bốc hàng ở đâu <span class="req">*</span></label><input id="f-pickup" name="pickup" maxlength="200" placeholder="Bình Tân, TP.HCM" required /><span class="err"></span></div>
+            <div class="field"><label for="f-dropoff">Dỡ hàng ở đâu <span class="req">*</span></label><input id="f-dropoff" name="dropoff" maxlength="200" placeholder="Cần Thơ" required /><span class="err"></span></div>
+          </div>
+          <div class="field"><label for="f-cargo">Loại hàng, khối lượng <span class="req">*</span></label><input id="f-cargo" name="cargo" maxlength="200" placeholder="5 tấn sắt thép" required /><span class="err"></span></div>
+          <div class="row2">
+            <div class="field"><label for="f-when">Khi nào cần xe <span class="req">*</span></label><select id="f-when" name="needed_when" required><option value="">Chọn</option>{Object.entries(NEEDED_WHEN).map(([v, t]) => <option value={v}>{t}</option>)}</select><span class="err"></span></div>
+            <div class="field"><label for="f-vehicle">Loại xe</label><select id="f-vehicle" name="vehicle_hint">{Object.entries(VEHICLE_HINTS).map(([v, t]) => <option value={v}>{t}</option>)}</select></div>
+          </div>
+          <div class="field"><label for="f-intro">Khách biết bạn thế nào, xưng hô ra sao <span class="req">*</span></label><input id="f-intro" name="intro_note" maxlength="300" placeholder="Anh Hùng bên cửa hàng vật liệu giới thiệu, gọi chị Lan" required /><span class="err"></span></div>
+          <details class="more-fields"><summary>Thêm thông tin (không bắt buộc)</summary>
+            <div class="row2">
+              <div class="field"><label for="f-name">Tên khách / công ty</label><input id="f-name" name="customer_name" maxlength="100" /></div>
+              <div class="field"><label for="f-tax">Mã số thuế (khách doanh nghiệp)</label><input id="f-tax" name="customer_tax_id" inputmode="numeric" maxlength="14" /><span class="err"></span></div>
+            </div>
+            <div class="field"><label for="f-date">Ngày cần xe</label><input id="f-date" name="needed_date" type="date" /><span class="err"></span></div>
+            <div class="field"><label for="f-notes">Ghi chú</label><textarea id="f-notes" name="notes" maxlength="1000"></textarea></div>
+          </details>
+          <div class="field"><label class="chk"><input type="checkbox" name="talked_to_customer" value="1" required /> <span>Tôi đã nói chuyện với khách, khách đồng ý để {company.brand} gọi lại.</span></label><span class="err"></span></div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Gửi đơn</button>
+          <div class="form-status" role="status" aria-live="polite"></div>
+        </form>
+        <div>
+          <h2>Đơn đã gửi</h2>
+          <div id="c-refs"></div>
+        </div>
+      </div>
+
+      <h2 id="nhan-tien">Nhận tiền thưởng</h2>
+      <div id="c-kyc-status"></div>
+      <form id="ctv-kyc" class="qform" novalidate hidden>
+        <p class="sub">Tên chủ tài khoản phải trùng họ tên trên CCCD. Số CCCD, số tài khoản và ảnh được mã hóa, chỉ chủ doanh nghiệp xem được. Xem <a href="/ctv/#dieu-khoan" target="_blank">cách công ty dùng thông tin này</a>.</p>
+        <div class="row2">
+          <div class="field"><label for="k-name">Họ tên trên CCCD <span class="req">*</span></label><input id="k-name" name="full_name_on_id" maxlength="100" required /><span class="err"></span></div>
+          <div class="field"><label for="k-cccd">Số CCCD (12 số) <span class="req">*</span></label><input id="k-cccd" name="cccd" inputmode="numeric" maxlength="14" required /><span class="err"></span></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="k-front">Ảnh mặt trước CCCD <span class="req">*</span></label><input id="k-front" name="cccd_front" type="file" accept="image/*" /><span class="err"></span></div>
+          <div class="field"><label for="k-back">Ảnh mặt sau CCCD <span class="req">*</span></label><input id="k-back" name="cccd_back" type="file" accept="image/*" /><span class="err"></span></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="k-bank">Ngân hàng <span class="req">*</span></label><input id="k-bank" name="bank_name" maxlength="80" placeholder="Vietcombank" required /><span class="err"></span></div>
+          <div class="field"><label for="k-acc">Số tài khoản <span class="req">*</span></label><input id="k-acc" name="bank_account" inputmode="numeric" maxlength="24" required /><span class="err"></span></div>
+        </div>
+        <div class="field"><label for="k-holder">Tên chủ tài khoản <span class="req">*</span></label><input id="k-holder" name="account_holder" maxlength="100" placeholder="NGUYEN VAN HUNG" required /><span class="err"></span></div>
+        <div class="field"><label class="chk"><input type="checkbox" name="consent" value="1" required /> <span>Tôi đồng ý để {company.brand} lưu và dùng CCCD, số tài khoản của tôi để chi trả thưởng và khấu trừ, kê khai thuế thu nhập cá nhân.</span></label><span class="err"></span></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Gửi thông tin nhận tiền</button>
+        <div class="form-status" role="status" aria-live="polite"></div>
+      </form>
+      <div id="c-payouts"></div>
+
+      <details class="more-fields"><summary>Tài khoản</summary>
+        <form id="ctv-pw" novalidate class="row2">
+          <div class="field"><label for="p-old">Mật khẩu hiện tại</label><input id="p-old" name="old_password" type="password" autocomplete="current-password" /><span class="err"></span></div>
+          <div class="field"><label for="p-new">Mật khẩu mới</label><input id="p-new" name="new_password" type="password" autocomplete="new-password" minlength="8" /><span class="err"></span></div>
+          <button class="btn btn-outline" type="submit">Đổi mật khẩu</button>
+          <div class="form-status" role="status" aria-live="polite"></div>
+        </form>
+        <h3>Nghỉ làm cộng tác viên</h3>
+        <p>Tài khoản sẽ đóng, CCCD, ảnh CCCD và số tài khoản bị xóa ngay. Nếu còn tiền được rút, hãy chờ nhận xong kỳ thanh toán rồi mới nghỉ.</p>
+        <button class="btn btn-outline" type="button" id="c-close">Nghỉ làm CTV và xóa dữ liệu</button>
+      </details>
+    </div>
+  </div></section>
+</Base>
+<script>
+  import '../../scripts/ctv-portal';
+</script>
