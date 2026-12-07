@@ -3,10 +3,12 @@ import type { Env } from './env';
 import type { Session } from './auth';
 import { json, nowIso, readJson } from './http';
 import { runPostScan } from './watch';
+import { runTenderScan } from './tenders';
 import { cleanPhone, industryOf, INDUSTRIES, norm, PROVINCE_NAMES, provinceByName, scorePost, scoreProspect } from '../src/lib/prospecting';
 import { postDrafts, prospectDrafts } from '../src/lib/outreach';
 
 export const PROSPECT_STATUSES: Record<string, string> = { NEW: 'Mới', CONTACTED: 'Đã liên hệ', INTERESTED: 'Quan tâm', NOT_FIT: 'Không phù hợp', DO_NOT_CONTACT: 'Không liên hệ nữa' };
+export const TENDER_STATUSES: Record<string, string> = { NEW: 'Mới', FOLLOW: 'Đang theo', IGNORED: 'Bỏ qua' };
 export const POST_STATUSES: Record<string, string> = { NEW: 'Mới', REPLIED: 'Đã trả lời', IGNORED: 'Bỏ qua' };
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -198,6 +200,32 @@ export async function handleProspectApi(req: Request, env: Env, s: Session, path
     if (s.role !== 'admin') return json({ error: 'forbidden' }, 403);
     const r = await runPostScan(env, u.origin);
     return json(r);
+  }
+
+  // ----- Gói thầu (Báo Đấu thầu) -----
+  if (path === '/api/admin/tenders' && m === 'GET') {
+    const all = u.searchParams.get('all') === '1';
+    const st = u.searchParams.get('status');
+    const where: string[] = []; const args: unknown[] = [];
+    if (!all) where.push('matched = 1');
+    if (st && st in TENDER_STATUSES) { where.push('status = ?'); args.push(st); }
+    const [rows, runs, next] = await Promise.all([
+      env.DB.prepare(`SELECT id, url, title, published_at, deadline, matched, keywords, snippet, found_at, status FROM tenders ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY found_at DESC, id DESC LIMIT 100`).bind(...args).all(),
+      env.DB.prepare("SELECT started_at, finished_at, checked, found, error FROM scan_runs WHERE kind = 'tenders' ORDER BY id DESC LIMIT 10").all(),
+      env.DB.prepare("SELECT value FROM scan_state WHERE key = 'tenders_next_at'").first<{ value: string }>(),
+    ]);
+    return json({ items: rows.results, runs: runs.results, next_at: next?.value ?? null, statuses: TENDER_STATUSES });
+  }
+  const tm = path.match(/^\/api\/admin\/tenders\/(\d{1,10})$/);
+  if (tm && m === 'PATCH') {
+    const body = await readJson(req);
+    if (!body || !(String(body.status) in TENDER_STATUSES)) return json({ error: 'validation' }, 422);
+    await env.DB.prepare('UPDATE tenders SET status = ? WHERE id = ?').bind(body.status, Number(tm[1])).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/admin/tenders/scan' && m === 'POST') {
+    if (s.role !== 'admin') return json({ error: 'forbidden' }, 403);
+    return json(await runTenderScan(env, u.origin));
   }
 
   return null;

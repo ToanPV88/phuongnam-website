@@ -6,6 +6,7 @@ Ba phần, đều nằm trong trang quản trị production https://vantaiphuong
 |---|---|---|---|
 | 1. Khách tiềm năng | Dữ liệu mở OpenStreetMap (bản trích Việt Nam của Geofabrik) + danh sách bạn tự nhập (CSV) | Sáng thứ Hai ~6:00 (GitHub Actions `prospects-weekly.yml`) | Tab **Khách tiềm năng**, tóm tắt qua Telegram |
 | 2. Tin cần xe | Nguồn RSS công khai, chủ yếu Google Alerts + tin bạn tự dán | 6, 8, 10, 12, 14, 16, 18, 20, 22 giờ mỗi ngày (Cron Trigger của Worker) | Tab **Tin cần xe**, tin đúng tuyến báo ngay qua Telegram |
+| 4. Gói thầu vận chuyển | Mục Thông báo mời thầu của Báo Đấu thầu (baodauthau.vn, công khai) | 7:00–21:00, cách nhau ngẫu nhiên 30/45/60 phút (Cron 15 phút/lần, `worker/tenders.ts`) | Tab **Gói thầu**, báo Telegram khi có gói mới |
 | 3. Tin soạn sẵn | Mẫu trong `src/lib/outreach.ts` (giọng: công ty là đơn vị vận chuyển) | Khi mở từng khách/tin | Khung bên phải, nút **Sao chép** |
 
 ## Lịch quét chạy thế nào
@@ -15,6 +16,13 @@ Ba phần, đều nằm trong trang quản trị production https://vantaiphuong
 - Đổi giờ: sửa `triggers.crons` trong `wrangler.jsonc` (tin) hoặc `cron` trong `.github/workflows/prospects-weekly.yml` (danh sách). Nhớ đổi giờ VN sang UTC (trừ 7 tiếng).
 - Lịch và bảng dữ liệu mới chỉ có hiệu lực trên production sau khi chạy workflow **Deploy production** (chạy tay, chủ DN duyệt). Trước đó, job tuần tự bỏ qua và ghi cảnh báo.
 - Chi phí: 0đ. Cả hai đều nằm trong gói miễn phí.
+
+## Gói thầu (Báo Đấu thầu)
+
+- Muasamcong (Hệ thống mạng đấu thầu quốc gia) trả trang lỗi cho trình đọc tự động và ô tìm kiếm có reCAPTCHA → không quét (sẽ phải lách chặn). Báo Đấu thầu là báo chính thức đăng lại thông báo mời thầu, HTML công khai.
+- Mỗi lượt: đọc robots.txt (1 lần/ngày, cấm thì dừng), đọc trang danh sách, đọc tối đa 12 bài mới; giữ gói có chữ vận chuyển / vận tải / thuê xe / xe tải / chuyên chở / giao nhận / bốc xếp / logistics, bỏ gói đưa đón/hành khách. Bài đã đọc không đọc lại. Giữ 180 ngày.
+- User-Agent ghi rõ là bot của công ty, kèm email liên hệ công khai.
+- Lượng gói vận chuyển ít (Báo Đấu thầu chỉ đăng một phần thông báo), có tuần không có gói nào.
 
 ## Chấm điểm
 
