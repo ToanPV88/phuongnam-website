@@ -10,6 +10,9 @@ const ROUTES = 'TP.HCM đi miền Tây, miền Trung, Hà Nội, Hưng Yên, Ph�
 const PROMISE = 'nhận hàng tận nơi, báo giá rõ ràng trước khi chạy, một người phụ trách theo chuyến và chịu trách nhiệm đến khi giao xong';
 const SENDER = '[tên người gửi]';
 const extras = () => [company.vatInvoice ? 'có hóa đơn VAT' : '', company.contract ? 'có hợp đồng' : ''].filter(Boolean).join(', ');
+/** Giúp khách tự kiểm chứng (chống nghi lừa đảo): website + mã số thuế tra cứu được. */
+const VERIFY = [company.domain ? `website ${company.domain}` : '', company.taxId ? `mã số thuế ${company.taxId}` : ''].filter(Boolean).join(', ');
+const VERIFY_LINE = VERIFY ? `Anh/chị có thể kiểm tra thông tin công ty qua ${VERIFY} trước khi làm việc.` : '';
 const OPT_OUT = 'Nếu bên mình không có nhu cầu, anh/chị nhắn "không" giúp em, bên em sẽ không liên hệ thêm.';
 
 const CARGO_BY_INDUSTRY: Record<string, string> = {
@@ -41,6 +44,7 @@ export function prospectDrafts(p: { name: string; industry: string }): Draft[] {
         `Em xin phép hỏi bên ${p.name} có đang cần đơn vị chở ${cargo} không ạ?`,
         `Bên em chở hàng tuyến ${ROUTES}, nguyên chuyến hoặc hàng ghép${ex ? ', ' + ex : ''}.`,
         `Anh/chị cho em xin gặp người phụ trách giao nhận hoặc mua hàng được không ạ?`,
+        ...(VERIFY ? [`(Nếu khách nghi ngờ) Dạ anh/chị cứ kiểm tra bên em qua ${VERIFY}; em gửi hồ sơ năng lực qua email để anh/chị xem trước, không cần trả lời ngay ạ.`] : []),
         `(Nếu chưa có nhu cầu) Dạ vâng, em cảm ơn anh/chị. Em xin phép không làm phiền thêm; khi nào cần xe anh/chị gọi ${company.phoneDisplay} giúp em.`,
       ].join('\n'),
     },
@@ -51,9 +55,10 @@ export function prospectDrafts(p: { name: string; industry: string }): Draft[] {
         `Chào anh/chị bên ${p.name}, em là ${SENDER} – ${company.brand}.`,
         `Bên em nhận chở ${cargo} tuyến ${ROUTES}: ${PROMISE}${ex ? ', ' + ex : ''}.`,
         `Khi nào bên mình cần xe, anh/chị nhắn em qua số này hoặc gọi ${company.phoneDisplay}, em báo giá ngay.`,
+        VERIFY_LINE,
         OPT_OUT,
         'Em cảm ơn anh/chị!',
-      ].join('\n'),
+      ].filter(Boolean).join('\n'),
     },
     {
       channel: 'Email',

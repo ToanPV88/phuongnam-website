@@ -11,6 +11,8 @@ type Geom = { type: string; coordinates: unknown };
 type Feature = { type: 'Feature'; geometry: Geom | null; properties: Record<string, string> };
 
 export const MIN_SCORE = 40;
+let NOW = new Date();
+export const setNow = (d: Date) => { NOW = d; };
 
 export function readSeq(text: string): Feature[] {
   return text.split('\n').map((l) => l.replace(/^\x1e/, '').trim()).filter(Boolean).map((l) => JSON.parse(l) as Feature);
@@ -82,7 +84,7 @@ export function toRows(pois: Feature[], provinces: Province[]): Row[] {
     const c = centroid(f.geometry);
     const province = (c && provinceAt(c, provinces)) || provinceByName(t['addr:province'] || t['addr:city'] || t['is_in:province']);
     const address = [t['addr:housenumber'], t['addr:street'], t['addr:subdistrict'] || t['addr:ward'], t['addr:district'], t['addr:city'] || t['addr:province']].filter(Boolean).join(', ') || null;
-    const sc = scoreProspect({ name, industry, province, phone, website, email });
+    const sc = scoreProspect({ name, industry, province, phone, website, email, startDate: t.start_date || t['opening_date'] || null, mappedAt: t['@timestamp'] || null, osmVersion: t['@version'] ? Number(t['@version']) : null, now: NOW });
     if (sc.score < MIN_SCORE) continue;
     const ref = `osm:${t['@type'] || 'x'}/${t['@id'] || name}`;
     const row: Row = { source_ref: ref, name: name.slice(0, 200), industry, province, address: address?.slice(0, 300) ?? null, phone, website: website?.slice(0, 200) ?? null, email, score: sc.score, reasons: sc.reasons.join('; ') };

@@ -106,7 +106,7 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
  </form>
 </section>
 <section id="view-prospects" hidden>
- <p class="hint">Doanh nghiệp có thông tin liên hệ công khai (dữ liệu mở OpenStreetMap, tự cập nhật sáng thứ Hai) và danh sách bạn tự nhập. Điểm càng cao càng hợp với tuyến và loại hàng của công ty. <strong>Hệ thống không tự gửi tin.</strong> Bạn mở từng doanh nghiệp, sửa tin soạn sẵn rồi tự gửi. Gọi 8:00 – 17:00, nhắn 7:00 – 22:00, mỗi nơi một lần; khách từ chối thì bấm "Không liên hệ nữa".</p>
+ <p class="hint">Doanh nghiệp có thông tin liên hệ công khai (dữ liệu mở OpenStreetMap, tự cập nhật sáng thứ Hai) và danh sách bạn tự nhập. Điểm càng cao càng hợp với tuyến và loại hàng của công ty; doanh nghiệp mới thành lập/mới mở được cộng thêm. <strong>Hệ thống không tự gửi tin.</strong> Bạn mở từng doanh nghiệp, sửa tin soạn sẵn rồi tự gửi. Gọi 8:00 – 17:00, nhắn 7:00 – 22:00, mỗi nơi một lần; khách từ chối thì bấm "Không liên hệ nữa".</p>
  <form id="pfilters" class="filters">
   <input name="q" placeholder="Tìm tên, địa chỉ, SĐT">
   <select name="status"><option value="">Đang mở (bỏ "không phù hợp")</option></select>
@@ -120,7 +120,7 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
  <div class="tablewrap"><table id="prospects"><thead><tr><th>Điểm</th><th>Doanh nghiệp</th><th>Ngành</th><th>Tỉnh</th><th>Liên hệ</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
  <div class="pager"><button id="pprev">‹ Trước</button><span id="ppageinfo"></span><button id="pnext">Sau ›</button></div>
  <details class="box adminonly"><summary>Nhập danh sách của bạn (CSV)</summary>
-  <p class="muted">Dòng đầu là tiêu đề, có cột: Tên công ty, SĐT, Website, Email, Ngành, Tỉnh, Địa chỉ (chỉ "Tên công ty" là bắt buộc). Chỉ nhập thông tin liên hệ công khai của doanh nghiệp. Mở file Excel → Lưu thành CSV → mở bằng Notepad → dán vào đây.</p>
+  <p class="muted">Dòng đầu là tiêu đề, có cột: Tên công ty, SĐT, Website, Email, Ngành, Tỉnh, Địa chỉ, Ngày thành lập (chỉ "Tên công ty" là bắt buộc). Chỉ nhập thông tin liên hệ công khai của doanh nghiệp. Mở file Excel → Lưu thành CSV → mở bằng Notepad → dán vào đây.</p>
   <textarea id="pcsv" rows="6" placeholder="Tên công ty,SĐT,Website,Ngành,Tỉnh"></textarea><button type="button" id="pimport">Nhập</button><span id="pimportmsg" role="status"></span>
  </details>
  <p class="muted">Dữ liệu doanh nghiệp: © OpenStreetMap contributors (ODbL).</p>

@@ -126,3 +126,25 @@ describe('script hàng tuần (OpenStreetMap)', () => {
     expect(sql).toContain("WHEN prospects.status = 'DO_NOT_CONTACT' THEN NULL");
   });
 });
+
+describe('ưu tiên doanh nghiệp mới', () => {
+  const now = new Date('2026-12-07T00:00:00Z');
+  const base = { name: 'Công ty TNHH Nội thất A', industry: 'noi-that', province: 'ho-chi-minh', phone: '0901234567', now };
+  it('mới thành lập trong 24 tháng được cộng 12, cũ thì không', () => {
+    const old = scoreProspect({ ...base, startDate: '2015' });
+    const fresh = scoreProspect({ ...base, startDate: '03/2026' });
+    expect(fresh.score - old.score).toBe(12);
+    expect(fresh.reasons.join()).toContain('mới thành lập/mới mở từ 03/2026');
+  });
+  it('mới xuất hiện trên bản đồ (phiên bản 1, trong 12 tháng) được cộng 8', () => {
+    const a = scoreProspect({ ...base, mappedAt: '2026-08-01T10:00:00Z', osmVersion: 1 });
+    const b = scoreProspect({ ...base, mappedAt: '2026-08-01T10:00:00Z', osmVersion: 3 });
+    const c = scoreProspect({ ...base, mappedAt: '2023-08-01T10:00:00Z', osmVersion: 1 });
+    expect(a.score - b.score).toBe(8);
+    expect(c.score).toBe(b.score);
+  });
+  it('tin soạn sẵn có cách kiểm chứng công ty', () => {
+    const z = prospectDrafts({ name: 'Công ty A', industry: 'khac' }).find((d) => d.channel.startsWith('Zalo'))!;
+    expect(z.text).toMatch(/mã số thuế \d+/);
+  });
+});
