@@ -3,7 +3,7 @@ name: Deploy production
 # Build sẽ dừng nếu chưa đủ điều kiện (scripts/check-production-gate.mjs: privacy.approved, domain, giờ làm việc…).
 # Cần GitHub Secrets: CLOUDFLARE_API_TOKEN (thêm quyền Zone cho vantaiphuongnam.com + Account · Turnstile · Edit), CLOUDFLARE_ACCOUNT_ID,
 #   PROD_ADMIN_PASSWORD (≥ 12 ký tự, khác mật khẩu staging).
-# Tùy chọn: RESEND_API_KEY, NOTIFY_EMAIL_TO, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (dùng chung với staging).
+# Tùy chọn: RESEND_API_KEY, NOTIFY_EMAIL_TO, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (chỉ production; staging không gửi thông báo).
 # Tên miền: vantaiphuongnam.com và www (Custom Domains trong wrangler.jsonc). www → chuyển về tên miền chính bằng Redirect Rule (RUNBOOK §4).
 on:
   workflow_dispatch:

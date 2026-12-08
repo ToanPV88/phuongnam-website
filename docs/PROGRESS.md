@@ -102,6 +102,7 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Tin cần xe: tin RSS bị bộ lọc loại giờ lưu 14 ngày (bảng `watch_rejects`, migration 0006), tab Tin cần xe có mục "Tin bị loại" kèm lý do + nút "Đưa vào danh sách"; "Quét ngay" báo số tin bị loại.
 - Tin chào khách tiềm năng (gọi, Zalo, email) viết lại giọng mềm: chưa có đơn vị vận chuyển thì tham khảo, đã có thì lưu làm phương án dự phòng (hàng gấp, mùa cao điểm, tuyến chưa có người chở).
 - Gói thầu: so từ khóa trên chữ có dấu theo ranh giới từ (hết khớp "vẫn tái" = "vận tải"); chỉ đọc link dạng thông báo mời thầu/chào giá, bỏ tin tức cột bên; xóa gói khớp nhầm post213258.
+- 08/12/2026: staging không còn gửi thông báo lead (Telegram/email): workflow staging không đẩy và tự gỡ 4 secret thông báo, vì smoke test sau mỗi deploy staging làm chủ DN nhận tin "[TEST]". Thử Telegram production bằng workflow chạy tay "Gửi tin thử Telegram".
 
 ## 08/12/2026 – Hình ảnh & video hoạt động thực tế
 - Trang công khai `/hinh-anh-video/` (menu "Hình ảnh"): Worker chèn sẵn ảnh/video vào trang tĩnh (HTMLRewriter, tốt cho SEO), bấm xem ảnh lớn / phát video trong hộp xem, vuốt trước/sau. Khối "Hình ảnh & video hoạt động thực tế" trên trang chủ (mục đánh dấu "Hiện ở trang chủ", không có thì 6 mục mới nhất; chưa có gì thì ẩn).
