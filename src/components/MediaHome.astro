@@ -1,0 +1,29 @@
+---
+// Khối "Hình ảnh & video hoạt động thực tế" trên trang chủ: tải từ /api/media (ảnh/video được đánh dấu "Hiện ở trang chủ",
+// không có thì lấy mới nhất). Chưa có ảnh/video nào thì khối giữ ẩn.
+import MediaLightbox from './MediaLightbox.astro';
+---
+<section class="section media-home" id="hoat-dong-thuc-te" aria-labelledby="media-home-h" hidden>
+  <div class="wrap">
+    <h2 id="media-home-h">Hình ảnh &amp; video hoạt động thực tế</h2>
+    <p>Ảnh và video chúng tôi chụp trong lúc nhận hàng, xếp hàng, chằng buộc và giao hàng.</p>
+    <div class="media-grid" id="media-home-grid"></div>
+    <p style="margin-top:18px"><a class="btn btn-outline" href="/hinh-anh-video/">Xem tất cả hình ảnh &amp; video</a></p>
+  </div>
+</section>
+<MediaLightbox />
+<script>
+  const sec = document.getElementById('hoat-dong-thuc-te');
+  const grid = document.getElementById('media-home-grid');
+  if (sec && grid) {
+    fetch('/api/media?home=1&limit=6', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { items?: unknown[]; html?: string } | null) => {
+        if (!d || !d.items?.length || !d.html) return;
+        // HTML do Worker dựng, mọi chữ đã được thoát ký tự (worker/media.ts → renderMediaItems)
+        grid.innerHTML = d.html;
+        sec.hidden = false;
+      })
+      .catch(() => {});
+  }
+</script>

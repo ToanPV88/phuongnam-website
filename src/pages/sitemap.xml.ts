@@ -8,7 +8,7 @@ export const GET: APIRoute = async () => {
   const routes = (await getCollection('routes')).filter((r) => isRoutePublishable(r.data));
   const posts = (await getCollection('posts')).filter((p) => p.data.publish_status === 'published');
   const paths = [
-    '/', '/dich-vu/', '/tuyen-van-chuyen/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/', '/kinh-nghiem/', '/ctv/',
+    '/', '/dich-vu/', '/tuyen-van-chuyen/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/', '/kinh-nghiem/', '/hinh-anh-video/', '/ctv/',
     ...services.map((s) => `/dich-vu/${s.data.slug}/`),
     ...routes.map((r) => routePath(r.data.origin_id, r.data.destination_id)),
     ...posts.map((p) => `/kinh-nghiem/${p.id}/`),

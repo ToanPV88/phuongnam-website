@@ -5,6 +5,7 @@ import { handleEvent } from './events';
 import { authMode, getSession, login, logoutCookie } from './auth';
 import { handleAdminApi } from './admin-api';
 import { handleCtvApi } from './ctv';
+import { handlePublicMediaApi, serveMediaFile, servePublicGallery } from './media';
 import { runPostScan } from './watch';
 import { tenderTick, TENDER_CRON } from './tenders';
 import { ADMIN_CSP, ADMIN_CSS, ADMIN_JS, appPage, loginPage } from './admin-ui';
@@ -32,6 +33,20 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       return json({ error: 'server_error', message: 'Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau.' }, 500);
     }
   }
+  if (p === '/api/media') {
+    if (req.method !== 'GET') return json({ error: 'method_not_allowed' }, 405, { Allow: 'GET' });
+    return handlePublicMediaApi(req, env);
+  }
+  if (p.startsWith('/media/')) {
+    try {
+      return await serveMediaFile(req, env, p, async () => !!(await getSession(req, env)));
+    } catch (e) {
+      console.error('media_file_error', String((e as Error)?.message).slice(0, 120));
+      return new Response('Server error', { status: 500 });
+    }
+  }
+  if (p === '/hinh-anh-video') return Response.redirect(new URL('/hinh-anh-video/' + url.search, url).toString(), 301);
+  if (p === '/hinh-anh-video/' && (req.method === 'GET' || req.method === 'HEAD')) return servePublicGallery(req, env);
   if (p === '/api/health') return json({ ok: true, env: env.ENVIRONMENT });
 
   if (p.startsWith('/api/admin/')) {

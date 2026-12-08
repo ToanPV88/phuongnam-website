@@ -103,3 +103,11 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Tin chào khách tiềm năng (gọi, Zalo, email) viết lại giọng mềm: chưa có đơn vị vận chuyển thì tham khảo, đã có thì lưu làm phương án dự phòng (hàng gấp, mùa cao điểm, tuyến chưa có người chở).
 - Gói thầu: so từ khóa trên chữ có dấu theo ranh giới từ (hết khớp "vẫn tái" = "vận tải"); chỉ đọc link dạng thông báo mời thầu/chào giá, bỏ tin tức cột bên; xóa gói khớp nhầm post213258.
 - 08/12/2026: staging không còn gửi thông báo lead (Telegram/email): workflow staging không đẩy và tự gỡ 4 secret thông báo, vì smoke test sau mỗi deploy staging làm chủ DN nhận tin "[TEST]". Thử Telegram production bằng workflow chạy tay "Gửi tin thử Telegram".
+
+## 08/12/2026 – Hình ảnh & video hoạt động thực tế
+- Trang công khai `/hinh-anh-video/` (menu "Hình ảnh"): Worker chèn sẵn ảnh/video vào trang tĩnh (HTMLRewriter, tốt cho SEO), bấm xem ảnh lớn / phát video trong hộp xem, vuốt trước/sau. Khối "Hình ảnh & video hoạt động thực tế" trên trang chủ (mục đánh dấu "Hiện ở trang chủ", không có thì 6 mục mới nhất; chưa có gì thì ẩn).
+- Quản trị: tab "Hình ảnh & video". Chọn nhiều file, ghi chú thích / địa điểm / ngày, bấm "Nén & tải lên". **Nén trên trình duyệt**: ảnh ≤ 1920 px WebP (bỏ EXIF/GPS) + ảnh nhỏ 640 px; video ghi lại 720p ~1,5 Mbps (MP4 nếu trình duyệt hỗ trợ), tối đa 5 phút / 100 MB. Thử thật: ảnh 4000×3000 0,7 MB → 0,08 MB; video 1080p 8 s 8,1 MB → 1,1 MB. Video dài: dán link YouTube. Sửa chú thích, ẩn/hiện, lên trang chủ, sắp xếp ↑↓, xóa hẳn (chỉ tài khoản admin; xóa cả dữ liệu file).
+- Lưu trữ: CSDL D1 riêng `MEDIA_DB` (`phuongnam-media-{staging,production}`, migration `migrations-media/`), file chia khúc 1,5 MB, phát lại theo khúc có hỗ trợ Range. Hạn mức 450 MB (gói D1 miễn phí 500 MB/CSDL), đổi bằng biến `MEDIA_QUOTA_MB`. 0đ, không cần bật R2. Cần nhiều chỗ hơn: chuyển sang R2 (10 GB miễn phí, phải bật trong Cloudflare).
+- Workflow deploy staging/production tự tạo D1 ảnh/video và chạy migration. CSP thêm `i.ytimg.com`, `www.youtube-nocookie.com`, `media-src 'self' blob:`.
+- Sửa menu bị xuống dòng ở 960–1199 px và email ở chân trang tràn ngang 900–1024 px.
+- Test: `tests/integration/media.test.ts` (6 ca: khúc, Range, ẩn, xóa, phân quyền, hạn mức, thoát ký tự), e2e thêm `/hinh-anh-video/`; unit/integration 99/99, e2e 93 pass, SEO crawl 0 vấn đề.

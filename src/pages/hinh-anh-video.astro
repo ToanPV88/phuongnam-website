@@ -1,0 +1,22 @@
+---
+// Ảnh/video do người quản trị tải lên được Worker chèn vào #media-grid khi phục vụ trang (worker/media.ts → servePublicGallery).
+// Bản tĩnh này là khung trang; chưa có ảnh/video nào thì hiện lời nhắn.
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import CtaBand from '../components/CtaBand.astro';
+import MediaLightbox from '../components/MediaLightbox.astro';
+---
+<Base title="Hình ảnh & video hoạt động thực tế" description="Ảnh và video chụp trong lúc nhận hàng, xếp hàng, chằng buộc và giao hàng trên các chuyến vận chuyển của chúng tôi." path="/hinh-anh-video/">
+  <div class="page-head"><div class="wrap"><Breadcrumb items={[['/hinh-anh-video/', 'Hình ảnh & video']]} />
+    <h1>Hình ảnh &amp; video hoạt động thực tế</h1>
+    <p class="content">Ảnh và video chúng tôi chụp trong lúc nhận hàng, xếp hàng, chằng buộc và giao hàng. Bấm vào ảnh để xem lớn, bấm vào video để xem.</p>
+    <p class="muted" id="media-count"></p>
+  </div></div>
+  <section class="section"><div class="wrap">
+    <div id="media-grid" class="media-grid">
+      <p class="media-empty">Chúng tôi đang cập nhật ảnh và video từ các chuyến hàng. Bạn cần xem hàng tương tự đã chở thế nào, hãy gọi hoặc nhắn Zalo, chúng tôi gửi ảnh trực tiếp.</p>
+    </div>
+  </div></section>
+  <MediaLightbox />
+  <CtaBand />
+</Base>

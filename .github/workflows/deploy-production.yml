@@ -85,8 +85,22 @@ jobs:
           echo "sitekey=$key" >> "$GITHUB_OUTPUT"
           echo "secret=$secret" >> "$GITHUB_OUTPUT"
 
+      - name: Tạo hoặc lấy D1 ảnh/video (production)
+        env:
+          MEDIA_D1: phuongnam-media-production
+        run: |
+          find_id() { npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=l.find(x=>x.name===process.env.MEDIA_D1);process.stdout.write(d?d.uuid:'')"; }
+          id=$(find_id)
+          if [ -z "$id" ]; then npx wrangler d1 create "$MEDIA_D1" --location apac; id=$(find_id); fi
+          [ -n "$id" ] || { echo "::error::Không tạo được D1 $MEDIA_D1"; exit 1; }
+          sed -i "s/REPLACE_WITH_PRODUCTION_MEDIA_D1_ID/$id/" wrangler.jsonc
+          grep -q "$id" wrangler.jsonc
+
       - name: Áp dụng migration D1 (remote, production)
         run: npx wrangler d1 migrations apply "$D1_NAME" --remote --env production
+
+      - name: Áp dụng migration D1 ảnh/video (remote, production)
+        run: npx wrangler d1 migrations apply phuongnam-media-production --remote --env production
 
       - name: Build (production, cho phép index)
         env:

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/dich-vu/', '/dich-vu/van-chuyen-hang-lien-tinh/', '/tuyen-van-chuyen/', '/tuyen-van-chuyen/ho-chi-minh/ha-noi/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/', '/ctv/'];
+const PAGES = ['/', '/dich-vu/', '/dich-vu/van-chuyen-hang-lien-tinh/', '/tuyen-van-chuyen/', '/tuyen-van-chuyen/ho-chi-minh/ha-noi/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/', '/ctv/', '/hinh-anh-video/'];
 
 test.describe('T01 trang chính', () => {
   for (const p of PAGES) {
