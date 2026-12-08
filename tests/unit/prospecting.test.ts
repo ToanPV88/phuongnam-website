@@ -149,5 +149,7 @@ describe('ưu tiên doanh nghiệp mới', () => {
   it('tin soạn sẵn có cách kiểm chứng công ty', () => {
     const z = prospectDrafts({ name: 'Công ty A', industry: 'khac' }).find((d) => d.channel.startsWith('Zalo'))!;
     expect(z.text).toMatch(/mã số thuế \d+/);
+    // giọng mềm: chưa có thì tham khảo, đã có thì lưu làm dự phòng
+    for (const d of prospectDrafts({ name: 'Công ty A', industry: 'khac' })) expect(d.text).toMatch(/dự phòng|lưu lại/);
   });
 });

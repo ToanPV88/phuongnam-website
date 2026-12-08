@@ -31,20 +31,23 @@ function signature() {
     .filter(Boolean).join('\n');
 }
 
-/** Ba bản nháp cho một doanh nghiệp tiềm năng: gọi điện, Zalo/tin nhắn, email. */
+/** Ba bản nháp cho một doanh nghiệp tiềm năng: gọi điện, Zalo/tin nhắn, email.
+ *  Giọng mềm (chủ DN chọn 08/12/2026): đa số doanh nghiệp đã có xe hoặc đơn vị vận chuyển quen,
+ *  nên không mời "đổi", chỉ xin được tham khảo nếu chưa có, hoặc lưu số làm phương án dự phòng. */
 export function prospectDrafts(p: { name: string; industry: string }): Draft[] {
   const cargo = CARGO_BY_INDUSTRY[p.industry] || CARGO_BY_INDUSTRY.khac;
   const ex = extras();
+  const BACKUP = 'những lúc hàng gấp, mùa cao điểm thiếu xe, hoặc tuyến chưa có người chở';
   return [
     {
       channel: 'Gọi điện',
       when: 'Chỉ gọi 8:00 – 17:00, tối đa 1 cuộc/ngày. Khách nói không cần thì bấm "Không liên hệ nữa".',
       text: [
-        `Chào anh/chị, em là ${SENDER} ở ${company.brand} (TP.HCM).`,
-        `Em xin phép hỏi bên ${p.name} có đang cần đơn vị chở ${cargo} không ạ?`,
-        `Bên em chở hàng tuyến ${ROUTES}, nguyên chuyến hoặc hàng ghép${ex ? ', ' + ex : ''}.`,
-        `Anh/chị cho em xin gặp người phụ trách giao nhận hoặc mua hàng được không ạ?`,
-        ...(VERIFY ? [`(Nếu khách nghi ngờ) Dạ anh/chị cứ kiểm tra bên em qua ${VERIFY}; em gửi thông tin công ty qua email để anh/chị xem trước, không cần trả lời ngay ạ.`] : []),
+        `Chào anh/chị, em là ${SENDER} ở ${company.brand}, đơn vị vận chuyển hàng hóa tại TP.HCM. Em xin phép làm phiền anh/chị một phút thôi ạ.`,
+        `Em đoán bên ${p.name} chắc đã có xe hoặc đơn vị vận chuyển quen rồi. Em gọi không phải để mời đổi, chỉ xin gửi thông tin bên em để anh/chị lưu lại, phòng khi cần thêm xe vào ${BACKUP}.`,
+        `Bên em chở ${cargo} tuyến ${ROUTES}, nguyên chuyến hoặc hàng ghép${ex ? ', ' + ex : ''}.`,
+        `Anh/chị cho em xin Zalo hoặc email của người phụ trách giao nhận để em gửi thông tin công ty được không ạ?`,
+        ...(VERIFY ? [`(Nếu khách nghi ngờ) Dạ anh/chị cứ kiểm tra bên em qua ${VERIFY}; em gửi thông tin qua email để anh/chị xem trước, không cần trả lời ngay ạ.`] : []),
         `(Nếu chưa có nhu cầu) Dạ vâng, em cảm ơn anh/chị. Em xin phép không làm phiền thêm; khi nào cần xe anh/chị gọi ${company.phoneDisplay} giúp em.`,
       ].join('\n'),
     },
@@ -52,9 +55,10 @@ export function prospectDrafts(p: { name: string; industry: string }): Draft[] {
       channel: 'Zalo / tin nhắn',
       when: 'Chỉ nhắn 7:00 – 22:00, gửi một lần. Không trả lời thì không nhắn tiếp.',
       text: [
-        `Chào anh/chị bên ${p.name}, em là ${SENDER} – ${company.brand}.`,
-        `Bên em nhận chở ${cargo} tuyến ${ROUTES}: ${PROMISE}${ex ? ', ' + ex : ''}.`,
-        `Khi nào bên mình cần xe, anh/chị nhắn em qua số này hoặc gọi ${company.phoneDisplay}, em báo giá ngay.`,
+        `Chào anh/chị bên ${p.name}, em là ${SENDER} – ${company.brand}, đơn vị vận chuyển hàng hóa tại TP.HCM.`,
+        `Nếu bên mình chưa có đơn vị chở ${cargo} ổn định, anh/chị tham khảo bên em nhé. Còn nếu đã có rồi, anh/chị lưu giúp em số này làm phương án dự phòng cho ${BACKUP}.`,
+        `Bên em chạy tuyến ${ROUTES}: ${PROMISE}${ex ? ', ' + ex : ''}.`,
+        `Khi cần, anh/chị nhắn em qua số này hoặc gọi ${company.phoneDisplay}, em báo giá ngay.`,
         VERIFY_LINE,
         OPT_OUT,
         'Em cảm ơn anh/chị!',
@@ -63,13 +67,15 @@ export function prospectDrafts(p: { name: string; industry: string }): Draft[] {
     {
       channel: 'Email',
       when: 'Gửi một lần tới email công khai của doanh nghiệp, không gửi hàng loạt.',
-      subject: `Vận chuyển ${cargo} TP.HCM ⇄ các tỉnh – ${company.brand}`,
+      subject: `Thêm một phương án vận chuyển ${cargo} cho Quý công ty – ${company.brand}`,
       text: [
         /^(công ty|cty|doanh nghiệp|nhà máy|xí nghiệp|tập đoàn)\b/i.test(p.name) ? `Kính gửi ${p.name},` : `Kính gửi Quý công ty ${p.name},`,
         '',
-        `${company.brand} là đơn vị vận chuyển hàng hóa tại TP.HCM. Chúng tôi nhận chở ${cargo} tuyến ${ROUTES}, nguyên chuyến hoặc hàng ghép.`,
-        `Cách chúng tôi làm việc: ${PROMISE}${ex ? '; ' + ex : ''}.`,
-        `Khi Quý công ty có lô hàng cần chuyển, xin gửi điểm lấy, điểm giao, loại hàng, khối lượng và ngày cần lấy; chúng tôi sẽ báo giá cụ thể.`,
+        `${company.brand} là đơn vị vận chuyển hàng hóa tại TP.HCM. Chúng tôi hiểu nhiều doanh nghiệp đã có xe riêng hoặc đơn vị vận chuyển quen, nên thư này không nhằm đề nghị Quý công ty thay đổi.`,
+        `Nếu Quý công ty chưa có đơn vị vận chuyển ổn định cho ${cargo}, rất mong được Quý công ty tham khảo. Nếu đã có, xin Quý công ty lưu lại thông tin bên dưới làm phương án dự phòng cho ${BACKUP}.`,
+        `Chúng tôi nhận chở ${cargo} tuyến ${ROUTES}, nguyên chuyến hoặc hàng ghép. Cách chúng tôi làm việc: ${PROMISE}${ex ? '; ' + ex : ''}.`,
+        `Khi cần, Quý công ty chỉ cần gửi điểm lấy, điểm giao, loại hàng, khối lượng và ngày cần lấy; chúng tôi sẽ báo giá cụ thể.`,
+        VERIFY ? `Quý công ty có thể kiểm tra thông tin của chúng tôi qua ${VERIFY}.` : '',
         '',
         'Nếu Quý công ty không muốn nhận thêm thư từ chúng tôi, chỉ cần trả lời "không", chúng tôi sẽ ngừng liên hệ.',
         '',

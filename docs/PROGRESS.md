@@ -97,3 +97,8 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - `/lien-he/`: Google Maps nhúng (iframe, không cần API key, `loading="lazy"`) + nút "Chỉ đường" / "Mở trong Google Maps"; dòng Địa chỉ và footer có link chỉ đường.
 - Schema: có `geo` thì đổi Organization → LocalBusiness kèm `geo` + `hasMap`. CSP `frame-src` thêm `https://www.google.com`.
 - Test e2e mới cho bản đồ; check 0 lỗi; unit 93/93.
+
+## 08/12/2026 – Sửa "nhiều tin mà không thấy khách" và gói thầu khớp nhầm
+- Tin cần xe: tin RSS bị bộ lọc loại giờ lưu 14 ngày (bảng `watch_rejects`, migration 0006), tab Tin cần xe có mục "Tin bị loại" kèm lý do + nút "Đưa vào danh sách"; "Quét ngay" báo số tin bị loại.
+- Tin chào khách tiềm năng (gọi, Zalo, email) viết lại giọng mềm: chưa có đơn vị vận chuyển thì tham khảo, đã có thì lưu làm phương án dự phòng (hàng gấp, mùa cao điểm, tuyến chưa có người chở).
+- Gói thầu: so từ khóa trên chữ có dấu theo ranh giới từ (hết khớp "vẫn tái" = "vận tải"); chỉ đọc link dạng thông báo mời thầu/chào giá, bỏ tin tức cột bên; xóa gói khớp nhầm post213258.

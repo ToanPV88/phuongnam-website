@@ -14,16 +14,22 @@ const MAX_ARTICLES = 12;
 /** Phải trùng với lịch thứ 2 trong wrangler.jsonc */
 export const TENDER_CRON = '*/15 0-14 * * *';
 
-/** Từ khóa gói thầu liên quan (đã bỏ dấu). */
+/** Từ khóa gói thầu liên quan. So khớp trên chữ CÓ DẤU, theo ranh giới từ:
+ *  bỏ dấu sẽ khớp nhầm ("vẫn tái diễn" → "van tai"). */
+const W = (k: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${k})(?![\\p{L}\\p{N}])`, 'u');
 const KEYWORDS: [RegExp, string][] = [
-  [/\bvan chuyen\b/, 'vận chuyển'], [/\bvan tai\b/, 'vận tải'], [/\bthue xe\b/, 'thuê xe'], [/\bxe tai\b/, 'xe tải'],
-  [/\bchuyen cho\b/, 'chuyên chở'], [/\bgiao nhan\b/, 'giao nhận'], [/\bboc xep\b/, 'bốc xếp'], [/\blogistics?\b/, 'logistics'],
-  [/\bphan phoi hang\b/, 'phân phối hàng'],
+  [W('vận chuyển'), 'vận chuyển'], [W('vận tải'), 'vận tải'], [W('thuê xe'), 'thuê xe'], [W('xe tải'), 'xe tải'],
+  [W('chuyên chở'), 'chuyên chở'], [W('giao nhận'), 'giao nhận'], [W('bốc xếp'), 'bốc xếp'], [W('logistics?'), 'logistics'],
+  [W('phân phối hàng'), 'phân phối hàng'],
 ];
 // Loại trừ: vận chuyển hành khách, đưa đón, vé máy bay… (không phải chở hàng)
-const EXCLUDE = /\b(hanh khach|dua don|ve may bay|xe khach|xe buyt|xe cuu thuong|thue xe con|xe 4 cho|xe 7 cho|xe 16 cho|xe 29 cho|xe 45 cho)\b/;
+const EXCLUDE = W('hành khách|đưa đón|vé máy bay|xe khách|xe buýt|xe cứu thương|thuê xe con|xe (?:4|7|16|29|45) chỗ');
+/** chữ thường, dựng sẵn dấu (NFC), gộp khoảng trắng */
+const low = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+/** Chỉ lấy bài là thông báo mời thầu / mời chào giá / tìm nhà thầu (theo đường dẫn),
+ *  bỏ tin tức ở cột bên (Điểm nhấn, Đọc báo in…). */
+export const NOTICE_SLUG = /(?:^|-)(?:thong-bao-moi|moi-thau|moi-chao|moi-bao-gia|tim-kiem-nha-thau|moi-quan-tam|moi-tham-gia)/;
 
-const bare = (s: string) => ' ' + s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 const text = (html: string) => decode(html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 export interface ListItem { postId: string; url: string; title: string }
@@ -40,13 +46,13 @@ export function parseList(html: string): ListItem[] {
     const prev = out.get(id);
     if (!prev || (t.length > prev.title.length)) out.set(id, { postId: id, url, title: t.slice(0, 300) });
   }
-  return [...out.values()].filter((x) => x.title.length > 5);
+  return [...out.values()].filter((x) => x.title.length > 5 && NOTICE_SLUG.test(x.url.replace(/^.*\//, '')));
 }
 
 export interface Article { matched: boolean; keywords: string[]; snippet: string; deadline: string | null; published: string | null; title: string | null }
 
 export function matchTender(s: string): { matched: boolean; keywords: string[] } {
-  const b = bare(s);
+  const b = low(s);
   const keywords = KEYWORDS.filter(([re]) => re.test(b)).map(([, k]) => k);
   return { matched: keywords.length > 0 && !EXCLUDE.test(b), keywords };
 }

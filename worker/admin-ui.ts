@@ -38,18 +38,22 @@ $('#pfilters').addEventListener('submit',e=>{e.preventDefault();ppage=1;loadPros
 $('#pimport').onclick=async()=>{const r=await api('/api/admin/prospects/import',{method:'POST',body:JSON.stringify({csv:$('#pcsv').value})});const d=await r.json();$('#pimportmsg').textContent=r.ok?(' Đã nhập '+d.imported+', bỏ qua '+d.skipped):(' Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok){$('#pcsv').value='';loadProspects()}};
 async function loadPosts(){const st=$('#wfilters').status.value;const r=await api('/api/admin/watch/posts?status='+st);const d=await r.json();const tb=$('#posts tbody');tb.replaceChildren();
 for(const x of d.items)tb.append(el('tr',{'data-id':x.id,onclick:()=>openPost(x.id)},el('td',{},fmt(x.found_at)),el('td',{},scoreEl(x.score)),el('td',{},x.route||''),el('td',{},x.title||'',el('div',{class:'muted'},(x.snippet||'').slice(0,160))),el('td',{},x.source||'Bạn dán'),el('td',{},el('span',{class:'badge'},d.statuses[x.status]||x.status))));
-if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'6'},'Chưa có tin nào. Thêm nguồn RSS bên dưới hoặc dán tin bạn thấy.')));
+if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'6'},'Chưa có tin nào đạt. Xem mục "Tin bị loại" bên dưới để biết nguồn đang trả về gì, hoặc dán tin bạn thấy.')));
 const sb=$('#wsources tbody');sb.replaceChildren();for(const s of d.sources){const tog=el('button',{type:'button',onclick:async e=>{e.stopPropagation();await api('/api/admin/watch/sources/'+s.id,{method:'PATCH',body:JSON.stringify({enabled:!s.enabled})});loadPosts()}},s.enabled?'Tạm dừng':'Bật lại');
 const del=el('button',{type:'button',onclick:async()=>{if(!confirm('Xóa nguồn này?'))return;await api('/api/admin/watch/sources/'+s.id,{method:'DELETE'});loadPosts()}},'Xóa');
 sb.append(el('tr',{},el('td',{},s.name,el('div',{class:'muted'},s.url.slice(0,70))),el('td',{},fmt(s.last_checked_at)),el('td',{},s.enabled?(s.last_status||'chưa quét'):'đang tạm dừng'),el('td',{},role==='admin'?tog:'',' ',role==='admin'?del:'')))}
 if(!d.sources.length)sb.append(el('tr',{},el('td',{colspan:'4'},'Chưa có nguồn nào.')));
-const rb=$('#wruns tbody');rb.replaceChildren();for(const x of d.runs)rb.append(el('tr',{},el('td',{},fmt(x.started_at)),el('td',{},String(x.checked)),el('td',{},String(x.found)),el('td',{},String(x.alerted)),el('td',{},x.error||'')))}
+const rb=$('#wruns tbody');rb.replaceChildren();for(const x of d.runs)rb.append(el('tr',{},el('td',{},fmt(x.started_at)),el('td',{},String(x.checked)),el('td',{},String(x.found)),el('td',{},String(x.alerted)),el('td',{},x.error||'')));loadRejects()}
+async function loadRejects(){const r=await api('/api/admin/watch/rejects');if(!r.ok)return;const d=await r.json();$('#wrejsum').textContent=d.summary.length?('Theo lý do: '+d.summary.map(x=>x.reason+' '+x.n).join(' · ')):'';const tb=$('#wrejects tbody');tb.replaceChildren();
+for(const x of d.items){const keep=el('button',{type:'button',onclick:async()=>{const k=await api('/api/admin/watch/rejects/'+x.id+'/keep',{method:'POST'});if(k.ok){const j=await k.json();loadPosts();if(j.id)openPost(j.id,'Đã đưa vào danh sách')}}},'Đưa vào danh sách');
+tb.append(el('tr',{},el('td',{},fmt(x.found_at)),el('td',{},ext(x.url,x.title||x.url),el('div',{class:'muted'},(x.snippet||'').slice(0,160))),el('td',{},x.reason||''),el('td',{},x.source||''),el('td',{},keep)))}
+if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'5'},'Chưa có tin nào bị loại.')))}
 async function openPost(id,flash){const r=await api('/api/admin/watch/posts/'+id);const d=await r.json();const P=d.post;const box=$('#wdetail');box.hidden=false;
 const dl=el('dl');for(const[k,v]of[['Điểm',P.score],['Lý do',P.reasons],['Tuyến',P.route],['Tìm thấy',fmt(P.found_at)],['Đăng lúc',P.published_at]])dl.append(el('dt',{},k),el('dd',{},v==null?'':String(v)));
 const mk=(s,t)=>el('button',{onclick:async()=>{await api('/api/admin/watch/posts/'+id,{method:'PATCH',body:JSON.stringify({status:s})});loadPosts();openPost(id,'Đã lưu')}},t);
 box.replaceChildren(el('button',{onclick:()=>{box.hidden=true}},'Đóng'),el('h2',{},P.title||'Tin cần xe'),P.url?el('p',{},ext(P.url,'Mở bài gốc ↗')):'',el('p',{},P.snippet||''),dl,mk('REPLIED','Đã trả lời'),' ',mk('IGNORED','Bỏ qua'),el('p',{role:'status'},flash||''),el('h3',{},'Trả lời soạn sẵn'),drafts(d.drafts))}
 $('#wfilters').addEventListener('submit',e=>{e.preventDefault();loadPosts()});
-const ws=$('#wscan');if(ws)ws.onclick=async()=>{$('#wscanmsg').textContent=' Đang quét…';const r=await api('/api/admin/watch/scan',{method:'POST'});const d=await r.json();$('#wscanmsg').textContent=r.ok?(' Đã xem '+d.checked+' tin, '+d.found+' tin mới, báo '+d.alerted+' tin'+(d.error?' · lỗi: '+d.error:'')):' Lỗi '+r.status;loadPosts()};
+const ws=$('#wscan');if(ws)ws.onclick=async()=>{$('#wscanmsg').textContent=' Đang quét…';const r=await api('/api/admin/watch/scan',{method:'POST'});const d=await r.json();$('#wscanmsg').textContent=r.ok?(' Đã xem '+d.checked+' tin, '+d.found+' tin mới, loại '+(d.rejected||0)+', báo '+d.alerted+' tin'+(d.error?' · lỗi: '+d.error:'')):' Lỗi '+r.status;loadPosts()};
 async function analyze(save){const r=await api('/api/admin/watch/analyze',{method:'POST',body:JSON.stringify({text:$('#wtext').value,url:$('#wurl').value,save})});const d=await r.json();const out=$('#wresult');
 if(!r.ok){out.replaceChildren(el('p',{class:'err'},Object.values(d.errors||{}).join('; ')||'Lỗi'));return}
 out.replaceChildren(el('p',{},'Điểm ',scoreEl(d.score),' · ',d.route?('Tuyến: '+d.route):'Chưa nhận ra tuyến công ty chạy',' · ',d.reasons.join('; ')||'không có dấu hiệu cần xe'),d.offer?el('p',{class:'err'},'Tin này giống quảng cáo của bên vận tải khác, có thể không phải khách.'):'',save&&d.id?el('p',{},'Đã lưu vào danh sách.'):'',drafts(d.drafts));if(save)loadPosts()}
@@ -143,6 +147,11 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
   <textarea id="wtext" rows="4" placeholder="Dán nội dung bài đăng, ví dụ: Cần xe 5 tấn chở máy móc từ Bình Dương ra Hà Nội ngày mai"></textarea>
   <input id="wurl" placeholder="Link bài đăng (không bắt buộc)"><button type="button" id="wanalyze">Phân tích</button><button type="button" id="wsave">Lưu vào danh sách</button>
   <div id="wresult"></div>
+ </details>
+ <details class="box"><summary>Tin bị loại (14 ngày gần nhất)</summary>
+  <p class="muted">Các tin nguồn RSS trả về nhưng bộ lọc cho là không phải khách cần xe (bài báo, quảng cáo của bên vận tải khác…). Nếu thấy tin bị loại nhầm, bấm "Đưa vào danh sách".</p>
+  <p id="wrejsum" class="muted"></p>
+  <div class="tablewrap"><table id="wrejects"><thead><tr><th>Tìm thấy</th><th>Tin</th><th>Lý do loại</th><th>Nguồn</th><th></th></tr></thead><tbody></tbody></table></div>
  </details>
  <details class="box"><summary>Nguồn đang theo dõi</summary>
   <div class="tablewrap"><table id="wsources"><thead><tr><th>Tên</th><th>Lần quét gần nhất</th><th>Kết quả</th><th></th></tr></thead><tbody></tbody></table></div>
