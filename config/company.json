@@ -12,6 +12,7 @@
   "zalo": "0963347227",
   "email": "Vantaiphuongnam227@gmail.com",
   "address": "03 Đường Huỳnh Thị Hai, Phường Trung Mỹ Tây, TP. Hồ Chí Minh",
+  "geo": { "lat": 10.867382, "lng": 106.634094, "_source": "Chủ doanh nghiệp gửi vị trí Google Maps ngày 08/12/2026" },
   "serviceArea": "TP. Hồ Chí Minh nội và ngoại thành; TP. Hồ Chí Minh đi các tỉnh miền Tây, miền Trung, Hà Nội, Hưng Yên, Phú Thọ (Vĩnh Phúc cũ) và chiều ngược lại",
   "hours": "6:00 – 22:00",
   "responseTimeClaim": "",

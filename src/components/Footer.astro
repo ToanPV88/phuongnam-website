@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { company, tel2Href, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName } from '../lib/site';
+import { company, tel2Href, telHref, zaloHref, getVisibleServices, getVisibleRoutes, routePath, locName, mapDirectionsHref } from '../lib/site';
 const services = await getVisibleServices();
 const routes = (await getVisibleRoutes()).slice(0, 8);
 const year = new Date().getFullYear();
@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
       <h2 class="sr-only">{company.brand}</h2>
       <p>Vận chuyển hàng hóa liên tỉnh bằng đường bộ: nhận hàng tận nơi, báo giá rõ ràng, theo dõi đến khi giao xong.</p>
       {company.legalName && !company.demo && <p>{company.legalName}{company.taxId && <><br />MST: {company.taxId}</>}</p>}
-      {company.address && <p>{company.address}</p>}
+      {company.address && <p>{company.address}{mapDirectionsHref && <><br /><a href={mapDirectionsHref} target="_blank" rel="noopener" data-cta="map_directions">Chỉ đường (Google Maps)</a></>}</p>}
     </div>
     <div>
       <h2>Dịch vụ</h2>
