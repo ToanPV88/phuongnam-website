@@ -1,0 +1,20 @@
+# Gửi một tin thử về Telegram bằng TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (cùng giá trị Worker dùng).
+# Chạy tay sau khi nhập/đổi 2 secret để kiểm tra bot và nhóm/chat nhận được tin.
+name: Gửi tin thử Telegram
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gửi tin thử
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -n "$TOKEN" ] && [ -n "$CHAT" ] || { echo "::error::Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID"; exit 1; }
+          TEXT="✅ Tin thử từ website vantaiphuongnam.com. Bot đã kết nối: từ nay khách gửi yêu cầu báo giá, gói thầu vận chuyển mới và tin cần xe đúng tuyến sẽ báo về đây."
+          res=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" --data-urlencode "chat_id=${CHAT}" --data-urlencode "text=${TEXT}")
+          echo "$res" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8')); if(!r.ok){console.log('::error::Telegram trả lỗi: '+r.error_code+' '+r.description); process.exit(1)} console.log('Đã gửi tin thử, message_id='+r.result.message_id)"
