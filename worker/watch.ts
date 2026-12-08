@@ -62,7 +62,6 @@ export async function telegram(env: Env, text: string) {
 }
 
 const MIN_KEEP = 40; // điểm tối thiểu để lưu tin
-const MAX_REJECTS = 300; // số tin bị loại lưu lại mỗi lần quét (để xem lại)
 const MAX_SOURCES = 20; // giới hạn gói miễn phí: 50 yêu cầu ra ngoài mỗi lần chạy
 
 /** Lý do bộ lọc loại một tin (null = giữ). */
@@ -95,17 +94,10 @@ export async function runPostScan(env: Env, origin = '') {
       for (const item of items) {
         checked++;
         const sc = scorePost(item.title + '. ' + item.snippet);
+        // tin bị loại không lưu (tiết kiệm D1), chỉ đếm
+        if (rejectReason(sc)) { rejected++; continue; }
         const url = canonicalUrl(item.url);
-        const hash = await sha(url);
-        const why = rejectReason(sc);
-        if (why) {
-          if (++rejected > MAX_REJECTS) continue;
-          // lưu lại để chủ DN xem nguồn trả về gì (14 ngày); trùng thì bỏ qua
-          stmts.push(env.DB.prepare('INSERT OR IGNORE INTO watch_rejects (source_id, url, url_hash, title, snippet, published_at, found_at, score, route, reason) VALUES (?,?,?,?,?,?,?,?,?,?)')
-            .bind(s.id, url, hash, item.title, item.snippet, item.published, now, sc.score, sc.route, why));
-          continue;
-        }
-        candidates.push({ srcId: s.id, item, url, hash, sc });
+        candidates.push({ srcId: s.id, item, url, hash: await sha(url), sc });
       }
     }
     // bỏ tin đã có
@@ -125,7 +117,6 @@ export async function runPostScan(env: Env, origin = '') {
     }
     // giữ dữ liệu tối thiểu: xóa tin quá 60 ngày
     stmts.push(env.DB.prepare('DELETE FROM watch_posts WHERE found_at < ?').bind(new Date(Date.now() - 60 * 86400_000).toISOString()));
-    stmts.push(env.DB.prepare('DELETE FROM watch_rejects WHERE found_at < ?').bind(new Date(Date.now() - 14 * 86400_000).toISOString()));
     if (stmts.length) await env.DB.batch(stmts);
     if (alerts.length) {
       const admin = origin ? `${origin}/admin/` : 'trang quản trị → Tin cần xe';
@@ -135,7 +126,7 @@ export async function runPostScan(env: Env, origin = '') {
   } catch (e) {
     error = String((e as Error)?.message || e).slice(0, 200);
   }
-  await env.DB.prepare('UPDATE scan_runs SET finished_at = ?, checked = ?, found = ?, alerted = ?, error = ? WHERE id = ?')
-    .bind(nowIso(), checked, found, alerts.length, error, run!.id).run();
+  await env.DB.prepare('UPDATE scan_runs SET finished_at = ?, checked = ?, found = ?, alerted = ?, rejected = ?, error = ? WHERE id = ?')
+    .bind(nowIso(), checked, found, alerts.length, rejected, error, run!.id).run();
   return { checked, found, alerted: alerts.length, rejected, error };
 }
