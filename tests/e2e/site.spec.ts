@@ -180,3 +180,16 @@ test('cộng tác viên: đăng ký, gửi đơn, thấy trạng thái; chặn �
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('liên hệ: bản đồ lazy-load + nút Chỉ đường theo tọa độ trong config', async ({ page }) => {
+  await page.goto('/lien-he/');
+  const frame = page.locator('.map-frame iframe');
+  await expect(frame).toHaveAttribute('loading', 'lazy');
+  expect(await frame.getAttribute('src')).toMatch(/^https:\/\/www\.google\.com\/maps\?q=10\.867382,106\.634094/);
+  const dir = page.locator('.map-actions a[data-cta=map_directions]');
+  await expect(dir).toHaveText('Chỉ đường');
+  expect(await dir.getAttribute('href')).toBe('https://www.google.com/maps/dir/?api=1&destination=10.867382,106.634094');
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const biz = ld.map((t) => JSON.parse(t)).find((o) => o['@type'] === 'LocalBusiness');
+  expect(biz?.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 10.867382, longitude: 106.634094 });
+});

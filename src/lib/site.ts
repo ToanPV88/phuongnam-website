@@ -18,6 +18,7 @@ export const GSC_VERIFICATION = process.env.PUBLIC_GSC_VERIFICATION || '';
 export interface Company {
   demo: boolean; brand: string; legalName: string; taxId: string; domain: string;
   phone: string; phoneDisplay: string; phone2?: string; phone2Display?: string; zalo: string; email: string; address: string;
+  geo?: { lat: number; lng: number } | null;
   serviceArea: string; hours: string; responseTimeClaim: string;
   vatInvoice: boolean | null; contract: boolean | null; cargoInsurance: boolean | null;
   privacy: { version: string; approved: boolean; controller: string; retentionMonths: number | null; contactEmail: string };
@@ -30,6 +31,12 @@ if (IS_PROD && company.demo) throw new Error('Production build không được d
 
 export const telHref = company.phone ? `tel:${company.phone.replace(/[^\d+]/g, '')}` : '';
 export const tel2Href = company.phone2 ? `tel:${company.phone2.replace(/[^\d+]/g, '')}` : '';
+const hasGeo = !!company.geo && Number.isFinite(company.geo.lat) && Number.isFinite(company.geo.lng);
+const ll = hasGeo ? `${company.geo!.lat},${company.geo!.lng}` : '';
+// Google Maps không cần API key: iframe nhúng + link chỉ đường (mở app Google Maps trên điện thoại)
+export const mapEmbedSrc = hasGeo ? `https://www.google.com/maps?q=${ll}&z=16&hl=vi&output=embed` : '';
+export const mapDirectionsHref = hasGeo ? `https://www.google.com/maps/dir/?api=1&destination=${ll}` : '';
+export const mapViewHref = hasGeo ? `https://www.google.com/maps/search/?api=1&query=${ll}` : '';
 export const zaloHref = company.zalo ? `https://zalo.me/${company.zalo.replace(/[^\d]/g, '')}` : '';
 
 export type Location = (typeof locations)[number];

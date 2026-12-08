@@ -1,0 +1,14 @@
+---
+import { company, mapEmbedSrc, mapDirectionsHref, mapViewHref } from '../lib/site';
+---
+{mapEmbedSrc && (
+  <div class="map-box">
+    <div class="map-frame">
+      <iframe src={mapEmbedSrc} title={`Bản đồ vị trí ${company.brand}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+    <p class="map-actions">
+      <a class="btn btn-outline" href={mapDirectionsHref} target="_blank" rel="noopener" data-cta="map_directions">Chỉ đường</a>
+      <a href={mapViewHref} target="_blank" rel="noopener">Mở trong Google Maps</a>
+    </p>
+  </div>
+)}
