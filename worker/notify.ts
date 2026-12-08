@@ -77,3 +77,14 @@ export async function notifyNewLead(env: Env, lead: NewLead, origin = '') {
 
   await Promise.all(jobs);
 }
+
+/** Báo tin chương trình cộng tác viên (đơn giới thiệu mới, CTV mới, nộp CCCD) qua Telegram nội bộ. Chưa có secret thì bỏ qua. */
+export async function notifyCtv(env: Env, text: string, isTest: boolean) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: (isTest ? '[TEST] ' : '') + text, disable_web_page_preview: true }),
+    });
+  } catch { /* không chặn */ }
+}

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/dich-vu/', '/dich-vu/van-chuyen-hang-lien-tinh/', '/tuyen-van-chuyen/', '/tuyen-van-chuyen/ho-chi-minh/ha-noi/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/'];
+const PAGES = ['/', '/dich-vu/', '/dich-vu/van-chuyen-hang-lien-tinh/', '/tuyen-van-chuyen/', '/tuyen-van-chuyen/ho-chi-minh/ha-noi/', '/bang-gia/', '/yeu-cau-bao-gia/', '/gioi-thieu/', '/lien-he/', '/chinh-sach-bao-mat/', '/dieu-kien-dich-vu/', '/ctv/'];
 
 test.describe('T01 trang chính', () => {
   for (const p of PAGES) {
@@ -152,4 +152,31 @@ test('bấm nút Gọi được đếm vào /api/events; trang tuyến vùng và
   await expect(page.locator('.region-list li')).toHaveCount(6);
   await page.goto('/kinh-nghiem/');
   expect(await page.locator('.post-card').count()).toBeGreaterThanOrEqual(4);
+});
+
+test('cộng tác viên: đăng ký, gửi đơn, thấy trạng thái; chặn đơn trùng', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-390', 'chạy một kích thước (giới hạn đăng ký theo IP)');
+  const rnd = () => String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
+  await page.goto('/ctv/tai-khoan/#dang-ky');
+  await page.fill('#r-name', 'Trần Thị Lan');
+  await page.fill('#r-phone', '09' + rnd());
+  await page.fill('#r-pw', 'matkhau-e2e');
+  await page.check('#dang-ky [name=consent]');
+  await page.click('#dang-ky button[type=submit]');
+  await expect(page.locator('#ctv-app')).toBeVisible();
+  await expect(page.locator('#ctv-auth')).toBeHidden();
+  const cust = '03' + rnd();
+  const send = async () => {
+    await page.fill('#f-phone', cust); await page.fill('#f-pickup', 'Thủ Đức, TP.HCM'); await page.fill('#f-dropoff', 'Hà Nội');
+    await page.fill('#f-cargo', '2 tấn nội thất'); await page.selectOption('#f-when', 'trong-tuan'); await page.fill('#f-intro', 'Chị Lan bán nội thất giới thiệu');
+    await page.check('#ctv-ref [name=talked_to_customer]'); await page.click('#ctv-ref button[type=submit]');
+  };
+  await send();
+  await expect(page.locator('#ctv-ref .form-status')).toContainText('Đã gửi đơn');
+  await expect(page.locator('.ctv-ref')).toHaveCount(1);
+  await expect(page.locator('.ctv-ref .pill')).toHaveText('Đã nhận');
+  await send();
+  await expect(page.locator('#ctv-ref .err').first()).toContainText('đã có trong hệ thống');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

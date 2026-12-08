@@ -4,6 +4,7 @@ import { handleCreateQuote } from './quotes';
 import { handleEvent } from './events';
 import { authMode, getSession, login, logoutCookie } from './auth';
 import { handleAdminApi } from './admin-api';
+import { handleCtvApi } from './ctv';
 import { runPostScan } from './watch';
 import { tenderTick, TENDER_CRON } from './tenders';
 import { ADMIN_CSP, ADMIN_CSS, ADMIN_JS, appPage, loginPage } from './admin-ui';
@@ -22,6 +23,14 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (p === '/api/events') {
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
     return handleEvent(req, env);
+  }
+  if (p.startsWith('/api/ctv/')) {
+    try {
+      return await handleCtvApi(req, env, ctx, p);
+    } catch (e) {
+      console.error('ctv_api_error', String((e as Error)?.message).slice(0, 120));
+      return json({ error: 'server_error', message: 'Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau.' }, 500);
+    }
   }
   if (p === '/api/health') return json({ ok: true, env: env.ENVIRONMENT });
 
