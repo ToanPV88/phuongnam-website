@@ -114,3 +114,8 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 
 ## 08/12/2026 – Bỏ lưu tin bị loại
 - Chủ DN yêu cầu tiết kiệm D1: migration 0007 xóa bảng `watch_rejects`, thêm cột `scan_runs.rejected`; tab Tin cần xe chỉ hiện số tin bị loại mỗi lần quét. Gỡ API `/api/admin/watch/rejects*` và mục "Tin bị loại".
+
+## 08/12/2026 – API nhận dữ liệu từ crawler (xem docs/CRAWLER.md)
+- Repo công khai `freight-data-crawler` (Python) gửi tin vận chuyển qua `/api/internal/crawler/v1/*` (khóa riêng `CRAWLER_API_KEY`). Tin vào tab "Tin cần xe", quảng cáo/không liên quan chỉ đếm (không lưu), báo Telegram bằng bot hiện có theo quy tắc trong docs/CRAWLER.md.
+- Migration `0008_crawler.sql` (chỉ thêm cột/index). Tái dùng `watch_posts`, `scan_runs`, `scan_state`, `rate_limits`.
+- Staging tự chạy E2E bằng repo crawler sau mỗi deploy. Production cần: đặt secret `CRAWLER_API_KEY` rồi chạy "Deploy production" (chủ DN duyệt).

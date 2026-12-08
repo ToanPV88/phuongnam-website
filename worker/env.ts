@@ -32,4 +32,12 @@ export interface Env {
   ADMIN_URL?: string;
   /** Khóa mã hóa CCCD/số tài khoản của cộng tác viên (chuỗi ngẫu nhiên ≥ 32 ký tự). Mất khóa = không đọc lại được dữ liệu đã lưu. */
   CTV_DATA_KEY?: string;
+  /** Khóa API riêng cho crawler (repo freight-data-crawler), ≥ 24 ký tự; 2 khóa cách nhau dấu phẩy khi xoay khóa. Không dùng chung với admin. */
+  CRAWLER_API_KEY?: string;
+  /** Chỉ báo Telegram tin crawler đăng trong N giờ gần nhất (mặc định 24) */
+  CRAWLER_NOTIFY_MAX_AGE_HOURS?: string;
+  /** 'true' = vẫn báo tin không rõ thời điểm đăng (mặc định không báo) */
+  CRAWLER_NOTIFY_UNDATED?: string;
+  /** Thời gian chờ Telegram (ms), mặc định 10000; quá hạn = không rõ đã gửi chưa → không tự gửi lại */
+  TELEGRAM_TIMEOUT_MS?: string;
 }

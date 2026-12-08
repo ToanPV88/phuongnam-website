@@ -8,6 +8,7 @@ import { handleCtvApi } from './ctv';
 import { handlePublicMediaApi, serveMediaFile, servePublicGallery } from './media';
 import { runPostScan } from './watch';
 import { tenderTick, TENDER_CRON } from './tenders';
+import { crawlerMaintenance, handleCrawlerApi } from './crawler-api';
 import { ADMIN_CSP, ADMIN_CSS, ADMIN_JS, appPage, loginPage } from './admin-ui';
 
 const html = (body: string, status = 200, extra: Record<string, string> = {}) =>
@@ -24,6 +25,14 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (p === '/api/events') {
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
     return handleEvent(req, env);
+  }
+  if (p.startsWith('/api/internal/crawler/')) {
+    try {
+      return await handleCrawlerApi(req, env, p);
+    } catch (e) {
+      console.error('crawler_api_error', String((e as Error)?.message).slice(0, 120));
+      return json({ error: 'server_error', retryable: true }, 503);
+    }
   }
   if (p.startsWith('/api/ctv/')) {
     try {
@@ -106,6 +115,10 @@ export default {
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
     const origin = env.ADMIN_URL ? new URL(env.ADMIN_URL).origin : '';
     if (event.cron === TENDER_CRON) ctx.waitUntil(tenderTick(env, new Date(event.scheduledTime || Date.now()), origin).then((r) => console.log('tender_tick', JSON.stringify(r))));
-    else ctx.waitUntil(runPostScan(env, origin).then((r) => console.log('post_scan', JSON.stringify(r))));
+    else {
+      ctx.waitUntil(runPostScan(env, origin).then((r) => console.log('post_scan', JSON.stringify(r))));
+      // crawler: gửi lại Telegram thất bại, cảnh báo nguồn ngừng chạy / 0 tin, dọn lần chạy cũ
+      ctx.waitUntil(crawlerMaintenance(env, origin).then((r) => console.log('crawler_maint', JSON.stringify(r)), (e) => console.error('crawler_maint_error', String((e as Error)?.message).slice(0, 120))));
+    }
   },
 } satisfies ExportedHandler<Env>;
