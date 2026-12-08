@@ -1,6 +1,6 @@
 -- API nhận tin từ crawler (repo freight-data-crawler). Tái dùng bảng có sẵn, không tạo bảng mới:
 --   watch_posts   = tin cần xe (crawler ghi thêm cột có cấu trúc), hiện trong tab "Tin cần xe"
---   watch_rejects = tin quảng cáo / không liên quan (giữ 14 ngày, mục "Tin bị loại")
+--   (tin quảng cáo / không liên quan: không lưu, chỉ đếm vào scan_runs.rejected)
 --   scan_runs     = lần chạy crawler (kind = 'crawler')
 --   scan_state    = checkpoint từng nguồn (key 'crawler_ckpt:<source_id>') và trạng thái cảnh báo
 -- Chỉ ALTER TABLE ADD COLUMN (không mất dữ liệu). Rollback: các cột mới để NULL không ảnh hưởng code cũ.

@@ -111,7 +111,7 @@ describe('API crawler: nhập tin', () => {
     expect(tg()).toHaveLength(1);
   });
 
-  it('quảng cáo → Tin bị loại, xe tìm hàng → lưu không báo; tin đăng lại ở nguồn khác → trùng', async () => {
+  it('quảng cáo → không lưu (chỉ đếm), xe tìm hàng → lưu không báo; tin đăng lại ở nguồn khác → trùng', async () => {
     w = await make();
     const d = await (await imp([
       { external_id: 'ad1', lead_type: 'ADVERTISEMENT', title: 'Nhận vận chuyển hàng Bắc Nam giá rẻ', source_url: 'https://example.com/ad1', posted_at: ago(1) },
@@ -121,7 +121,7 @@ describe('API crawler: nhập tin', () => {
     expect(d).toMatchObject({ filtered_count: 1, inserted_count: 2 });
     expect(tg()).toHaveLength(1);
     expect(JSON.parse(tg()[0].body).text).not.toContain('Xe 8 tấn trống');
-    expect((await w.db.prepare('SELECT COUNT(*) AS n FROM watch_rejects').first<{ n: number }>())!.n).toBe(1);
+    expect((await w.db.prepare('SELECT COUNT(*) AS n FROM watch_posts WHERE external_id = ?').bind('ad1').first<{ n: number }>())!.n).toBe(0);
     // cùng nội dung, nguồn khác, link khác → trùng theo dấu vân tay
     const d2 = await (await imp([{ ...cargo('c1'), external_id: 'other-99', source_url: 'https://other.example/xyz' }], {}, 'other-src')).json() as { duplicate_count: number; results: { code: string }[] };
     expect(d2.duplicate_count).toBe(1);

@@ -241,11 +241,9 @@ async function handleImport(req: Request, env: Env, origin: string): Promise<Res
     const snippet = String(it.content || it.title || '').slice(0, 1000);
     const title = (it.title as string | null) || String(it.content || '').slice(0, 140);
     const lastSeen = (it.last_seen_at as string) || nowS;
-    // Quảng cáo / không liên quan → mục "Tin bị loại" 14 ngày, không báo
+    // Quảng cáo / không liên quan: không lưu (chủ DN chọn tiết kiệm D1), chỉ đếm, không báo
     if (p.leadType === 'ADVERTISEMENT' || p.leadType === 'IRRELEVANT') {
       results.push({ index: p.index, external_id: ext, status: 'filtered', code: p.leadType.toLowerCase() });
-      if (!dryRun) stmts.push(env.DB.prepare('INSERT OR IGNORE INTO watch_rejects (source_id, url, url_hash, title, snippet, published_at, found_at, score, route, reason) VALUES (NULL,?,?,?,?,?,?,?,?,?)')
-        .bind(it.source_url, p.urlHash, title, snippet.slice(0, 600), it.posted_at, nowS, p.sc.score, p.sc.route, `Crawler ${source}: ${p.leadType === 'ADVERTISEMENT' ? 'quảng cáo' : 'không liên quan'}`));
       continue;
     }
     const old = byExt.get(ext);
@@ -351,12 +349,13 @@ async function handleRun(req: Request, env: Env): Promise<Response> {
   const existing = await env.DB.prepare('SELECT id, source_key FROM scan_runs WHERE run_ref = ?').bind(runId).first<{ id: number; source_key: string }>();
   if (existing && existing.source_key !== source) return err(409, 'run_id_conflict');
   const checked = Number(stats.fetched || 0); const found = Number(stats.inserted || 0);
+  const rejected = Number(stats.filtered || 0) + Number(stats.rejected || 0);
   if (existing) {
-    await env.DB.prepare('UPDATE scan_runs SET status = ?, finished_at = ?, checked = ?, found = ?, error = ?, stats = ? WHERE id = ?')
-      .bind(b.status, finishedAt, checked, found, error, JSON.stringify(stats), existing.id).run();
+    await env.DB.prepare('UPDATE scan_runs SET status = ?, finished_at = ?, checked = ?, found = ?, rejected = ?, error = ?, stats = ? WHERE id = ?')
+      .bind(b.status, finishedAt, checked, found, rejected, error, JSON.stringify(stats), existing.id).run();
   } else {
-    await env.DB.prepare("INSERT INTO scan_runs (kind, started_at, finished_at, checked, found, alerted, error, source_key, run_ref, status, stats) VALUES ('crawler',?,?,?,?,0,?,?,?,?,?) ON CONFLICT(run_ref) DO NOTHING")
-      .bind(startedAt, finishedAt, checked, found, error, source, runId, b.status, JSON.stringify(stats)).run();
+    await env.DB.prepare("INSERT INTO scan_runs (kind, started_at, finished_at, checked, found, alerted, rejected, error, source_key, run_ref, status, stats) VALUES ('crawler',?,?,?,?,0,?,?,?,?,?,?) ON CONFLICT(run_ref) DO NOTHING")
+      .bind(startedAt, finishedAt, checked, found, rejected, error, source, runId, b.status, JSON.stringify(stats)).run();
   }
   return json({ ok: true, run_id: runId, status: b.status }, existing ? 200 : 201);
 }

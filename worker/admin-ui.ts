@@ -39,16 +39,12 @@ $('#pfilters').addEventListener('submit',e=>{e.preventDefault();ppage=1;loadPros
 $('#pimport').onclick=async()=>{const r=await api('/api/admin/prospects/import',{method:'POST',body:JSON.stringify({csv:$('#pcsv').value})});const d=await r.json();$('#pimportmsg').textContent=r.ok?(' Đã nhập '+d.imported+', bỏ qua '+d.skipped):(' Lỗi: '+Object.values(d.errors||{}).join('; '));if(r.ok){$('#pcsv').value='';loadProspects()}};
 async function loadPosts(){const st=$('#wfilters').status.value;const r=await api('/api/admin/watch/posts?status='+st);const d=await r.json();const tb=$('#posts tbody');tb.replaceChildren();
 for(const x of d.items)tb.append(el('tr',{'data-id':x.id,onclick:()=>openPost(x.id)},el('td',{},fmt(x.found_at)),el('td',{},scoreEl(x.score)),el('td',{},x.route||''),el('td',{},x.title||'',el('div',{class:'muted'},(x.snippet||'').slice(0,160))),el('td',{},x.source||'Bạn dán'),el('td',{},el('span',{class:'badge'},d.statuses[x.status]||x.status))));
-if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'6'},'Chưa có tin nào đạt. Xem mục "Tin bị loại" bên dưới để biết nguồn đang trả về gì, hoặc dán tin bạn thấy.')));
+if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'6'},'Chưa có tin nào đạt. Số tin bị loại xem ở mục "Các lần quét gần đây"; tin bạn thấy trong nhóm thì dán vào ô bên dưới.')));
 const sb=$('#wsources tbody');sb.replaceChildren();for(const s of d.sources){const tog=el('button',{type:'button',onclick:async e=>{e.stopPropagation();await api('/api/admin/watch/sources/'+s.id,{method:'PATCH',body:JSON.stringify({enabled:!s.enabled})});loadPosts()}},s.enabled?'Tạm dừng':'Bật lại');
 const del=el('button',{type:'button',onclick:async()=>{if(!confirm('Xóa nguồn này?'))return;await api('/api/admin/watch/sources/'+s.id,{method:'DELETE'});loadPosts()}},'Xóa');
 sb.append(el('tr',{},el('td',{},s.name,el('div',{class:'muted'},s.url.slice(0,70))),el('td',{},fmt(s.last_checked_at)),el('td',{},s.enabled?(s.last_status||'chưa quét'):'đang tạm dừng'),el('td',{},role==='admin'?tog:'',' ',role==='admin'?del:'')))}
 if(!d.sources.length)sb.append(el('tr',{},el('td',{colspan:'4'},'Chưa có nguồn nào.')));
-const rb=$('#wruns tbody');rb.replaceChildren();for(const x of d.runs)rb.append(el('tr',{},el('td',{},fmt(x.started_at)),el('td',{},String(x.checked)),el('td',{},String(x.found)),el('td',{},String(x.alerted)),el('td',{},x.error||'')));loadRejects()}
-async function loadRejects(){const r=await api('/api/admin/watch/rejects');if(!r.ok)return;const d=await r.json();$('#wrejsum').textContent=d.summary.length?('Theo lý do: '+d.summary.map(x=>x.reason+' '+x.n).join(' · ')):'';const tb=$('#wrejects tbody');tb.replaceChildren();
-for(const x of d.items){const keep=el('button',{type:'button',onclick:async()=>{const k=await api('/api/admin/watch/rejects/'+x.id+'/keep',{method:'POST'});if(k.ok){const j=await k.json();loadPosts();if(j.id)openPost(j.id,'Đã đưa vào danh sách')}}},'Đưa vào danh sách');
-tb.append(el('tr',{},el('td',{},fmt(x.found_at)),el('td',{},ext(x.url,x.title||x.url),el('div',{class:'muted'},(x.snippet||'').slice(0,160))),el('td',{},x.reason||''),el('td',{},x.source||''),el('td',{},keep)))}
-if(!d.items.length)tb.append(el('tr',{},el('td',{colspan:'5'},'Chưa có tin nào bị loại.')))}
+const rb=$('#wruns tbody');rb.replaceChildren();for(const x of d.runs)rb.append(el('tr',{},el('td',{},fmt(x.started_at)),el('td',{},String(x.checked)),el('td',{},String(x.found)),el('td',{},String(x.rejected||0)),el('td',{},String(x.alerted)),el('td',{},x.error||'')))}
 async function openPost(id,flash){const r=await api('/api/admin/watch/posts/'+id);const d=await r.json();const P=d.post;const box=$('#wdetail');box.hidden=false;
 const dl=el('dl');for(const[k,v]of[['Điểm',P.score],['Lý do',P.reasons],['Tuyến',P.route],['Tìm thấy',fmt(P.found_at)],['Đăng lúc',P.published_at]])dl.append(el('dt',{},k),el('dd',{},v==null?'':String(v)));
 if(P.source_key){let D={};try{D=JSON.parse(P.details||'{}')}catch{}const L={origin_province:'Đi (tỉnh)',origin_district:'Đi (quận/huyện)',origin_address:'Địa chỉ lấy',destination_province:'Đến (tỉnh)',destination_district:'Đến (quận/huyện)',destination_address:'Địa chỉ giao',cargo_type:'Loại hàng',cargo_weight_kg:'Khối lượng (kg)',cargo_volume_m3:'Thể tích (m³)',vehicle_type:'Loại xe',vehicle_capacity_tons:'Tải trọng xe (tấn)',vehicle_quantity:'Số xe',transport_date:'Ngày chở',pickup_time:'Giờ lấy',expected_price:'Giá đưa ra',contact_name:'Người liên hệ',contact_phone:'SĐT',contact_channel:'Kênh',contact_url:'Link liên hệ',group_name:'Nhóm'};
@@ -152,17 +148,12 @@ export const appPage = (csrf: string, user: string, role: string) => shell('Qu�
   <input id="wurl" placeholder="Link bài đăng (không bắt buộc)"><button type="button" id="wanalyze">Phân tích</button><button type="button" id="wsave">Lưu vào danh sách</button>
   <div id="wresult"></div>
  </details>
- <details class="box"><summary>Tin bị loại (14 ngày gần nhất)</summary>
-  <p class="muted">Các tin nguồn RSS trả về nhưng bộ lọc cho là không phải khách cần xe (bài báo, quảng cáo của bên vận tải khác…). Nếu thấy tin bị loại nhầm, bấm "Đưa vào danh sách".</p>
-  <p id="wrejsum" class="muted"></p>
-  <div class="tablewrap"><table id="wrejects"><thead><tr><th>Tìm thấy</th><th>Tin</th><th>Lý do loại</th><th>Nguồn</th><th></th></tr></thead><tbody></tbody></table></div>
- </details>
  <details class="box"><summary>Nguồn đang theo dõi</summary>
   <div class="tablewrap"><table id="wsources"><thead><tr><th>Tên</th><th>Lần quét gần nhất</th><th>Kết quả</th><th></th></tr></thead><tbody></tbody></table></div>
   <form id="wsrcform" class="filters adminonly"><input name="name" placeholder="Tên, ví dụ: Google Alerts – cần xe HCM Hà Nội" maxlength="100"><input name="url" placeholder="https://www.google.com/alerts/feeds/..." required><button>Thêm nguồn</button><span id="wsrcmsg" role="status"></span></form>
   <p class="muted">Cách lấy link: xem docs/TIM-KHACH.md (Google Alerts → Hiển thị tùy chọn → Gửi tới: Nguồn cấp RSS).</p>
  </details>
- <details class="box"><summary>Các lần quét gần đây</summary><div class="tablewrap"><table id="wruns"><thead><tr><th>Bắt đầu</th><th>Đã xem</th><th>Tin mới</th><th>Đã báo</th><th>Lỗi</th></tr></thead><tbody></tbody></table></div></details>
+ <details class="box"><summary>Các lần quét gần đây</summary><div class="tablewrap"><table id="wruns"><thead><tr><th>Bắt đầu</th><th>Đã xem</th><th>Tin mới</th><th>Bị loại</th><th>Đã báo</th><th>Lỗi</th></tr></thead><tbody></tbody></table></div></details>
  <aside id="wdetail" class="side" hidden></aside>
 </section>
 <section id="view-tenders" hidden>

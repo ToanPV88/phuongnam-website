@@ -139,26 +139,9 @@ export async function handleProspectApi(req: Request, env: Env, s: Session, path
     const [rows, sources, runs] = await Promise.all([
       env.DB.prepare(`SELECT p.id, p.url, p.title, p.snippet, p.published_at, p.found_at, p.score, p.route, p.reasons, p.status, p.lead_type, p.flags, COALESCE(s.name, CASE WHEN p.source_key IS NOT NULL THEN 'crawler: ' || p.source_key END) AS source FROM watch_posts p LEFT JOIN watch_sources s ON s.id = p.source_id ${where} ORDER BY p.found_at DESC, p.score DESC LIMIT 100`).bind(...(where ? [st] : [])).all(),
       env.DB.prepare('SELECT id, name, url, enabled, last_checked_at, last_status FROM watch_sources ORDER BY id').all(),
-      env.DB.prepare("SELECT started_at, finished_at, checked, found, alerted, CASE WHEN kind = 'crawler' THEN 'crawler ' || source_key || ' · ' || COALESCE(status, '') || COALESCE(' · ' || error, '') ELSE error END AS error FROM scan_runs WHERE kind IN ('posts', 'crawler') ORDER BY id DESC LIMIT 15").all(),
+      env.DB.prepare("SELECT started_at, finished_at, checked, found, alerted, rejected, CASE WHEN kind = 'crawler' THEN 'crawler ' || source_key || ' · ' || COALESCE(status, '') || COALESCE(' · ' || error, '') ELSE error END AS error FROM scan_runs WHERE kind IN ('posts', 'crawler') ORDER BY id DESC LIMIT 15").all(),
     ]);
     return json({ items: rows.results, sources: sources.results, runs: runs.results, statuses: POST_STATUSES });
-  }
-
-  if (path === '/api/admin/watch/rejects' && m === 'GET') {
-    const [rows, sum] = await Promise.all([
-      env.DB.prepare('SELECT r.id, r.url, r.title, r.snippet, r.found_at, r.score, r.reason, s.name AS source FROM watch_rejects r LEFT JOIN watch_sources s ON s.id = r.source_id ORDER BY r.found_at DESC, r.id DESC LIMIT 100').all(),
-      env.DB.prepare('SELECT reason, COUNT(*) AS n FROM watch_rejects GROUP BY reason ORDER BY n DESC').all(),
-    ]);
-    return json({ items: rows.results, summary: sum.results });
-  }
-  const rk = path.match(/^\/api\/admin\/watch\/rejects\/(\d{1,10})\/keep$/);
-  if (rk && m === 'POST') {
-    const r = await env.DB.prepare('SELECT * FROM watch_rejects WHERE id = ?').bind(Number(rk[1])).first<Record<string, unknown>>();
-    if (!r) return json({ error: 'not_found' }, 404);
-    const row = await env.DB.prepare("INSERT INTO watch_posts (source_id, url, url_hash, title, snippet, published_at, found_at, score, route, reasons) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(url_hash) DO UPDATE SET status = 'NEW' RETURNING id")
-      .bind(r.source_id, r.url, r.url_hash, r.title, r.snippet, r.published_at, nowIso(), r.score, r.route, 'Bạn chọn từ tin bị loại').first<{ id: number }>();
-    await env.DB.prepare('DELETE FROM watch_rejects WHERE id = ?').bind(r.id).run();
-    return json({ id: row?.id ?? null });
   }
 
   if (path === '/api/admin/watch/analyze' && m === 'POST') {

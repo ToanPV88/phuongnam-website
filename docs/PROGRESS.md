@@ -112,7 +112,10 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Sửa menu bị xuống dòng ở 960–1199 px và email ở chân trang tràn ngang 900–1024 px.
 - Test: `tests/integration/media.test.ts` (6 ca: khúc, Range, ẩn, xóa, phân quyền, hạn mức, thoát ký tự), e2e thêm `/hinh-anh-video/`; unit/integration 99/99, e2e 93 pass, SEO crawl 0 vấn đề.
 
+## 08/12/2026 – Bỏ lưu tin bị loại
+- Chủ DN yêu cầu tiết kiệm D1: migration 0007 xóa bảng `watch_rejects`, thêm cột `scan_runs.rejected`; tab Tin cần xe chỉ hiện số tin bị loại mỗi lần quét. Gỡ API `/api/admin/watch/rejects*` và mục "Tin bị loại".
+
 ## 08/12/2026 – API nhận dữ liệu từ crawler (xem docs/CRAWLER.md)
-- Repo công khai `freight-data-crawler` (Python) gửi tin vận chuyển qua `/api/internal/crawler/v1/*` (khóa riêng `CRAWLER_API_KEY`). Tin vào tab "Tin cần xe", quảng cáo vào "Tin bị loại", báo Telegram bằng bot hiện có theo quy tắc trong docs/CRAWLER.md.
-- Migration `0007_crawler.sql` (chỉ thêm cột/index). Tái dùng `watch_posts`, `watch_rejects`, `scan_runs`, `scan_state`, `rate_limits`.
+- Repo công khai `freight-data-crawler` (Python) gửi tin vận chuyển qua `/api/internal/crawler/v1/*` (khóa riêng `CRAWLER_API_KEY`). Tin vào tab "Tin cần xe", quảng cáo/không liên quan chỉ đếm (không lưu), báo Telegram bằng bot hiện có theo quy tắc trong docs/CRAWLER.md.
+- Migration `0008_crawler.sql` (chỉ thêm cột/index). Tái dùng `watch_posts`, `scan_runs`, `scan_state`, `rate_limits`.
 - Staging tự chạy E2E bằng repo crawler sau mỗi deploy. Production cần: đặt secret `CRAWLER_API_KEY` rồi chạy "Deploy production" (chủ DN duyệt).

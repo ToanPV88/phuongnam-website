@@ -38,18 +38,9 @@ describe('Tin cần xe', () => {
     const d = await (await w.fetch('/api/admin/watch/posts/' + top.id, { headers: a.h() })).json() as { drafts: { text: string }[] };
     expect(d.drafts[0].text).toContain('TP.HCM → Hà Nội');
     expect((await w.fetch('/api/admin/watch/posts/' + top.id, { method: 'PATCH', headers: a.h(), body: JSON.stringify({ status: 'REPLIED' }) })).status).toBe(200);
-    // tin bị loại được lưu lại để xem, có lý do, không trùng; kéo nhầm vào danh sách được
+    // tin bị loại không lưu, chỉ đếm theo lần quét
     expect(r1).toMatchObject({ rejected: 2 });
-    const rj = await (await w.fetch('/api/admin/watch/rejects', { headers: a.h() })).json() as { items: { id: number; url: string; reason: string }[]; summary: { reason: string; n: number }[] };
-    expect(rj.items).toHaveLength(2);
-    expect(rj.items.find((x) => x.url.endsWith('/2'))!.reason).toContain('quảng cáo');
-    expect(rj.items.find((x) => x.url.endsWith('/4'))!.reason).toContain('Không có ý cần xe');
-    const k = await w.fetch('/api/admin/watch/rejects/' + rj.items[0].id + '/keep', { method: 'POST', headers: a.h() });
-    expect(k.status).toBe(200);
-    const after = await (await w.fetch('/api/admin/watch/rejects', { headers: a.h() })).json() as { items: unknown[] };
-    expect(after.items).toHaveLength(1);
-    const list2 = await (await w.fetch('/api/admin/watch/posts?status=ALL', { headers: a.h() })).json() as { items: unknown[] };
-    expect(list2.items).toHaveLength(3);
+    expect((list.runs as { rejected: number }[])[1].rejected).toBe(2);
   });
 
   it('lịch quét (Cron Trigger) chạy cùng logic', async () => {

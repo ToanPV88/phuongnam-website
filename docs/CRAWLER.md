@@ -7,7 +7,7 @@ Repo crawler công khai: https://github.com/toanpv88/freight-data-crawler (khung
 | Mục | Hiện trạng | Quyết định |
 |---|---|---|
 | Kiến trúc | Astro tĩnh + 1 Worker (`worker/index.ts`) + D1 `DB` (lead) và `MEDIA_DB` (ảnh/video), môi trường local/staging/production trong `wrangler.jsonc` | Thêm route `/api/internal/crawler/v1/*` vào Worker hiện có, không tạo Worker/D1 mới |
-| Bảng tin cần xe | `watch_posts` (tab "Tin cần xe": lọc, trả lời soạn sẵn, trạng thái NEW/REPLIED/IGNORED, tự xóa 60 ngày), `watch_rejects` ("Tin bị loại", 14 ngày) | Tái dùng: thêm cột có cấu trúc vào `watch_posts`; tin quảng cáo/không liên quan vào `watch_rejects` |
+| Bảng tin cần xe | `watch_posts` (tab "Tin cần xe": lọc, trả lời soạn sẵn, trạng thái NEW/REPLIED/IGNORED, tự xóa 60 ngày), (bảng `watch_rejects` đã bỏ ở migration 0007: tin bị loại chỉ đếm trong `scan_runs.rejected`) | Tái dùng: thêm cột có cấu trúc vào `watch_posts`; tin quảng cáo/không liên quan không lưu, chỉ đếm |
 | Nguồn/lần quét | `watch_sources` (RSS), `scan_runs` (lịch sử quét), `scan_state` (khóa-giá trị) | Lần chạy crawler = `scan_runs` kind `crawler`; checkpoint + trạng thái cảnh báo = `scan_state`. Không tạo `crawler_*` riêng |
 | Khách hàng | `leads` (yêu cầu báo giá), `prospects` (doanh nghiệp tiềm năng) | Không đổi. Tin crawler là tín hiệu để liên hệ, không phải lead đã xác nhận |
 | Chấm điểm/phân loại | `src/lib/prospecting.ts` `scorePost` (ý cần xe, đúng tuyến, quảng cáo) | Dùng lại để chấm điểm + đoán loại khi crawler gửi `UNKNOWN`, gắn cờ `SUSPICIOUS` khi giống quảng cáo |
@@ -20,7 +20,7 @@ Repo crawler công khai: https://github.com/toanpv88/freight-data-crawler (khung
 
 ## Thay đổi
 
-- `migrations/0007_crawler.sql`: chỉ `ALTER TABLE ADD COLUMN` + index (không xóa/đổi dữ liệu). Rollback: code cũ bỏ qua cột mới; không cần gỡ.
+- `migrations/0008_crawler.sql`: chỉ `ALTER TABLE ADD COLUMN` + index (không xóa/đổi dữ liệu). Rollback: code cũ bỏ qua cột mới; không cần gỡ.
 - `worker/crawler-api.ts`: API + gửi Telegram + bảo trì. `worker/index.ts`: route + cron. `worker/env.ts`: biến mới.
 - `worker/prospect-api.ts`, `worker/admin-ui.ts`: hiển thị dữ liệu crawler trong tab "Tin cần xe".
 - `tests/integration/crawler.test.ts`: 13 test (xác thực, giới hạn, nhập 1/nhiều tin, retry, sửa bài, lỗi một phần lô, thiếu địa điểm/thời điểm, hết hạn, quảng cáo, xe tìm hàng, trùng nhiều nguồn, dry-run, dữ liệu thử không báo + production từ chối, Telegram lỗi/không rõ, lần chạy, checkpoint xung đột, cảnh báo 0 tin).
@@ -41,10 +41,10 @@ Báo khi: `CARGO_REQUEST`, không cờ `SUSPICIOUS`, có tỉnh đi/đến hoặ
 
 ## D1: dung lượng và chi phí
 
-Mỗi lô: 3 truy vấn đọc (theo id ngoài, link, dấu vân tay; có index) + 1 batch ghi. Tin giữ 60 ngày, bị loại 14 ngày, lần chạy 90 ngày, chỉ lưu nội dung ≤ 1000 ký tự. Trong hạn mức miễn phí của D1 với khối lượng dự kiến (hàng trăm tin/ngày). Theo dõi: Cloudflare → D1 → phuongnam-leads-production → Metrics.
+Mỗi lô: 3 truy vấn đọc (theo id ngoài, link, dấu vân tay; có index) + 1 batch ghi. Tin giữ 60 ngày, tin bị loại không lưu, lần chạy 90 ngày, chỉ lưu nội dung ≤ 1000 ký tự. Trong hạn mức miễn phí của D1 với khối lượng dự kiến (hàng trăm tin/ngày). Theo dõi: Cloudflare → D1 → phuongnam-leads-production → Metrics.
 
 ## Kiểm thử đã chạy
 
 - `npm run check`, `npm test` (vitest + Miniflare/D1).
-- E2E local: `wrangler dev` + D1 local (migration 0001→0007) + repo crawler (`pytest tests/integration/test_e2e_live.py`, `run --source example`).
+- E2E local: `wrangler dev` + D1 local (migration 0001→0008) + repo crawler (`pytest tests/integration/test_e2e_live.py`, `run --source example`).
 - Staging: bước "Kiểm thử E2E crawler" trong `deploy-staging.yml` sau mỗi lần deploy.
