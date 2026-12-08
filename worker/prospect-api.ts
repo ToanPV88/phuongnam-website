@@ -144,6 +144,23 @@ export async function handleProspectApi(req: Request, env: Env, s: Session, path
     return json({ items: rows.results, sources: sources.results, runs: runs.results, statuses: POST_STATUSES });
   }
 
+  if (path === '/api/admin/watch/rejects' && m === 'GET') {
+    const [rows, sum] = await Promise.all([
+      env.DB.prepare('SELECT r.id, r.url, r.title, r.snippet, r.found_at, r.score, r.reason, s.name AS source FROM watch_rejects r LEFT JOIN watch_sources s ON s.id = r.source_id ORDER BY r.found_at DESC, r.id DESC LIMIT 100').all(),
+      env.DB.prepare('SELECT reason, COUNT(*) AS n FROM watch_rejects GROUP BY reason ORDER BY n DESC').all(),
+    ]);
+    return json({ items: rows.results, summary: sum.results });
+  }
+  const rk = path.match(/^\/api\/admin\/watch\/rejects\/(\d{1,10})\/keep$/);
+  if (rk && m === 'POST') {
+    const r = await env.DB.prepare('SELECT * FROM watch_rejects WHERE id = ?').bind(Number(rk[1])).first<Record<string, unknown>>();
+    if (!r) return json({ error: 'not_found' }, 404);
+    const row = await env.DB.prepare("INSERT INTO watch_posts (source_id, url, url_hash, title, snippet, published_at, found_at, score, route, reasons) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(url_hash) DO UPDATE SET status = 'NEW' RETURNING id")
+      .bind(r.source_id, r.url, r.url_hash, r.title, r.snippet, r.published_at, nowIso(), r.score, r.route, 'Bạn chọn từ tin bị loại').first<{ id: number }>();
+    await env.DB.prepare('DELETE FROM watch_rejects WHERE id = ?').bind(r.id).run();
+    return json({ id: row?.id ?? null });
+  }
+
   if (path === '/api/admin/watch/analyze' && m === 'POST') {
     const body = await readJson(req);
     const text = str(body?.text, 3000);

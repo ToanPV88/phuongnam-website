@@ -6,7 +6,8 @@ describe('Báo Đấu thầu', () => {
     const html = `<div><a href="/lien-hiep-htx-thong-bao-moi-thau-post192853.html"><img></a>
       <h3><a href="/lien-hiep-htx-thong-bao-moi-thau-post192853.html" title="x">Liên hiệp HTX Thương mại TP.HCM thông báo mời thầu</a></h3>
       <a href="https://baodauthau.vn/cong-ty-vat-tu-tkv-moi-chao-gia-post200001.html">Công ty CP Vật tư – TKV mời chào giá</a>
-      <a href="/chuyen-muc/abc">Mục khác</a></div>`;
+      <a href="/chuyen-muc/abc">Mục khác</a>
+      <a href="/dau-thau-cung-ung-dich-vu-ve-sinh-y-te-tieu-chi-han-che-canh-tranh-van-tai-dien-post213258.html">Đấu thầu cung ứng dịch vụ vệ sinh y tế: tiêu chí hạn chế cạnh tranh vẫn tái diễn</a></div>`;
     expect(parseList(html)).toEqual([
       { postId: '192853', url: 'https://baodauthau.vn/lien-hiep-htx-thong-bao-moi-thau-post192853.html', title: 'Liên hiệp HTX Thương mại TP.HCM thông báo mời thầu' },
       { postId: '200001', url: 'https://baodauthau.vn/cong-ty-vat-tu-tkv-moi-chao-gia-post200001.html', title: 'Công ty CP Vật tư – TKV mời chào giá' },
@@ -18,6 +19,11 @@ describe('Báo Đấu thầu', () => {
     expect(matchTender('Dịch vụ xe đưa đón cán bộ công nhân viên').matched).toBe(false);
     expect(matchTender('Vận chuyển hành khách tuyến cố định').matched).toBe(false);
     expect(matchTender('Mua sắm máy tính').matched).toBe(false);
+    // không bỏ dấu: "vẫn tái diễn" không phải "vận tải"
+    expect(matchTender('Tiêu chí hạn chế cạnh tranh vẫn tái diễn').matched).toBe(false);
+    expect(matchTender('Văn tài liệu').matched).toBe(false);
+    expect(matchTender('Gói thầu VẬN TẢI hàng hóa năm 2027').keywords).toEqual(['vận tải']);
+    expect(matchTender('Thuê xe 45 chỗ đưa đón').matched).toBe(false);
   });
   it('đọc bài: tiêu đề, ngày đăng, hạn đóng thầu, đoạn trích', () => {
     const html = `<html><head><meta property="og:title" content="Saigon Co-op thông báo mời thầu"><meta property="article:published_time" content="2026-01-22T15:12:00+07:00"></head>

@@ -22,13 +22,14 @@ Ba phần, đều nằm trong trang quản trị production https://vantaiphuong
 - Muasamcong (Hệ thống mạng đấu thầu quốc gia) trả trang lỗi cho trình đọc tự động và ô tìm kiếm có reCAPTCHA → không quét (sẽ phải lách chặn). Báo Đấu thầu là báo chính thức đăng lại thông báo mời thầu, HTML công khai.
 - Mỗi lượt: đọc robots.txt (1 lần/ngày, cấm thì dừng), đọc trang danh sách, đọc tối đa 12 bài mới; giữ gói có chữ vận chuyển / vận tải / thuê xe / xe tải / chuyên chở / giao nhận / bốc xếp / logistics, bỏ gói đưa đón/hành khách. Bài đã đọc không đọc lại. Giữ 180 ngày.
 - User-Agent ghi rõ là bot của công ty, kèm email liên hệ công khai.
-- Lượng gói vận chuyển ít (Báo Đấu thầu chỉ đăng một phần thông báo), có tuần không có gói nào.
+- Chỉ đọc bài có đường dẫn dạng thông báo (thong-bao-moi…, moi-thau, moi-chao-gia, tim-kiem-nha-thau…), bỏ tin tức ở cột bên. Từ khóa so trên chữ có dấu theo ranh giới từ (bỏ dấu từng khớp nhầm "vẫn tái diễn" thành "vận tải").
+- Mục này là thông báo doanh nghiệp tự đăng (khoảng 20 bài, chủ yếu dầu khí, điện, vật tư), không phải toàn bộ gói thầu nhà nước. Gói vận chuyển rất ít, nhiều tuần không có gói nào.
 
 ## Chấm điểm
 
 **Doanh nghiệp (0–100)**: ngành hợp với loại hàng công ty chở (máy móc, nội thất/gia dụng, sản xuất, phân phối: 28–30 điểm; vật tư 20; thương mại chung 12) + ở TP.HCM 25 / ở khu vực công ty chạy (miền Tây, miền Trung, Hà Nội, Hưng Yên, Phú Thọ) 20 / tỉnh khác 5 + có SĐT 10, website 8, email 5 + là công ty 5 + **doanh nghiệp mới**: thành lập/mở trong 24 tháng (thẻ `start_date` trên OpenStreetMap hoặc cột "Ngày thành lập" khi nhập CSV) 12, hoặc nếu không có ngày thành lập mà mới được thêm lên bản đồ trong 12 tháng và chưa ai sửa (phiên bản 1) 8. Điểm tối đa 95. Doanh nghiệp mới thường chưa có đơn vị vận chuyển quen nên dễ nhận lời hơn. Chỉ lưu nơi đạt từ 40 điểm và có ít nhất một kênh liên hệ công khai. Bỏ công ty vận tải, giao nhận, logistics.
 
-**Tin cần xe (0–100)**: có ý cần xe ("cần xe", "tìm xe", "ai có xe", "thuê xe tải"…) 40 + đúng tuyến công ty chạy 35 + nêu loại hàng/khối lượng 10 + cần gấp 10; trừ 50 nếu giống quảng cáo của bên vận tải ("nhận vận chuyển", "xe chiều về", "giá rẻ"…). Báo Telegram khi có ý cần xe, đúng tuyến, không phải quảng cáo và từ 70 điểm. Tin được giữ 60 ngày rồi tự xóa.
+**Tin cần xe (0–100)**: có ý cần xe ("cần xe", "tìm xe", "ai có xe", "thuê xe tải"…) 40 + đúng tuyến công ty chạy 35 + nêu loại hàng/khối lượng 10 + cần gấp 10; trừ 50 nếu giống quảng cáo của bên vận tải ("nhận vận chuyển", "xe chiều về", "giá rẻ"…). Báo Telegram khi có ý cần xe, đúng tuyến, không phải quảng cáo và từ 70 điểm. Tin được giữ 60 ngày rồi tự xóa. Tin bị loại (không có ý cần xe, giống quảng cáo bên vận tải, điểm thấp) được lưu 14 ngày ở mục **Tin bị loại** để xem nguồn trả về gì và kéo tin loại nhầm vào danh sách.
 
 ## Thêm nguồn Google Alerts (miễn phí)
 

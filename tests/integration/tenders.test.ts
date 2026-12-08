@@ -5,10 +5,10 @@ type W = Awaited<ReturnType<typeof makeWorker>>;
 let w: W;
 afterEach(async () => { await w?.mf.dispose(); });
 
-const LIST = `<a href="/saigon-coop-moi-thau-post1.html">Saigon Co-op thông báo mời thầu</a><a href="/may-tinh-post2.html">Trường X mời thầu mua máy tính</a>`;
+const LIST = `<a href="/saigon-coop-moi-thau-post1.html">Saigon Co-op thông báo mời thầu</a><a href="/truong-x-moi-thau-may-tinh-post2.html">Trường X mời thầu mua máy tính</a>`;
 const A1 = `<meta property="og:title" content="Saigon Co-op thông báo mời thầu"><article>Gói thầu: Cung cấp dịch vụ vận chuyển hàng khô năm 2027. Thời điểm đóng thầu: 9 giờ, ngày 05/01/2027.</article>`;
 const A2 = `<meta property="og:title" content="Trường X mời thầu"><article>Mua sắm máy tính để bàn.</article>`;
-const feeds = { 'https://baodauthau.vn/robots.txt': 'User-agent: *\nDisallow: /tim-kiem', 'https://baodauthau.vn/thong-bao-moi-thau/': LIST, 'https://baodauthau.vn/saigon-coop-moi-thau-post1.html': A1, 'https://baodauthau.vn/may-tinh-post2.html': A2 };
+const feeds = { 'https://baodauthau.vn/robots.txt': 'User-agent: *\nDisallow: /tim-kiem', 'https://baodauthau.vn/thong-bao-moi-thau/': LIST, 'https://baodauthau.vn/saigon-coop-moi-thau-post1.html': A1, 'https://baodauthau.vn/truong-x-moi-thau-may-tinh-post2.html': A2 };
 
 describe('Gói thầu', () => {
   it('quét: lưu cả 2 bài để không đọc lại, chỉ hiện + báo gói vận chuyển; lần 2 không đọc lại bài cũ', async () => {
