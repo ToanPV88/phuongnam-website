@@ -9,7 +9,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/media/*", "/hinh-anh-video", "/hinh-anh-video/"]
   },
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   "vars": {
@@ -19,14 +19,17 @@
     "PRIVACY_NOTICE_VERSION": "v1-2026-12-06"
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "phuongnam-leads-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "phuongnam-leads-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" },
+    // Ảnh/video hoạt động thực tế: CSDL riêng để không chiếm chỗ (500 MB/CSDL gói miễn phí) của lead
+    { "binding": "MEDIA_DB", "database_name": "phuongnam-media-local", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "migrations-media" }
   ],
   "env": {
     "staging": {
       "name": "phuongnam-website-staging",
       "vars": { "ENVIRONMENT": "staging", "ALLOW_NO_TURNSTILE": "false", "PRIVACY_NOTICE_VERSION": "v1-2026-12-06" },
       "d1_databases": [
-        { "binding": "DB", "database_name": "phuongnam-leads-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "phuongnam-leads-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" },
+        { "binding": "MEDIA_DB", "database_name": "phuongnam-media-staging", "database_id": "REPLACE_WITH_STAGING_MEDIA_D1_ID", "migrations_dir": "migrations-media" }
       ]
     },
     "production": {
@@ -40,7 +43,8 @@
       ],
       "vars": { "ENVIRONMENT": "production", "ALLOW_NO_TURNSTILE": "false", "QUOTE_RATE_LIMIT": "5", "PRIVACY_NOTICE_VERSION": "REPLACE_WHEN_APPROVED" },
       "d1_databases": [
-        { "binding": "DB", "database_name": "phuongnam-leads-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "phuongnam-leads-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" },
+        { "binding": "MEDIA_DB", "database_name": "phuongnam-media-production", "database_id": "REPLACE_WITH_PRODUCTION_MEDIA_D1_ID", "migrations_dir": "migrations-media" }
       ]
     }
   }

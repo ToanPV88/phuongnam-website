@@ -58,8 +58,22 @@ jobs:
           sed -i "s/REPLACE_WITH_STAGING_D1_ID/$id/" wrangler.jsonc
           grep -q "$id" wrangler.jsonc
 
+      - name: Tạo hoặc lấy D1 ảnh/video (staging)
+        env:
+          MEDIA_D1: phuongnam-media-staging
+        run: |
+          find_id() { npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=l.find(x=>x.name===process.env.MEDIA_D1);process.stdout.write(d?d.uuid:'')"; }
+          id=$(find_id)
+          if [ -z "$id" ]; then npx wrangler d1 create "$MEDIA_D1" --location apac; id=$(find_id); fi
+          [ -n "$id" ] || { echo "::error::Không tạo được D1 $MEDIA_D1"; exit 1; }
+          sed -i "s/REPLACE_WITH_STAGING_MEDIA_D1_ID/$id/" wrangler.jsonc
+          grep -q "$id" wrangler.jsonc
+
       - name: Áp dụng migration D1 (remote, staging)
         run: npx wrangler d1 migrations apply "$D1_NAME" --remote --env staging
+
+      - name: Áp dụng migration D1 ảnh/video (remote, staging)
+        run: npx wrangler d1 migrations apply phuongnam-media-staging --remote --env staging
 
       - name: Lấy URL workers.dev
         id: url

@@ -1,5 +1,9 @@
 export interface Env {
   DB: D1Database;
+  /** CSDL D1 riêng cho ảnh/video hoạt động thực tế (tùy chọn; thiếu thì mục ảnh/video tự ẩn) */
+  MEDIA_DB?: D1Database;
+  /** Hạn mức kho ảnh/video (MB), mặc định 450 */
+  MEDIA_QUOTA_MB?: string;
   ASSETS: Fetcher;
   ENVIRONMENT: 'local' | 'staging' | 'production';
   ALLOW_NO_TURNSTILE?: string;

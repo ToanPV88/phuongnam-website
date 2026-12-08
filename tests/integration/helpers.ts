@@ -14,7 +14,7 @@ async function bundle() {
 export const ADMIN_PW = 'admin-test-password-123';
 export const STAFF_PW = 'staff-test-password-456';
 
-export async function makeWorker(opts: { vars?: Record<string, string>; turnstile?: 'pass' | 'fail' | 'down'; webhook?: 'ok' | 'fail'; dbFail?: boolean; feeds?: Record<string, string> } = {}) {
+export async function makeWorker(opts: { vars?: Record<string, string>; turnstile?: 'pass' | 'fail' | 'down'; webhook?: 'ok' | 'fail'; dbFail?: boolean; feeds?: Record<string, string>; noMedia?: boolean; assets?: (req: Request) => Response } = {}) {
   const users = JSON.stringify([
     { u: 'admin', h: await pbkdf2Hash(ADMIN_PW, 1000), role: 'admin' },
     { u: 'staff', h: await pbkdf2Hash(STAFF_PW, 1000), role: 'staff' },
@@ -24,8 +24,8 @@ export async function makeWorker(opts: { vars?: Record<string, string>; turnstil
     modules: true,
     script: await bundle(),
     compatibilityDate: '2026-07-01',
-    d1Databases: { DB: 'test-db-' + Math.random().toString(36).slice(2) },
-    serviceBindings: { ASSETS: () => new Response('<html>asset</html>', { headers: { 'Content-Type': 'text/html' } }) },
+    d1Databases: { DB: 'test-db-' + Math.random().toString(36).slice(2), ...(opts.noMedia ? {} : { MEDIA_DB: 'test-media-' + Math.random().toString(36).slice(2) }) },
+    serviceBindings: { ASSETS: opts.assets ?? (() => new Response('<html>asset</html>', { headers: { 'Content-Type': 'text/html' } })) },
     bindings: {
       ENVIRONMENT: 'staging',
       ALLOW_NO_TURNSTILE: 'false',
@@ -57,8 +57,15 @@ export async function makeWorker(opts: { vars?: Record<string, string>; turnstil
       for (const stmt of sql.split(';').map((s) => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
     }
   }
+  const mediaDb = opts.noMedia ? null : await mf.getD1Database('MEDIA_DB');
+  if (mediaDb) {
+    for (const f of readdirSync('migrations-media').filter((x) => x.endsWith('.sql')).sort()) {
+      const sql = readFileSync('migrations-media/' + f, 'utf8').replace(/--.*$/gm, '');
+      for (const stmt of sql.split(';').map((s) => s.trim()).filter(Boolean)) await mediaDb.prepare(stmt).run();
+    }
+  }
   const fetchW = (path: string, init?: RequestInit) => mf.dispatchFetch('https://staging.example.test' + path, init as never) as unknown as Promise<Response>;
-  return { mf, db, fetch: fetchW, calls };
+  return { mf, db, mediaDb, fetch: fetchW, calls };
 }
 
 export const validBody = (over: Record<string, unknown> = {}) => ({

@@ -7,6 +7,7 @@ import { toCsv } from './csv';
 import { toXlsx } from './xlsx';
 import { handleProspectApi } from './prospect-api';
 import { handleCtvAdminApi } from './ctv-admin';
+import { handleMediaAdminApi } from './media';
 import { validateQuote, SELF_SOURCES, CARGO_TYPES, LOAD_TYPES } from '../src/lib/quote-validation';
 
 export const STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'QUOTED', 'WON', 'LOST', 'SPAM'] as const;
@@ -59,6 +60,11 @@ export async function handleAdminApi(req: Request, env: Env, s: Session, path: s
   if (path.startsWith('/api/admin/prospects') || path.startsWith('/api/admin/watch/') || path.startsWith('/api/admin/tenders')) {
     const r = await handleProspectApi(req, env, s, path);
     if (r) return r;
+  }
+
+  if (path === '/api/admin/media' || path.startsWith('/api/admin/media/')) {
+    const r = await handleMediaAdminApi(req, env, s, path);
+    return r ?? json({ error: 'not_found' }, 404);
   }
 
   if (path.startsWith('/api/admin/ctv/')) {
