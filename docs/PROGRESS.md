@@ -111,3 +111,6 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Workflow deploy staging/production tự tạo D1 ảnh/video và chạy migration. CSP thêm `i.ytimg.com`, `www.youtube-nocookie.com`, `media-src 'self' blob:`.
 - Sửa menu bị xuống dòng ở 960–1199 px và email ở chân trang tràn ngang 900–1024 px.
 - Test: `tests/integration/media.test.ts` (6 ca: khúc, Range, ẩn, xóa, phân quyền, hạn mức, thoát ký tự), e2e thêm `/hinh-anh-video/`; unit/integration 99/99, e2e 93 pass, SEO crawl 0 vấn đề.
+
+## 08/12/2026 – Bỏ lưu tin bị loại
+- Chủ DN yêu cầu tiết kiệm D1: migration 0007 xóa bảng `watch_rejects`, thêm cột `scan_runs.rejected`; tab Tin cần xe chỉ hiện số tin bị loại mỗi lần quét. Gỡ API `/api/admin/watch/rejects*` và mục "Tin bị loại".
