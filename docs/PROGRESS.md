@@ -91,3 +91,9 @@ Local `http://127.0.0.1:8787`; staging https://phuongnam-website-staging.toankhm
 - Thuế TNCN mặc định 10% khi một lần chi ≥ 5 triệu (NĐ 253/2026). CCCD/số TK mã hóa AES-GCM (`CTV_DATA_KEY`, workflow tự tạo).
 - Test: `tests/integration/ctv.test.ts` (8 ca), e2e đăng ký + gửi đơn + chặn trùng; check 0 lỗi; SEO crawl 0 vấn đề.
 - Chờ chủ DN: nhập bảng thưởng, khách cũ, duyệt nội dung /ctv/ (INPUT_REQUIRED mục E).
+
+## 08/12/2026 – Bản đồ vị trí công ty
+- Tọa độ trụ sở do chủ DN gửi: `config/company.json` → `geo` (10.867382, 106.634094).
+- `/lien-he/`: Google Maps nhúng (iframe, không cần API key, `loading="lazy"`) + nút "Chỉ đường" / "Mở trong Google Maps"; dòng Địa chỉ và footer có link chỉ đường.
+- Schema: có `geo` thì đổi Organization → LocalBusiness kèm `geo` + `hasMap`. CSP `frame-src` thêm `https://www.google.com`.
+- Test e2e mới cho bản đồ; check 0 lỗi; unit 93/93.
