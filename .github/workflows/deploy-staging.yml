@@ -96,8 +96,19 @@ jobs:
       - name: Deploy Worker staging
         run: npx wrangler deploy --env staging
 
+      - name: Khóa API crawler cho staging
+        id: crawlerkey
+        env:
+          K: ${{ secrets.STAGING_CRAWLER_API_KEY }}
+        run: |
+          # Dùng secret STAGING_CRAWLER_API_KEY nếu có; không thì tạo khóa ngẫu nhiên mỗi lần deploy (chỉ dùng cho kiểm thử E2E bên dưới)
+          key="${K:-$(openssl rand -hex 32)}"
+          echo "::add-mask::$key"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
       - name: Cập nhật secrets của Worker
         env:
+          CRAWLER_API_KEY: ${{ steps.crawlerkey.outputs.key }}
           CI_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
           TS_SECRET: ${{ secrets.STAGING_TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA' }}
           ADMIN_URL: ${{ steps.url.outputs.site }}/admin/
@@ -107,6 +118,7 @@ jobs:
             const ex = JSON.parse(process.env.EXISTING || '[]').map(s => s.name);
             const rnd = () => require('crypto').randomBytes(32).toString('base64url');
             const out = { ADMIN_USERS: process.env.ADMIN_USERS, TURNSTILE_SECRET_KEY: process.env.TS_SECRET, ADMIN_URL: process.env.ADMIN_URL };
+            out.CRAWLER_API_KEY = process.env.CRAWLER_API_KEY;
             if (!ex.includes('SESSION_SECRET')) out.SESSION_SECRET = rnd();
             if (!ex.includes('RATE_LIMIT_SALT')) out.RATE_LIMIT_SALT = rnd();
             // Khóa mã hóa CCCD/số tài khoản CTV: tạo một lần, KHÔNG đổi (đổi là mất dữ liệu đã mã hóa)
@@ -137,3 +149,19 @@ jobs:
           if [ -z "${{ secrets.STAGING_TURNSTILE_SECRET_KEY }}" ]; then test "$code" = 201; fi
           echo "### Staging: $SITE" >> "$GITHUB_STEP_SUMMARY"
           echo "Quản trị: $SITE/admin/ (tài khoản admin, mật khẩu = STAGING_ADMIN_PASSWORD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Kiểm thử E2E crawler → API → D1 staging (repo công khai freight-data-crawler, dữ liệu giả lập)
+        env:
+          SITE: ${{ steps.url.outputs.site }}
+          E2E_API_KEY: ${{ steps.crawlerkey.outputs.key }}
+        run: |
+          git clone --depth 1 https://github.com/toanpv88/freight-data-crawler /tmp/crawler || { echo "::warning::Không tải được repo crawler, bỏ qua E2E"; exit 0; }
+          cd /tmp/crawler
+          if [ ! -f tests/integration/test_e2e_live.py ]; then echo "::notice::Repo crawler chưa có test E2E, bỏ qua"; exit 0; fi
+          python3 -m venv .venv && . .venv/bin/activate
+          pip install -q -r requirements-dev.txt && pip install -q --no-deps -e .
+          # không có Telegram trên staging; nguồn example là dữ liệu thử nên cũng không bao giờ báo
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/internal/crawler/v1/health")" = 401
+          E2E_API_BASE_URL="$SITE" pytest -q tests/integration/test_e2e_live.py
+          FREIGHT_API_BASE_URL="$SITE" FREIGHT_API_KEY="$E2E_API_KEY" python -m freight_crawler run --source example --allow-test
+          FREIGHT_API_BASE_URL="$SITE" FREIGHT_API_KEY="$E2E_API_KEY" python -m freight_crawler run --source example --allow-test

@@ -137,9 +137,9 @@ export async function handleProspectApi(req: Request, env: Env, s: Session, path
     const st = u.searchParams.get('status') || 'NEW';
     const where = st in POST_STATUSES ? 'WHERE p.status = ?' : '';
     const [rows, sources, runs] = await Promise.all([
-      env.DB.prepare(`SELECT p.id, p.url, p.title, p.snippet, p.published_at, p.found_at, p.score, p.route, p.reasons, p.status, s.name AS source FROM watch_posts p LEFT JOIN watch_sources s ON s.id = p.source_id ${where} ORDER BY p.found_at DESC, p.score DESC LIMIT 100`).bind(...(where ? [st] : [])).all(),
+      env.DB.prepare(`SELECT p.id, p.url, p.title, p.snippet, p.published_at, p.found_at, p.score, p.route, p.reasons, p.status, p.lead_type, p.flags, COALESCE(s.name, CASE WHEN p.source_key IS NOT NULL THEN 'crawler: ' || p.source_key END) AS source FROM watch_posts p LEFT JOIN watch_sources s ON s.id = p.source_id ${where} ORDER BY p.found_at DESC, p.score DESC LIMIT 100`).bind(...(where ? [st] : [])).all(),
       env.DB.prepare('SELECT id, name, url, enabled, last_checked_at, last_status FROM watch_sources ORDER BY id').all(),
-      env.DB.prepare("SELECT started_at, finished_at, checked, found, alerted, error FROM scan_runs WHERE kind = 'posts' ORDER BY id DESC LIMIT 10").all(),
+      env.DB.prepare("SELECT started_at, finished_at, checked, found, alerted, CASE WHEN kind = 'crawler' THEN 'crawler ' || source_key || ' · ' || COALESCE(status, '') || COALESCE(' · ' || error, '') ELSE error END AS error FROM scan_runs WHERE kind IN ('posts', 'crawler') ORDER BY id DESC LIMIT 15").all(),
     ]);
     return json({ items: rows.results, sources: sources.results, runs: runs.results, statuses: POST_STATUSES });
   }

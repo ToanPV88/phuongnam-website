@@ -124,6 +124,7 @@ jobs:
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CRAWLER_API_KEY: ${{ secrets.CRAWLER_API_KEY }}
         run: |
           existing=$(npx wrangler secret list --env production --format json 2>/dev/null || echo '[]')
           ADMIN_USERS="$(node scripts/ci-admin-users.mjs)" EXISTING="$existing" node -e "
@@ -134,7 +135,7 @@ jobs:
             if (!ex.includes('RATE_LIMIT_SALT')) out.RATE_LIMIT_SALT = rnd();
             // Khóa mã hóa CCCD/số tài khoản CTV: tạo một lần, KHÔNG đổi (đổi là mất dữ liệu đã mã hóa)
             if (!ex.includes('CTV_DATA_KEY')) out.CTV_DATA_KEY = rnd();
-            for (const k of ['RESEND_API_KEY', 'NOTIFY_EMAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']) if (process.env[k]) out[k] = process.env[k];
+            for (const k of ['RESEND_API_KEY', 'NOTIFY_EMAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'CRAWLER_API_KEY']) if (process.env[k]) out[k] = process.env[k];
             require('fs').writeFileSync('/tmp/secrets.json', JSON.stringify(out));
           "
           npx wrangler secret bulk /tmp/secrets.json --env production
@@ -149,6 +150,7 @@ jobs:
           chk / 200
           chk /khong-ton-tai/ 404
           chk /api/admin/leads 401
+          ck=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/api/internal/crawler/v1/health"); echo "crawler API không khóa → $ck (401, hoặc 503 khi chưa đặt CRAWLER_API_KEY)"; case "$ck" in 401|503) ;; *) fail=1;; esac
           chk /robots.txt 200
           chk /sitemap.xml 200
           curl -s "$SITE/robots.txt" | grep -q "^Allow: /" || { echo "robots.txt chưa cho index"; fail=1; }

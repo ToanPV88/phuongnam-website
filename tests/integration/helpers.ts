@@ -14,7 +14,7 @@ async function bundle() {
 export const ADMIN_PW = 'admin-test-password-123';
 export const STAFF_PW = 'staff-test-password-456';
 
-export async function makeWorker(opts: { vars?: Record<string, string>; turnstile?: 'pass' | 'fail' | 'down'; webhook?: 'ok' | 'fail'; dbFail?: boolean; feeds?: Record<string, string>; noMedia?: boolean; assets?: (req: Request) => Response } = {}) {
+export async function makeWorker(opts: { vars?: Record<string, string>; turnstile?: 'pass' | 'fail' | 'down'; webhook?: 'ok' | 'fail'; dbFail?: boolean; feeds?: Record<string, string>; noMedia?: boolean; telegram?: () => 'ok' | 'fail' | 'down'; assets?: (req: Request) => Response } = {}) {
   const users = JSON.stringify([
     { u: 'admin', h: await pbkdf2Hash(ADMIN_PW, 1000), role: 'admin' },
     { u: 'staff', h: await pbkdf2Hash(STAFF_PW, 1000), role: 'staff' },
@@ -43,6 +43,11 @@ export async function makeWorker(opts: { vars?: Record<string, string>; turnstil
       if (req.url.includes('challenges.cloudflare.com')) {
         if (opts.turnstile === 'down') return new Response('err', { status: 500 });
         return Response.json({ success: (opts.turnstile ?? 'pass') === 'pass' });
+      }
+      if (req.url.includes('api.telegram.org') && opts.telegram) {
+        const t = opts.telegram();
+        if (t === 'down') await new Promise((r) => setTimeout(r, 2000)); // chậm hơn TELEGRAM_TIMEOUT_MS → không rõ kết quả
+        if (t === 'fail') return Response.json({ ok: false }, { status: 502 });
       }
       if (req.url.includes('api.resend.com') || req.url.includes('api.telegram.org')) return Response.json({ id: 'x', ok: true });
       if (opts.feeds && req.url in opts.feeds) return new Response(opts.feeds[req.url], { headers: { 'Content-Type': 'application/atom+xml' } });
